@@ -189,13 +189,14 @@ class MC_Tickets {
 	}
 
 	// Zahlen fürs Dashboard
+	// Zähler ohne Test-Tickets (order_id 0)
 	public static function counts(): array {
 		global $wpdb;
 		$t = MC_DB::t( 'tickets' );
 		return array(
-			'total'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE status <> 'cancelled'" ), // phpcs:ignore WordPress.DB
-			'checkedin' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE status <> 'cancelled' AND checked_in_at IS NOT NULL" ), // phpcs:ignore WordPress.DB
-			'named'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE status <> 'cancelled' AND attendee_name <> ''" ), // phpcs:ignore WordPress.DB
+			'total'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE order_id > 0 AND status <> 'cancelled'" ), // phpcs:ignore WordPress.DB
+			'checkedin' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE order_id > 0 AND status <> 'cancelled' AND checked_in_at IS NOT NULL" ), // phpcs:ignore WordPress.DB
+			'named'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} WHERE order_id > 0 AND status <> 'cancelled' AND attendee_name <> ''" ), // phpcs:ignore WordPress.DB
 		);
 	}
 

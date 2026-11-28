@@ -104,6 +104,7 @@ $here = add_query_arg( array_filter( $f ), admin_url( 'admin.php?page=mc-checkin
 		<?php endforeach; ?>
 		</tbody></table></div><?php endif; ?>
 	</section>
+	<?php include MC_DIR . 'admin/views/checkin-test.php'; // Test-Ticket ?>
 </div>
 <script>
 (function(){var c=document.getElementById('mc-auto-refresh'),t=null;try{c.checked=localStorage.getItem('mc_ar')==='1';}catch(e){}

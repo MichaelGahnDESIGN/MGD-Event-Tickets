@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.113.0
+- Neu: Test-Tickets zum Scanner-Testen (Check-in > „Test-Ticket für den Scanner“): ohne Bestellung, ohne Rechnung, ohne Mail, Nummer TEST-001 usw., QR am Bildschirm oder als PDF, Check-in zurücksetzen, löschen. Zähler (Check-in, Übersicht) zählen Test-Tickets nicht mit.
+
 ## 0.112.0
 - Neue Schalter in den Einstellungen: „Tickets nur an Unternehmer“ (B2B-Pflicht in der Kasse), „Leerer Warenkorb führt zur Ticket-Seite“, „Website-Anpassungen laden“ (Divi-Feinschliff, Animationen, Lasche, Cookie-Optik, Barrierefreiheits-Hilfen, Rabatt statt Gutschein, HSTS). MGD Messe: Standard an (wie bisher), MGD Event Tickets: Standard aus.
 - Fehler aus 0.110 behoben: An Stellen, wo eine Farbe ein Wert ist (Mail-Editor-Farbliste, Diagrammbalken, Farbwähler Bühne, Bühnenfarben im Agenda-Bild, theme-color beim Scanner), stand eine CSS-Variable. Dort jetzt wieder echte Farbwerte. Die Mail-Farbliste ist wieder wie in 0.108.

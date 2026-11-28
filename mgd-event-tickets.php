@@ -3,7 +3,7 @@
  * Plugin Name:       MGD Event Tickets
  * Plugin URI:        https://github.com/MichaelGahnDESIGN/MGD-Event-Tickets
  * Description:       Tickets mit QR-Code für WooCommerce: Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Statistik und Datenschutz. Für Messen, Konferenzen und Events.
- * Version:           0.112.0
+ * Version:           0.113.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Konstanten
-define( 'MC_VERSION', '0.112.0' );
+define( 'MC_VERSION', '0.113.0' );
 define( 'MC_DB_VERSION', '34' );
 define( 'MC_FILE', __FILE__ );
 define( 'MC_DIR', plugin_dir_path( __FILE__ ) );
@@ -120,6 +120,7 @@ require_once MC_DIR . 'includes/class-mc-ticket-pdf.php';
 require_once MC_DIR . 'includes/class-mc-checkin.php';
 require_once MC_DIR . 'includes/class-mc-roster.php';
 require_once MC_DIR . 'includes/class-mc-checkin-admin.php';
+require_once MC_DIR . 'includes/class-mc-test-ticket.php';
 require_once MC_DIR . 'includes/class-mc-scanner-login.php';
 require_once MC_DIR . 'includes/class-mc-scanner.php';
 require_once MC_DIR . 'includes/class-mc-vcard.php';
@@ -273,6 +274,7 @@ add_action(
 			MC_Mail_Custom::init();
 			MC_Waitlist_Actions::init();
 			MC_Checkin_Admin::init();
+			MC_Test_Ticket::init(); // Test-Tickets zum Scanner testen
 			MC_Partners_Actions::init();
 			MC_Partners_Export::init();
 			MC_Privacy_Actions::init();
