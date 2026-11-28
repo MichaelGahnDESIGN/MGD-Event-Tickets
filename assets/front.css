@@ -1,0 +1,47 @@
+/* Teilnehmer-Formular im WC-Checkout, Farben aus Designmanual */
+.mc-attendees{margin-top:32px;--mc-pink:var(--mc-primary,#D9076D);--mc-dark:var(--mc-dark,#12111D);--mc-line:#E9E9E9}
+.mc-attendees h2{color:var(--mc-dark);font-weight:700}
+.mc-a-ticket{border:1px solid var(--mc-line);border-radius:12px;padding:16px;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mc-a-ticket legend{font-weight:700;padding:0 8px;grid-column:1/-1}
+.mc-a-ticket label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.mc-a-ticket input{border:1px solid #bbb;border-radius:10px;padding:10px 14px;font:inherit;font-weight:400;width:100%}
+.mc-a-ticket input:focus{outline:2px solid var(--mc-pink);outline-offset:1px}
+.mc-attendees .button{background:var(--mc-pink);color:#fff;border:1px solid var(--mc-pink);border-radius:100px;padding:12px 28px;font-weight:700;cursor:pointer}
+.mc-attendees .button:hover{background:var(--mc-primary-dark,#b30659)}
+.mc-a-ok{background:#dff5e6;color:#14612c;border-radius:12px;padding:10px 16px;font-weight:700}
+
+/* QR im Ticket */
+.mc-a-qr{grid-column:1/-1;display:flex;gap:16px;align-items:center}
+.mc-a-qr svg{width:148px;height:148px;border:1px solid var(--mc-line);border-radius:8px;flex:none}
+@media print{.mc-attendees button,.mc-a-ticket label{display:none}.mc-a-qr{break-inside:avoid}}
+
+.mc-a-hint{grid-column:1/-1;margin:0;font-size:.9em;opacity:.8}
+.mc-a-ticket select{border:1px solid #bbb;border-radius:10px;padding:10px 14px;font:inherit;width:100%}
+
+/* Mein Konto: Ticket-Karten übersichtlicher */
+.mc-a-ticket{background:#fff;border:1px solid var(--mc-line);border-radius:16px;padding:0 24px 22px;margin:0 0 26px;box-shadow:0 8px 24px -16px rgba(var(--mc-dark-2-rgb,42,14,70),.35);grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;overflow:hidden}
+.mc-a-ticket legend{float:left;width:calc(100% + 48px);margin:0 -24px 6px;padding:14px 24px;background:var(--mc-dark,#12111D);color:#fff;font-size:1.05em;box-sizing:border-box}
+.mc-a-ticket legend+*{clear:both}
+.mc-a-ticket legend em{opacity:.7;font-weight:400}
+/* Gruppen-Überschrift */
+.mc-a-grp{grid-column:1/-1;margin:14px 0 0;padding:0 0 6px 12px;border-left:4px solid var(--mc-pink);font-size:1em;line-height:1.2;text-transform:uppercase;letter-spacing:.06em;color:var(--mc-dark);border-bottom:1px solid var(--mc-line)}
+.mc-a-ticket label{font-size:.9em;font-weight:600;color:#444;gap:6px}
+.mc-a-ticket input,.mc-a-ticket select{background:#fff;min-height:44px;box-sizing:border-box}
+/* Haken Infos - eigene Zeile, heller Kasten */
+.mc-a-ticket label.mc-ck-info{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;font-weight:400;font-size:.9em;background:#fbeef5;border-radius:10px;padding:10px 14px}
+.mc-a-ticket label.mc-ck-info input{width:20px;min-height:0;flex:none;accent-color:var(--mc-pink)}
+/* QR Einlass unten im Ticket */
+.mc-a-qr{background:#f7f7f9;border-radius:12px;padding:14px 16px;gap:20px}
+.mc-a-qr code{display:inline-block;margin:4px 0 10px;letter-spacing:.08em}
+@media(max-width:900px){.mc-a-ticket{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mc-a-ticket{grid-template-columns:1fr;padding:0 16px 18px}.mc-a-ticket legend{width:calc(100% + 32px);margin:0 -16px 6px;padding:12px 16px}.mc-a-qr{flex-direction:column;align-items:flex-start}}
+
+/* Telefon + Website nur sichtbar wenn QR gewählt (JS schiebt sie in die Box) */
+.mc-a-ticket>.mc-ck-opt{display:none}
+.mc-a-qrhint[hidden]{display:none}
+/* Teilnehmerwechsel nur auf Anfrage: gesperrte Felder + Anfrage-Formular */
+.mc-attendees input[readonly]{background:#f1f1f5;color:#555;cursor:not-allowed}
+.mc-a-chg{margin:12px 0;border:1px solid #e3e3ea;border-radius:10px;padding:10px 14px;background:#fff}
+.mc-a-chg>summary{cursor:pointer;font-weight:700;color:var(--mc-primary,#d9076d)}
+.mc-a-chg label{display:block;margin:8px 0}
+.mc-a-chg input,.mc-a-chg textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px}

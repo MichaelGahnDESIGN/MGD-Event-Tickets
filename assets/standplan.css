@@ -1,0 +1,16 @@
+/* Standplan Modal */
+.mc-sp-dlg{border:0;padding:0;background:transparent;width:min(1100px,calc(100vw - 32px));max-height:92vh;overflow:visible}
+.mc-sp-dlg::backdrop{background:rgba(var(--mc-dark-rgb,18,17,29),.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mc-sp-box{position:relative;background:#fff;border-radius:22px;border-top:8px solid var(--mc-primary,#d9076d);padding:30px 34px 28px;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center}
+.mc-sp-box h3{margin:0 44px 18px;padding:0;font-size:26px;line-height:1.2em;font-weight:700;color:var(--mc-dark-2,#2a1450)}
+.mc-sp-box img{display:block;margin:0 auto;max-width:100%;max-height:68vh;width:auto;height:auto;object-fit:contain}
+.mc-sp-act{margin:20px 0 0}
+.mc-sp-btn{display:inline-block;background:var(--mc-primary,#d9076d);color:#fff!important;text-decoration:none!important;border-radius:100px;padding:12px 30px;font-weight:700;font-size:17px;box-shadow:0 8px 22px rgba(var(--mc-primary-rgb,217,7,109),.3);transition:background .2s}
+.mc-sp-btn:hover,.mc-sp-btn:focus-visible{background:var(--mc-primary-dark,#b8065d)}
+.mc-sp-x{position:absolute;top:14px;right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#f1eef6;color:var(--mc-dark-2,#2a1450);font-size:28px;line-height:1;cursor:pointer}
+.mc-sp-x:hover,.mc-sp-x:focus-visible{background:var(--mc-primary,#d9076d);color:#fff}
+.mc-sp-info{margin:16px 0 0;color:var(--mc-dark-2,#2a1450)}
+.mc-sp-info p{margin:0 0 4px;font-size:16px;line-height:1.4em}
+.mc-sp-info .mc-sp-i1{font-weight:700;font-size:18px}
+.mc-sp-info .mc-sp-i3{font-size:13px;opacity:.75}
+@media(max-width:600px){.mc-sp-box{padding:24px 16px 20px}.mc-sp-box h3{font-size:20px;margin:0 40px 14px}}

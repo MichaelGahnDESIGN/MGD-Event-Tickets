@@ -1,0 +1,29 @@
+/* Support Leiste oben im Footer + Modal "Problem melden" */
+.mc-sup-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:12px 16px;background:linear-gradient(90deg,#ff9a1f,#ff7a00 55%,#ff9a1f);border-bottom:1px solid rgba(0,0,0,.18);color:#1b1100;font-size:15px;line-height:1.4;text-align:center}
+.mc-sup-txt{margin:0;color:#1b1100}
+.mc-sup-txt strong{color:#1b1100;font-weight:800}
+.mc-sup-btn{cursor:pointer;border:0;border-radius:100px;background:#1b1a2b;color:#fff;font:700 14px/1 Roboto,Arial,sans-serif;padding:10px 22px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mc-sup-btn:hover,.mc-sup-btn:focus-visible{background:#000}
+.mc-sup-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mc-sup-modal{position:fixed;inset:0;z-index:100000;background:rgba(var(--mc-dark-rgb,18,17,29),.8);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.mc-sup-modal[hidden]{display:none}
+.mc-sup-card{position:relative;background:#fff;color:var(--mc-dark,#12111d);border-radius:18px;max-width:520px;width:100%;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:Roboto,Arial,sans-serif}
+.mc-sup-card h2{margin:0 0 14px;font-size:26px;line-height:1.2;color:var(--mc-dark,#12111d)}
+.mc-sup-card label{display:block;margin:0 0 12px;font-size:14px;font-weight:600}
+.mc-sup-card input[type=text],.mc-sup-card input[type=email],.mc-sup-card input[type=tel],.mc-sup-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:2px solid #e3e3ea;border-radius:10px;font:400 16px/1.4 Roboto,Arial,sans-serif;color:var(--mc-dark,#12111d);background:#fff}
+.mc-sup-card input:focus,.mc-sup-card textarea:focus{outline:0;border-color:var(--mc-primary,#d9076d)}
+.mc-sup-card .mc-sup-check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px}
+.mc-sup-card .mc-sup-check input{margin-top:3px}
+.mc-sup-hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.mc-sup-x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:#666}
+.mc-sup-msg{margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:#fde8f1;color:#8a0a45;font-size:14px}
+.mc-sup-msg.is-ok{background:#e6f6ec;color:#12652f}
+.mc-sup-actions{margin:6px 0 0}
+.mc-sup-send{cursor:pointer;border:0;border-radius:100px;background:var(--mc-primary,#d9076d);color:#fff;font:700 16px/1 Roboto,Arial,sans-serif;padding:14px 30px}
+.mc-sup-send[disabled]{opacity:.6;cursor:wait}
+/* Tablet: Text links (2/3), Button rechts im letzten Drittel, rechts Platz für die Lasche */
+@media (min-width:601px) and (max-width:980px){
+.mc-sup-bar{display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:0 24px;padding:14px 64px 14px 28px;text-align:left}
+.mc-sup-txt{text-align:left}
+.mc-sup-btn{justify-self:center}
+}

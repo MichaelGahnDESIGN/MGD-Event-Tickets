@@ -1,0 +1,89 @@
+/* Animationen - nur transform/opacity, bleibt flott */
+
+/* Progress Bar oben */
+#mc-progress{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--mc-primary,#d9076d),var(--mc-primary-light,#eb2a88),#ff6aa8);z-index:100000;pointer-events:none;transition:transform .1s linear}
+
+/* Reveal beim Scrollen (Klassen aus motion.js) */
+html.mc-js .mc-rv{opacity:0;transform:translateY(30px);transition:opacity .85s cubic-bezier(.2,.7,.2,1) var(--mc-d,0ms),transform .85s cubic-bezier(.2,.7,.2,1) var(--mc-d,0ms)}
+html.mc-js .mc-rv.mc-in{opacity:1;transform:none}
+html.mc-js .mc-rv.mc-zoom{transform:scale(.94)}
+html.mc-js .mc-rv.mc-zoom.mc-in{transform:none}
+html.mc-js .mc-rv.mc-left{transform:translateX(-36px)}
+html.mc-js .mc-rv.mc-left.mc-in{transform:none}
+
+/* Hero Intro + Glow */
+@keyframes mc-up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.et-l--post .et_pb_section.et_pb_section_0{position:relative;overflow:hidden}
+.et-l--post .et_pb_section_0 .et_pb_row{position:relative;z-index:2}
+.et-l--post .et_pb_section_0 .et_pb_row_0{animation:mc-up .9s cubic-bezier(.2,.7,.2,1) .05s both}
+.et-l--post .et_pb_section_0 .et_pb_row_1{animation:mc-up .9s cubic-bezier(.2,.7,.2,1) .25s both}
+.et-l--post .et_pb_section_0 .et_pb_row_2{animation:mc-up .9s cubic-bezier(.2,.7,.2,1) .45s both}
+.et-l--post .et_pb_section_0 .et_pb_row_3{animation:mc-up .9s cubic-bezier(.2,.7,.2,1) .65s both}
+@keyframes mc-glow{0%{transform:translate3d(-8%,-4%,0) scale(1)}50%{transform:translate3d(8%,5%,0) scale(1.15)}100%{transform:translate3d(-8%,-4%,0) scale(1)}}
+.et-l--post .et_pb_section_0:before{content:"";position:absolute;inset:-20%;z-index:1;pointer-events:none;background:radial-gradient(40% 35% at 25% 30%,rgba(var(--mc-primary-rgb,217,7,109),.28),transparent 70%),radial-gradient(35% 35% at 78% 70%,rgba(110,60,200,.22),transparent 70%);animation:mc-glow 16s ease-in-out infinite;will-change:transform}
+
+/* Main Button Puls */
+@keyframes mc-pulse{0%{box-shadow:0 0 0 0 rgba(var(--mc-primary-rgb,217,7,109),.55)}70%{box-shadow:0 0 0 18px rgba(var(--mc-primary-rgb,217,7,109),0)}100%{box-shadow:0 0 0 0 rgba(var(--mc-primary-rgb,217,7,109),0)}}
+.et-l--post .et_pb_section_0 .et_pb_button_0{animation:mc-pulse 2.6s ease-out 1.6s infinite}
+
+/* Buttons allgemein */
+.et_pb_button,.mc-tk-btn,.single_add_to_cart_button,.woocommerce a.button{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,background-color .25s,color .25s,border-color .25s!important}
+.et_pb_button:hover,.mc-tk-btn:hover,.single_add_to_cart_button:hover{transform:translateY(-3px);box-shadow:0 12px 26px -10px rgba(var(--mc-primary-rgb,217,7,109),.65)}
+.et_pb_button:active,.mc-tk-btn:active{transform:translateY(0)}
+
+/* Menü Unterstrich pink bei Hover/aktiv - echter underline, nie durchgestrichen */
+.et-l--header .et_pb_menu .et-menu>li>a,.et-l--header .et_pb_menu__menu li>a{text-decoration:underline!important;text-decoration-color:transparent!important;text-decoration-thickness:2px!important;text-underline-offset:9px!important;transition:text-decoration-color .25s,color .2s}
+.et-l--header .et_pb_menu .et-menu>li>a:hover,.et-l--header .et_pb_menu__menu li>a:hover,.et-l--header .et_pb_menu .et-menu>li.current-menu-item:not(.menu-item-type-custom)>a,.et-l--header .et_pb_menu__menu li.current-menu-item:not(.menu-item-type-custom)>a{text-decoration-color:var(--gcid-secondary-color,var(--mc-primary-light,#eb2a88))!important}
+.et-l--header .et_pb_menu__cart-button,.et-l--header .et_pb_menu__icon{transition:transform .25s}
+.et-l--header .et_pb_menu__cart-button:hover{transform:scale(1.12) rotate(-6deg)}
+
+/* Footer Links Schub */
+.et-l--footer a{display:inline-block;transition:color .2s,transform .2s}.et-l--footer a:hover{transform:translateX(3px)}
+
+/* Cards, Kacheln, Bilder */
+.mc-usp .et_pb_icon_list_item .et-pb-icon{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.mc-usp .et_pb_icon_list_item:hover .et-pb-icon{transform:scale(1.18) rotate(-8deg)}
+.mc-vorteil{transition:transform .3s cubic-bezier(.2,.7,.2,1)}.mc-vorteil:hover{transform:translateY(-4px)}
+.mc-vorteil-ico{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.mc-vorteil:hover .mc-vorteil-ico{transform:scale(1.15) rotate(-6deg)}
+.mc-pt-tile{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}.mc-pt-tile:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 14px 28px -12px rgba(var(--mc-dark-2-rgb,42,14,70),.35)}
+.mc-tk-card,.woocommerce ul.products li.product{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}.mc-tk-card:hover,.woocommerce ul.products li.product:hover{transform:translateY(-6px);box-shadow:0 18px 34px -14px rgba(var(--mc-dark-2-rgb,42,14,70),.35)}
+.et_pb_image_wrap{overflow:hidden;border-radius:inherit}.et_pb_image_wrap img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}.et_pb_image:hover .et_pb_image_wrap img{transform:scale(1.05)}
+.et_pb_icon_list_item{transition:transform .25s}
+
+/* H2 Linie zeichnet sich */
+html.mc-js .mc-usp h2:after{transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1) .3s}
+html.mc-js .mc-usp .mc-in h2:after,html.mc-js .mc-usp h2.mc-in:after{transform:scaleX(1)}
+
+/* Ticket Bilder float */
+@keyframes mc-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-.6deg)}}
+.single-product .woocommerce-product-gallery__image img,.mc-tk-card img,.woocommerce ul.products li.product img{animation:mc-float 6s ease-in-out infinite}
+.woocommerce ul.products li.product:nth-child(2n) img{animation-delay:-2s}.woocommerce ul.products li.product:nth-child(3n) img{animation-delay:-4s}
+
+/* Programm-Zeilen */
+.mc-prog-row,.mc-prog li{transition:transform .25s,background-color .25s}.mc-prog-row:hover{transform:translateX(4px)}
+
+/* Hero Netz (canvas aus motion-net.js) */
+.et_pb_countdown_timer .section .label{white-space:nowrap}
+.mc-net{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity 1.4s ease}
+.mc-netz{position:relative;overflow:hidden}.mc-netz .et_pb_row{position:relative;z-index:2}
+
+/* Ticket-Icon Button (Span aus motion.js) */
+.mc-ico{display:inline-block;width:1.2em;height:1.2em;margin-right:.5em;vertical-align:-.22em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2'/%3E%3Cpath d='M13 11v2'/%3E%3Cpath d='M13 17v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2'/%3E%3Cpath d='M13 11v2'/%3E%3Cpath d='M13 17v2'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s}
+*:hover>.mc-ico{transform:rotate(-12deg) scale(1.12)}
+
+/* reduced motion = alles ruhig */
+@media(prefers-reduced-motion:reduce){
+html.mc-js .mc-rv{opacity:1!important;transform:none!important;transition:none!important}
+.et-l--post .et_pb_section_0 .et_pb_row,.et-l--post .et_pb_section_0:before,.mc-net,.et-l--post .et_pb_section_0 .et_pb_button_0,.single-product .woocommerce-product-gallery__image img,.mc-tk-card img,.woocommerce ul.products li.product img{animation:none!important}
+#mc-progress{display:none}}
+
+/* Buttons überall mittig */
+.et_pb_button,.mc-tk-btn,.single_add_to_cart_button,.woocommerce a.button,.woocommerce button.button{text-align:center}
+.et_pb_button{display:inline-flex;align-items:center;justify-content:center;gap:.4em}
+
+/* Divi 5.19 Buttons - Icon und Text nebeneinander (sonst untereinander) */
+a.et_pb_button.et_flex_module,button.et_pb_button.et_flex_module{--flex-direction:row;flex-direction:row;align-items:center;justify-content:center}
+
+/* Divi-Button: Pfeil immer fest rechts im Button, Text bleibt mittig (Platz links+rechts gleich) */
+body #page-container .et_pb_button.et_flex_module{padding-left:2.6em!important;padding-right:2.6em!important}
+body #page-container .et_pb_button.et_flex_module:after{left:auto!important;right:1em!important;top:50%!important;margin:0!important;opacity:1!important;font-size:1.4em!important;line-height:1!important;transform:translateY(-50%)!important;transition:right .25s ease!important}
+body #page-container .et_pb_button.et_flex_module:hover:after{right:.65em!important}

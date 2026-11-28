@@ -1,0 +1,9 @@
+/* Tabellen im Backend: immer sichtbare Scroll Leiste unten (auch Windows), Kopfzeile bleibt oben */
+.mc-table-wrap{overflow-x:scroll;overflow-y:auto;max-height:calc(100vh - 170px);scrollbar-width:auto;scrollbar-color:var(--mc-primary,#d9076d) #efeaf5;padding-bottom:2px}
+.mc-table-wrap::-webkit-scrollbar{height:16px;width:16px}
+.mc-table-wrap::-webkit-scrollbar-track{background:#efeaf5;border-radius:10px}
+.mc-table-wrap::-webkit-scrollbar-thumb{background:var(--mc-primary,#d9076d);border-radius:10px;border:3px solid #efeaf5}
+.mc-table-wrap::-webkit-scrollbar-thumb:hover{background:var(--mc-primary-dark,#b8065d)}
+.mc-table-wrap .mc-table thead th{position:sticky;top:0;background:#fff;z-index:2}
+.mc-table-wrap .mc-table{min-width:980px} /* schmale Bildschirme: seitlich scrollen statt quetschen */
+.mc-table-wrap .mc-table td:last-child{white-space:nowrap}

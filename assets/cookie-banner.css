@@ -1,0 +1,17 @@
+/* Cookie Banner Complianz: alle Buttons gleichwertig (Pflicht), Links hell. !important weil Complianz sein CSS selbst erzeugt */
+.cmplz-cookiebanner .cmplz-btn.cmplz-accept,
+.cmplz-cookiebanner .cmplz-btn.cmplz-deny,
+.cmplz-cookiebanner .cmplz-btn.cmplz-view-preferences,
+.cmplz-cookiebanner .cmplz-btn.cmplz-save-preferences{background-color:#fff!important;background-image:none!important;color:var(--mc-dark,#12111d)!important;border:2px solid #fff!important;font-weight:700!important;font-size:15px!important;box-shadow:none!important}
+.cmplz-cookiebanner .cmplz-btn.cmplz-accept:hover,
+.cmplz-cookiebanner .cmplz-btn.cmplz-deny:hover,
+.cmplz-cookiebanner .cmplz-btn.cmplz-view-preferences:hover,
+.cmplz-cookiebanner .cmplz-btn.cmplz-save-preferences:hover,
+.cmplz-cookiebanner .cmplz-btn.cmplz-accept:focus-visible,
+.cmplz-cookiebanner .cmplz-btn.cmplz-deny:focus-visible,
+.cmplz-cookiebanner .cmplz-btn.cmplz-view-preferences:focus-visible,
+.cmplz-cookiebanner .cmplz-btn.cmplz-save-preferences:focus-visible{background-color:#ffe3f0!important;border-color:var(--mc-primary-light,#ff7db3)!important;color:var(--mc-dark,#12111d)!important}
+.cmplz-cookiebanner a.cmplz-link,
+.cmplz-cookiebanner a.cmplz-link:visited{color:#ffc2de!important;text-decoration:underline!important}
+.cmplz-cookiebanner a.cmplz-link:hover,
+.cmplz-cookiebanner a.cmplz-link:focus-visible{color:#fff!important}

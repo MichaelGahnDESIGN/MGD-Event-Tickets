@@ -1,0 +1,13 @@
+/* After-Work Sponsor Banner */
+.mc-sponsor{position:relative;box-sizing:border-box;padding:28px 24px 26px;border-radius:22px;color:#fff;background:linear-gradient(165deg,var(--mc-dark,#12111d) 0%,var(--mc-dark-2,#2a1450) 60%,var(--mc-primary,#d9076d) 135%);box-shadow:0 18px 44px rgba(var(--mc-dark-rgb,18,17,29),.28);overflow:hidden}
+.mc-sponsor::before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(var(--mc-primary-rgb,217,7,109),.35);filter:blur(10px)}
+.mc-sponsor>*{position:relative}
+.mc-sponsor-tag{display:inline-block;margin-bottom:14px;padding:5px 14px;border-radius:100px;background:var(--mc-primary,#d9076d);color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.mc-sponsor h3{margin:0 0 14px;color:#fff;font-size:24px;line-height:1.2em;font-weight:700}
+.mc-sponsor p{margin:0 0 12px;color:#fff;font-size:16px;line-height:1.6em}
+.mc-sponsor .mc-sponsor-cta{margin-top:18px;font-weight:600}
+.mc-sponsor-btn{display:inline-block;margin-top:6px;padding:12px 26px;border-radius:100px;background:var(--mc-primary,#d9076d);color:#fff!important;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .2s,background .2s}
+.mc-sponsor-btn:hover{transform:translateY(-2px);background:#b8065c}
+.mc-sponsor-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* nur Infos-Seite: Banner klebt beim Scrollen */
+@media(min-width:981px) and (min-height:760px){.et_pb_column:has(>.et_pb_module .mc-sponsor){position:sticky;top:110px;align-self:flex-start}}

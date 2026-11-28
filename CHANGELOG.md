@@ -1,0 +1,17 @@
+# Änderungen
+
+## 0.112.0
+- Neue Schalter in den Einstellungen: „Tickets nur an Unternehmer“ (B2B-Pflicht in der Kasse), „Leerer Warenkorb führt zur Ticket-Seite“, „Website-Anpassungen laden“ (Divi-Feinschliff, Animationen, Lasche, Cookie-Optik, Barrierefreiheits-Hilfen, Rabatt statt Gutschein, HSTS). MGD Messe: Standard an (wie bisher), MGD Event Tickets: Standard aus.
+- Fehler aus 0.110 behoben: An Stellen, wo eine Farbe ein Wert ist (Mail-Editor-Farbliste, Diagrammbalken, Farbwähler Bühne, Bühnenfarben im Agenda-Bild, theme-color beim Scanner), stand eine CSS-Variable. Dort jetzt wieder echte Farbwerte. Die Mail-Farbliste ist wieder wie in 0.108.
+- Sprachen-CSV: Zellen mit = + - @ werden beim Export entschärft (Excel-Formel-Schutz), beim Import wieder normal.
+- Ticket-PDF ohne festes Logo (zeigt den Veranstaltungsnamen), Profilseiten ohne festes Hintergrundbild.
+
+## 0.111.0
+- Neu: Seite „Sprachen“ (wie Shopware-Textbausteine): alle rund 1.450 Texte des Plugins in einer durchsuchbaren Liste, Filter (Alle / übersetzt / fehlt) und Bereich (Webseite / Backend / Mails), Seiten zu 50. Sprachen hinzufügen, umbenennen, an/aus, löschen. Deutsch (Original) lässt sich umformulieren. Platzhalter wie %s oder {event} werden geprüft. CSV herunterladen und hochladen. Die Sprache folgt der WordPress-Sprache (Website bzw. Profil).
+
+## 0.110.0
+- Farben einstellbar (Einstellungen > Farben und im Einrichtungs-Assistenten): Hauptfarbe und dunkle Farbe, Abstufungen werden berechnet. Technisch CSS-Variablen (--mc-primary, --mc-primary-dark, --mc-primary-light, --mc-dark, --mc-dark-2, dazu -rgb). Diagramme, Ticket-PDF, Agenda- und SharePic-Bild und Mail-Standardfarben nehmen die Farben mit.
+- Standardfarben: Blau (#2271b1) und Dunkelgrau (#1d2327).
+
+## 0.109.0
+- Erste öffentliche Version von MGD Event Tickets: Tickets mit QR-Code, Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Rabatt-Codes, Warteliste, Statistik, Datenschutz, Einrichtungs-Assistent.

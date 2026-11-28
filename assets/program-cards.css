@@ -1,0 +1,21 @@
+/* Programmeinblicke Karten + Modal */
+.mc-pc-row{align-items:stretch!important}
+.mc-pc{display:flex!important;flex-direction:column;border-width:2px!important;border-style:solid!important}
+.mc-pc-0{border-color:var(--mc-primary,#d9076d)!important}.mc-pc-1{border-color:#6b2c91!important}.mc-pc-2{border-color:#2f6fde!important}.mc-pc-3{border-color:#14a38b!important}
+.mc-pc .mc-pc-hide{display:none}
+.mc-pc-btn{align-self:center;margin-top:auto;border:2px solid currentColor;background:transparent;border-radius:100px;padding:10px 26px;font:700 16px/1.2 Roboto,Arial,sans-serif;cursor:pointer;transition:background .2s,color .2s;color:var(--mc-primary,#d9076d)}
+.mc-pc-1 .mc-pc-btn{color:#6b2c91}.mc-pc-2 .mc-pc-btn{color:#2f6fde}.mc-pc-3 .mc-pc-btn{color:#0f8470}
+.mc-pc-btn:hover,.mc-pc-btn:focus-visible{background:currentColor}
+.mc-pc-btn:hover,.mc-pc-btn:focus-visible{-webkit-text-fill-color:#fff}
+.mc-pc-btn:focus-visible{outline:3px solid var(--mc-dark,#12111d);outline-offset:2px}
+.mc-pc .et_pb_text{margin-bottom:20px!important}
+/* Modal */
+.mc-pc-dlg{border:0;padding:0;background:transparent;max-width:min(760px,calc(100vw - 32px));width:100%;max-height:88vh;overflow:visible;color:#333}
+.mc-pc-dlg::backdrop{background:rgba(var(--mc-dark-rgb,18,17,29),.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mc-pc-box{position:relative;background:#fff;border-radius:22px;border-top:8px solid var(--mc-primary,#d9076d);padding:34px 38px 30px;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.mc-pc-1 .mc-pc-box{border-top-color:#6b2c91}.mc-pc-2 .mc-pc-box{border-top-color:#2f6fde}.mc-pc-3 .mc-pc-box{border-top-color:#14a38b}
+.mc-pc-box h3{margin:0 44px 18px 0;padding:0;font-size:28px;line-height:1.2em;font-weight:700;color:var(--mc-dark-2,#2a1450)}
+.mc-pc-body p{margin:0 0 16px;padding:0;font-size:17px;line-height:1.65em;font-weight:400;color:#333}
+.mc-pc-x{position:absolute;top:14px;right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#f1eef6;color:var(--mc-dark-2,#2a1450);font-size:28px;line-height:1;cursor:pointer}
+.mc-pc-x:hover,.mc-pc-x:focus-visible{background:var(--mc-primary,#d9076d);color:#fff}
+@media(max-width:600px){.mc-pc-box{padding:26px 20px 22px}.mc-pc-box h3{font-size:22px}.mc-pc-body p{font-size:16px}}
