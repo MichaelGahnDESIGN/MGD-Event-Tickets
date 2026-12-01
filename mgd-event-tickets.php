@@ -3,7 +3,7 @@
  * Plugin Name:       MGD Event Tickets
  * Plugin URI:        https://github.com/MichaelGahnDESIGN/MGD-Event-Tickets
  * Description:       Tickets mit QR-Code für WooCommerce: Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Statistik und Datenschutz. Für Messen, Konferenzen und Events.
- * Version:           0.115.1
+ * Version:           0.116.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Konstanten
-define( 'MC_VERSION', '0.115.1' );
+define( 'MC_VERSION', '0.116.0' );
 define( 'MC_DB_VERSION', '34' );
 define( 'MC_FILE', __FILE__ );
 define( 'MC_DIR', plugin_dir_path( __FILE__ ) );
@@ -55,6 +55,7 @@ define( 'MC_DEV_HOST', (string) mc_edition( 'dev_host' ) );
 require_once MC_DIR . 'includes/class-mc-caps.php';
 require_once MC_DIR . 'includes/class-mc-hosts.php';
 require_once MC_DIR . 'includes/class-mc-colors.php';
+require_once MC_DIR . 'includes/class-mc-custom-code.php';
 require_once MC_DIR . 'includes/class-mc-i18n.php';
 require_once MC_DIR . 'includes/class-mc-i18n-actions.php';
 require_once MC_DIR . 'includes/class-mc-db.php';
@@ -189,6 +190,7 @@ add_action(
 		MC_I18n::init(); // Sprachen / eigene Texte (nur wenn in der Ausgabe an)
 		MC_I18n_Actions::init();
 		MC_Colors::init(); // Farben als Variablen
+		MC_Custom_Code::init(); // eigener Code pro Website
 		MC_Design::init();
 		if ( mc_site_tweaks() ) {
 			MC_Motion::init();

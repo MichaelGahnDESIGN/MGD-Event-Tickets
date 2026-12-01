@@ -179,6 +179,7 @@ class MC_Install {
 			'b2b_only'              => (int) ( $ed['b2b_only'] ?? 0 ),
 			'empty_cart_redirect'   => (int) ( $ed['empty_cart_redirect'] ?? 0 ),
 			'site_tweaks'           => (int) ( $ed['site_tweaks'] ?? 0 ),
+			'hero_anim'             => 'netz',
 			'mail_route_on'         => 0,
 			'mail_team'             => '',
 			'mail_tickets_extra'    => '',

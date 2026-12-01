@@ -30,6 +30,7 @@ class MC_Admin {
 			'mc-datenschutz'   => array( __( 'Datenschutz', 'multichannel' ), 'mc_privacy', 9, __( 'Verarbeitungsverzeichnis, Einwilligungen, Löschfristen, Auskunft und Protokoll.', 'multichannel' ) ),
 			'mc-einstellungen' => array( __( 'Einstellungen', 'multichannel' ), 'mc_settings', 4, __( 'Veranstaltung, Ticket-Status und Aufbewahrung.', 'multichannel' ) ),
 		);
+		$p = array_slice( $p, 0, -1, true ) + array( 'mc-code' => array( __( 'Custom Code', 'multichannel' ), 'manage_options', 9, __( 'Eigenes CSS, JavaScript und HTML für diese Website, mit Revisionen.', 'multichannel' ) ) ) + array_slice( $p, -1, 1, true );
 		if ( mc_edition( 'i18n' ) ) { // Sprachen nur in der Ausgabe mit Übersetzung
 			$p = array_slice( $p, 0, -1, true ) + array( 'mc-sprachen' => array( __( 'Sprachen', 'multichannel' ), 'mc_settings', 9, __( 'Alle Texte ändern und in weitere Sprachen übersetzen.', 'multichannel' ) ) ) + array_slice( $p, -1, 1, true );
 		}
@@ -161,6 +162,7 @@ class MC_Admin {
 			'mc-datenschutz'   => 'privacy.php',
 			'mc-einstellungen' => 'settings.php',
 			'mc-sprachen'      => 'languages.php',
+			'mc-code'          => 'custom-code.php',
 		);
 		include MC_DIR . 'admin/views/' . ( $views[ $slug ] ?? 'page.php' );
 	}
