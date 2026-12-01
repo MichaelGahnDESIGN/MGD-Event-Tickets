@@ -41,9 +41,9 @@
 			// Polarlicht: zwei weiche Schleier ziehen langsam
 			cx.globalCompositeOperation = 'lighter';
 			var au = [
-				{ x: W * (0.30 + Math.sin(t * 0.9) * 0.18), y: H * (0.35 + Math.cos(t * 0.7) * 0.12), r: Math.max(W, H) * 0.55, c: PR, a: 0.20 },
-				{ x: W * (0.72 + Math.cos(t * 0.6) * 0.16), y: H * (0.60 + Math.sin(t * 0.8) * 0.14), r: Math.max(W, H) * 0.45, c: LT, a: 0.12 },
-				{ x: W * (0.55 + Math.sin(t * 0.5 + 2) * 0.25), y: H * (0.20 + Math.sin(t * 0.4) * 0.1), r: Math.max(W, H) * 0.28, c: AC, a: 0.045 }
+				{ x: W * (0.30 + Math.sin(t * 0.9) * 0.18), y: H * (0.35 + Math.cos(t * 0.7) * 0.12), r: Math.max(W, H) * 0.55, c: PR, a: 0.38 },
+				{ x: W * (0.72 + Math.cos(t * 0.6) * 0.16), y: H * (0.60 + Math.sin(t * 0.8) * 0.14), r: Math.max(W, H) * 0.45, c: LT, a: 0.24 },
+				{ x: W * (0.55 + Math.sin(t * 0.5 + 2) * 0.25), y: H * (0.20 + Math.sin(t * 0.4) * 0.1), r: Math.max(W, H) * 0.28, c: AC, a: 0.09 }
 			];
 			au.forEach(function (o) {
 				var gr = cx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
@@ -56,7 +56,7 @@
 			if (beam > -9999) {
 				cx.save(); cx.translate(beam, 0); cx.rotate(-0.35);
 				var bw = Math.max(120, W * 0.12), bg = cx.createLinearGradient(-bw, 0, bw, 0);
-				bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(0.5, 'rgba(' + LT + ',0.10)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+				bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(0.5, 'rgba(' + LT + ',0.20)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
 				cx.fillStyle = bg; cx.fillRect(-bw, -H, bw * 2, H * 3); cx.restore();
 			}
 			cx.globalCompositeOperation = 'source-over';
