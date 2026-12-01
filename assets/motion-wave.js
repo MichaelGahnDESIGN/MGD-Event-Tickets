@@ -94,5 +94,5 @@
 	}
 	var hero = d.querySelector('.et-l--post .et_pb_section_0');
 	if (hero && (hero.classList.contains('et_pb_section_parallax') || (getComputedStyle(hero).backgroundImage || 'none') !== 'none')) { wave(hero); }
-	[].forEach.call(d.querySelectorAll('.et-l--post .mc-netz'), function (s) { if (s !== hero) { wave(s); } });
+	// nur im Hero, die anderen dunklen Abschnitte haben ein ruhiges Hintergrundbild
 })();
