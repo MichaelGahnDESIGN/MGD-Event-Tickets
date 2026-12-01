@@ -6,6 +6,8 @@
 	var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 	function v(n, f) { return (getComputedStyle(d.documentElement).getPropertyValue(n) || '').trim() || f; }
 	var PR = v('--mc-primary-rgb', '45,82,196');
+	// hellere Punktfarbe: Hauptfarbe 45 % Richtung Weiß
+	var LT = PR.split(',').map(function (c) { return Math.round(+c + (255 - c) * 0.45); }).join(',');
 
 	function wave(sec) {
 		var cv = d.createElement('canvas'), cx = cv.getContext('2d');
@@ -46,9 +48,9 @@
 				var dx = x - m.x, dy = y - m.y, dist = Math.sqrt(dx * dx + dy * dy), f = 0;
 				if (dist < R) { f = (1 - dist / R) * m.on; x += dx / (dist || 1) * f * 14; y += dy / (dist || 1) * f * 14; }
 				p.x = x; p.y = y;
-				var a = 0.10 + (z + 1.6) * 0.07 + f * 0.75;
+				var a = 0.16 + (z + 1.6) * 0.09 + f * 0.7;
 				var s = 1 + (z + 1.6) * 0.35 + f * 2.2;
-				cx.fillStyle = 'rgba(' + PR + ',' + Math.min(0.95, a) + ')';
+				cx.fillStyle = 'rgba(' + LT + ',' + Math.min(0.95, a) + ')';
 				cx.beginPath(); cx.arc(x, y, s, 0, 6.2832); cx.fill();
 				if (f > 0.35) { near.push(p); }
 			}
