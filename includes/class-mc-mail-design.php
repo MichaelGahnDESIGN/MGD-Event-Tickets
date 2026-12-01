@@ -190,7 +190,7 @@ class MC_Mail_Design {
 			$head .= '<div style="margin-top:20px;font:700 12px/1.4 ' . $font . ';letter-spacing:2px;text-transform:uppercase;color:' . MC_Colors::hex( 'primary-light', '#ff7db3' ) . '">' . esc_html( $s['event_line'] ) . '</div>';
 		}
 		$head .= '</td>';
-		$foot_links = MC_Mail_Legal::html( $s );
+		$foot_links = MC_Mail_Legal::html( $s, '#b0b0c0' ); // Links im Fuß dezent
 		$o  = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . esc_html( $title ) . '</title></head>';
 		$o .= '<body style="margin:0;padding:0;background:' . esc_attr( $s['page_bg'] ) . ';-webkit-text-size-adjust:100%">';
 		$o .= '<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:' . esc_attr( $s['page_bg'] ) . '">' . esc_html( $title ) . '</div>';
@@ -203,9 +203,9 @@ class MC_Mail_Design {
 			$o .= '<h1 style="margin:0 0 22px;font:700 26px/1.25 ' . $font . ';color:' . $hb . '">' . esc_html( $title ) . '</h1>';
 		}
 		$o .= $inner . '</td></tr>';
-		$o .= '<tr><td align="center" bgcolor="' . esc_attr( $s['footer_bg'] ) . '" style="background:' . esc_attr( $s['footer_bg'] ) . ';padding:26px 30px;font:400 13px/1.6 ' . $font . ';color:#c9c9d6">';
+		$o .= '<tr><td align="center" bgcolor="' . esc_attr( $s['footer_bg'] ) . '" style="background:' . esc_attr( $s['footer_bg'] ) . ';padding:20px 30px;font:400 11px/1.6 ' . $font . ';color:#9a9aab">';
 		if ( '' !== $s['footer_text'] ) {
-			$o .= '<div style="margin-bottom:10px">' . esc_html( $s['footer_text'] ) . '</div>';
+			$o .= '<div style="margin-bottom:6px">' . esc_html( $s['footer_text'] ) . '</div>';
 		}
 		if ( '' !== $foot_links ) {
 			$o .= '<div>' . $foot_links . '</div>';

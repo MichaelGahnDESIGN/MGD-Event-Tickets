@@ -5,12 +5,38 @@ defined( 'ABSPATH' ) || exit;
 class MC_Mail_Templates {
 
 	const OPT = 'mc_mail_texts';
+	const OFF = 'mc_mail_off'; // ausgeschaltete Mails (Schlüssel => 1)
+
+	// Mails, die gerade gesperrt sind (Hash aus Betreff + Text)
+	private static array $blocked = array();
 
 	public static function init(): void {
 		add_action( 'admin_post_mc_mailtext_save', array( __CLASS__, 'save' ) );
 		add_action( 'admin_post_mc_mailtext_reset', array( __CLASS__, 'reset' ) );
 		add_action( 'admin_post_mc_mailtext_test', array( __CLASS__, 'test' ) );
 		add_action( 'wp_ajax_mc_mailtext_preview', array( __CLASS__, 'preview' ) );
+		add_filter( 'pre_wp_mail', array( __CLASS__, 'gate' ), 10, 2 ); // Mail aus > nicht senden
+	}
+
+	// Aktiv? Standard ja
+	public static function active( string $k ): bool {
+		return empty( ( (array) get_option( self::OFF, array() ) )[ $k ] );
+	}
+
+	public static function set_active( string $k, bool $on ): void {
+		$o = (array) get_option( self::OFF, array() );
+		if ( $on ) {
+			unset( $o[ $k ] );
+		} else {
+			$o[ $k ] = 1;
+		}
+		update_option( self::OFF, $o, false );
+	}
+
+	// wp_mail kurz vor dem Versand: gesperrte Mail wird nicht gesendet (Test-Mails haben "[Test]" im Betreff und gehen durch)
+	public static function gate( $pre, $atts ) {
+		$h = md5( (string) ( $atts['subject'] ?? '' ) . "\n" . ( is_array( $atts['message'] ?? '' ) ? '' : (string) ( $atts['message'] ?? '' ) ) );
+		return isset( self::$blocked[ $h ] ) ? true : $pre;
 	}
 
 	// Alle Vorlagen: Schlüssel => Name, Gruppe, Betreff, Text, Platzhalter (Name => Beispiel)
@@ -142,9 +168,14 @@ class MC_Mail_Templates {
 	public static function render( string $key, array $vars ): array {
 		$t = self::get( $key );
 		if ( MC_Mail_Rich::is_rich( $t['body'] ) ) { // Text aus dem Editor: HTML, Werte escaped
-			return array( 'subject' => self::fill( $t['subject'], $vars ), 'body' => MC_Mail_Rich::MARK . MC_Mail_Rich::fill( $t['body'], $vars ) );
+			$r = array( 'subject' => self::fill( $t['subject'], $vars ), 'body' => MC_Mail_Rich::MARK . MC_Mail_Rich::fill( $t['body'], $vars ) );
+		} else {
+			$r = array( 'subject' => self::fill( $t['subject'], $vars ), 'body' => self::fill( $t['body'], $vars ) );
 		}
-		return array( 'subject' => self::fill( $t['subject'], $vars ), 'body' => self::fill( $t['body'], $vars ) );
+		if ( ! self::active( $key ) ) {
+			self::$blocked[ md5( $r['subject'] . "\n" . $r['body'] ) ] = 1;
+		}
+		return $r;
 	}
 
 	private static function guard( string $nonce ): void {
@@ -167,6 +198,9 @@ class MC_Mail_Templates {
 	public static function save(): void {
 		self::guard( 'mc_mailtext_save' );
 		$k = self::key_from_post();
+		if ( ! empty( $_POST['mail_active_field'] ) ) { // Haken "Aktiv" (nur wo es ihn gibt)
+			self::set_active( $k, ! empty( $_POST['mail_active'] ) );
+		}
 		$bd = isset( $_POST['body'] ) ? wp_unslash( $_POST['body'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		self::put( $k, isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '', MC_Mail_Rich::kses( $bd ) ); // Texte kommen aus dem Editor (HTML)
 		MC_DB::audit( 'mailtext_template_save', 'settings', 0 );

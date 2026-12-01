@@ -8,6 +8,17 @@ class MC_Mail_Woo {
 
 	public static function init(): void {
 		add_filter( 'woocommerce_locate_template', array( __CLASS__, 'locate' ), PHP_INT_MAX, 3 );
+		add_action( 'woocommerce_init', array( __CLASS__, 'gates' ) );
+	}
+
+	// Shop-Mails ausschaltbar (Haken "Aktiv" im Text-Editor)
+	public static function gates(): void {
+		foreach ( array_keys( self::mails() ) as $k ) {
+			$id = substr( $k, 3 );
+			add_filter( 'woocommerce_email_enabled_' . $id, static function ( $on ) use ( $k ) {
+				return $on && MC_Mail_Templates::active( $k );
+			} );
+		}
 	}
 
 	// nur die zwei Mail Vorlagen tauschen, und nur wenn das Mail Design an ist

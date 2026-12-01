@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.114.0
+- Neu: Haken „Aktiv“ bei jeder Mail (E-Mails > Texte), für Plugin-Mails und Shop-Mails. Haken weg = Mail wird nicht gesendet, Testmails gehen weiter. Standard: alle aktiv.
+- Mail-Fuß dezenter: Schrift kleiner, Links und Text blasser, weniger Abstand.
+
 ## 0.113.0
 - Neu: Test-Tickets zum Scanner-Testen (Check-in > „Test-Ticket für den Scanner“): ohne Bestellung, ohne Rechnung, ohne Mail, Nummer TEST-001 usw., QR am Bildschirm oder als PDF, Check-in zurücksetzen, löschen. Zähler (Check-in, Übersicht) zählen Test-Tickets nicht mit.
 

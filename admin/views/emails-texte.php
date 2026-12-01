@@ -21,7 +21,7 @@ foreach ( $tpl as $k => $t ) {
 			<input type="hidden" name="page" value="mc-emails"><input type="hidden" name="tab" value="texte">
 			<p><label><strong><?php esc_html_e( 'Welche Mail?', 'multichannel' ); ?></strong><br>
 				<select name="vorlage" onchange="this.form.submit()">
-					<?php foreach ( $grp as $g => $items ) : ?><optgroup label="<?php echo esc_attr( $g ); ?>"><?php foreach ( $items as $k => $l ) : ?><option value="<?php echo esc_attr( $k ); ?>" <?php selected( $key, $k ); ?>><?php echo esc_html( $l . ( MC_Mail_Templates::is_custom( $k ) ? ' ✎' : '' ) ); ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
+					<?php foreach ( $grp as $g => $items ) : ?><optgroup label="<?php echo esc_attr( $g ); ?>"><?php foreach ( $items as $k => $l ) : ?><option value="<?php echo esc_attr( $k ); ?>" <?php selected( $key, $k ); ?>><?php echo esc_html( $l . ( MC_Mail_Templates::is_custom( $k ) ? ' ✎' : '' ) . ( MC_Mail_Templates::active( $k ) ? '' : ' (aus)' ) ); ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
 				</select></label> <span class="description">✎ = geändert</span></p>
 		</form>
 		<form method="post" action="<?php echo esc_url( $post ); ?>" id="mc-txt-form">
@@ -30,6 +30,7 @@ foreach ( $tpl as $k => $t ) {
 			<?php if ( $teil ) : ?><input type="hidden" name="subject" id="mc-txt-subject" value="<?php echo esc_attr( $cur['subject'] ); ?>">
 			<p class="description"><strong><?php esc_html_e( 'Das ist ein Textteil der Mail „Bestellbestätigung“.', 'multichannel' ); ?></strong> <?php esc_html_e( 'Er hat keinen eigenen Betreff. Der Betreff der Mail steht bei', 'multichannel' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=mc-emails&tab=texte&vorlage=wc_customer_processing_order' ) ); ?>"><?php esc_html_e( '„Bestellbestätigung“', 'multichannel' ); ?></a>.</p>
 			<?php else : ?>
+			<p><input type="hidden" name="mail_active_field" value="1"><label class="mc-check"><input type="checkbox" name="mail_active" value="1" <?php checked( MC_Mail_Templates::active( $key ) ); ?>> <strong><?php esc_html_e( 'Aktiv', 'multichannel' ); ?></strong> <span class="description"><?php esc_html_e( '(Haken weg = diese Mail wird nicht mehr gesendet. Testmails gehen weiterhin.)', 'multichannel' ); ?></span></label></p>
 			<p><label><strong><?php esc_html_e( 'Betreff', 'multichannel' ); ?></strong><br><input type="text" name="subject" id="mc-txt-subject" class="large-text" value="<?php echo esc_attr( $cur['subject'] ); ?>"></label></p>
 			<?php endif; ?>
 			<p><label for="mc-txt-body"><strong><?php esc_html_e( 'Text', 'multichannel' ); ?></strong></label></p>
