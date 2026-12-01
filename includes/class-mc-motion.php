@@ -38,7 +38,9 @@ class MC_Motion {
 		wp_enqueue_script( 'mc-standplan', MC_URL . 'assets/standplan.js', array(), MC_VERSION, true );
 		wp_enqueue_script( 'mc-cart-toast', MC_URL . 'assets/cart-toast.js', array(), MC_VERSION, true );
 		$a = self::anim(); // Hero-Animation nach Einstellung
-		if ( 'neuro' === $a ) {
+		if ( 'welle' === $a ) {
+			wp_enqueue_script( 'mc-motion-wave', MC_URL . 'assets/motion-wave.js', array(), MC_VERSION, true );
+		} elseif ( 'neuro' === $a ) {
 			wp_enqueue_script( 'mc-motion-neuro', MC_URL . 'assets/motion-neuro.js', array(), MC_VERSION, true );
 		} elseif ( 'netz' === $a ) {
 			wp_enqueue_script( 'mc-motion-net', MC_URL . 'assets/motion-net.js', array(), MC_VERSION, true );
@@ -47,7 +49,7 @@ class MC_Motion {
 
 	// Auswahl Hero-Animation
 	public static function anims(): array {
-		return array( 'netz' => __( 'Netz (Punkte und Linien)', 'multichannel' ), 'neuro' => __( 'Neuronales Netz mit Datenstrom (KI)', 'multichannel' ), 'aus' => __( 'Keine Animation', 'multichannel' ) );
+		return array( 'netz' => __( 'Netz (Punkte und Linien)', 'multichannel' ), 'welle' => __( 'Lichtwelle (ruhig, reagiert auf die Maus)', 'multichannel' ), 'neuro' => __( 'Neuronales Netz mit Datenstrom (KI)', 'multichannel' ), 'aus' => __( 'Keine Animation', 'multichannel' ) );
 	}
 
 	public static function anim(): string {

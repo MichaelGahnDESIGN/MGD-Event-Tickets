@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.117.0
+- Neu: Hero-Animation „Lichtwelle“: ruhiges, langsam wogendes Punktfeld in der Hauptfarbe. Unter der Maus leuchten Punkte auf, weichen sanft aus und verbinden sich. Bei „Bewegung reduzieren“ steht sie still und reagiert nur auf die Maus.
+
 ## 0.116.0
 - Neu: Menüpunkt „Custom Code“ (nur Admins): eigenes CSS, JavaScript, Kopf- und Fuß-HTML und Backend-CSS pro Website, in Reitern. Jedes Speichern muss bestätigt werden, die letzten 10 Stände bleiben als Revisionen (wiederherstellbar), Export und Import als Datei. Notschalter ?mc_codes=aus. Kein PHP.
 - Neu: Hero-Animation wählbar (Custom Code > Eingebaute Effekte): Netz wie bisher, „Neuronales Netz mit Datenstrom“ oder keine.
