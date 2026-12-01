@@ -12,6 +12,7 @@ class MC_Mail_Templates {
 
 	public static function init(): void {
 		add_action( 'admin_post_mc_mailtext_save', array( __CLASS__, 'save' ) );
+		add_action( 'admin_post_mc_mail_toggle', array( __CLASS__, 'toggle' ) ); // Reiter Aktiv / aus
 		add_action( 'admin_post_mc_mailtext_reset', array( __CLASS__, 'reset' ) );
 		add_action( 'admin_post_mc_mailtext_test', array( __CLASS__, 'test' ) );
 		add_action( 'wp_ajax_mc_mailtext_preview', array( __CLASS__, 'preview' ) );
@@ -192,6 +193,20 @@ class MC_Mail_Templates {
 
 	private static function back( string $k ): void {
 		wp_safe_redirect( admin_url( 'admin.php?page=mc-emails&tab=texte&vorlage=' . $k ) );
+		exit;
+	}
+
+	// Schalter im Reiter "Aktiv / aus"
+	public static function toggle(): void {
+		self::guard( 'mc_mail_toggle' );
+		$k = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
+		if ( isset( self::all()[ $k ] ) ) {
+			$on = ! empty( $_POST['on'] );
+			self::set_active( $k, $on );
+			MC_DB::audit( 'mail_toggle', 'settings', 0 );
+			MC_Actions::flash( 'ok', sprintf( /* translators: %s: Mail */ $on ? __( 'Mail „%s" ist jetzt aktiv.', 'multichannel' ) : __( 'Mail „%s" ist jetzt aus.', 'multichannel' ), self::all()[ $k ][0] ) );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=mc-emails&tab=aktiv' ) );
 		exit;
 	}
 

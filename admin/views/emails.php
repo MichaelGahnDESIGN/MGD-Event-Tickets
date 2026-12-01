@@ -21,11 +21,11 @@ $help = '<p>' . esc_html__( 'Hier stellst du das Aussehen aller Mails ein, die d
 	<?php MC_Actions::show_flash(); ?>
 	<?php
 	$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'design'; // phpcs:ignore WordPress.Security.NonceVerification
-	$tab  = in_array( $tab, array( 'design', 'texte', 'frei', 'test' ), true ) ? $tab : 'design';
-	$tabs = array( 'design' => __( 'Design', 'multichannel' ), 'texte' => __( 'Texte', 'multichannel' ), 'frei' => __( 'Individuelle E-Mail', 'multichannel' ), 'test' => __( 'Empfänger & Angaben', 'multichannel' ) );
+	$tab  = in_array( $tab, array( 'design', 'texte', 'aktiv', 'frei', 'test' ), true ) ? $tab : 'design';
+	$tabs = array( 'design' => __( 'Design', 'multichannel' ), 'texte' => __( 'Texte', 'multichannel' ), 'aktiv' => __( 'Aktiv / aus', 'multichannel' ), 'frei' => __( 'Individuelle E-Mail', 'multichannel' ), 'test' => __( 'Empfänger & Angaben', 'multichannel' ) );
 	?>
 	<h2 class="nav-tab-wrapper"><?php foreach ( $tabs as $tk => $tl ) : ?><a class="nav-tab <?php echo $tk === $tab ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=mc-emails&tab=' . $tk ) ); ?>"><?php echo esc_html( $tl ); ?></a><?php endforeach; ?></h2>
-	<?php if ( 'texte' === $tab ) : include MC_DIR . 'admin/views/emails-texte.php'; elseif ( 'frei' === $tab ) : include MC_DIR . 'admin/views/emails-custom.php'; elseif ( 'test' === $tab ) : include MC_DIR . 'admin/views/emails-test.php'; else : ?>
+	<?php if ( 'texte' === $tab ) : include MC_DIR . 'admin/views/emails-texte.php'; elseif ( 'aktiv' === $tab ) : include MC_DIR . 'admin/views/emails-aktiv.php'; elseif ( 'frei' === $tab ) : include MC_DIR . 'admin/views/emails-custom.php'; elseif ( 'test' === $tab ) : include MC_DIR . 'admin/views/emails-test.php'; else : ?>
 
 	<div class="mc-mail-grid">
 		<form method="post" action="<?php echo esc_url( $post ); ?>" id="mc-mail-form" class="mc-card">

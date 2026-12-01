@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.115.0
+- Neu: Reiter „Aktiv / aus“ unter E-Mails: alle Mails in einer Liste, Suche, Filter nach Bereich und Status, Schalter an/aus je Mail, Knopf „Bearbeiten“ führt direkt zu Betreff und Text.
+
 ## 0.114.1
 - Fehler aus 0.110 behoben: Dunkler Hintergrund im Kopf der Backend-Seiten (und dunkle Flächen, die --mc-dark nutzen) fehlte, weil die Farbvariable auf sich selbst verwies.
 
