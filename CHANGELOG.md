@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.117.1
+- Lichtwelle im Hero mit Lichteffekt: zwei weiche Polarlicht-Schleier (Hauptfarbe, hellere Abstufung, Hauch Gelb) ziehen langsam, alle paar Sekunden gleitet ein sanfter Lichtstreif schräg durch und lässt die Punkte kurz aufleuchten.
+
 ## 0.117.0
 - Neu: Hero-Animation „Lichtwelle“: ruhiges, langsam wogendes Punktfeld in der Hauptfarbe. Unter der Maus leuchten Punkte auf, weichen sanft aus und verbinden sich. Bei „Bewegung reduzieren“ steht sie still und reagiert nur auf die Maus.
 
