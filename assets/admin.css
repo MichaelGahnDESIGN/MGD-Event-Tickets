@@ -1,7 +1,7 @@
 /* Admin CSS - @font-face per PHP (admin-class), Roboto aus uploads/fonts-lokal/roboto */
 
 /* Farben Variablen */
-.mc-wrap{--mc-pink:var(--mc-primary,#D9076D);--mc-dark:var(--mc-dark,#12111D);--mc-grey:#F2F2F2;--mc-line:#E9E9E9;--mc-text:#333;
+.mc-wrap{--mc-pink:var(--mc-primary,#D9076D);--mc-dark:#12111D;--mc-grey:#F2F2F2;--mc-line:#E9E9E9;--mc-text:#333;
   font-family:"Roboto",sans-serif;color:var(--mc-text);max-width:1140px}
 .mc-wrap *{box-sizing:border-box}
 

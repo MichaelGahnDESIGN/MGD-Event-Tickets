@@ -1,5 +1,5 @@
 /* Teilnehmer-Formular im WC-Checkout, Farben aus Designmanual */
-.mc-attendees{margin-top:32px;--mc-pink:var(--mc-primary,#D9076D);--mc-dark:var(--mc-dark,#12111D);--mc-line:#E9E9E9}
+.mc-attendees{margin-top:32px;--mc-pink:var(--mc-primary,#D9076D);--mc-dark:#12111D;--mc-line:#E9E9E9}
 .mc-attendees h2{color:var(--mc-dark);font-weight:700}
 .mc-a-ticket{border:1px solid var(--mc-line);border-radius:12px;padding:16px;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .mc-a-ticket legend{font-weight:700;padding:0 8px;grid-column:1/-1}

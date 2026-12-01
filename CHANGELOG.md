@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.114.1
+- Fehler aus 0.110 behoben: Dunkler Hintergrund im Kopf der Backend-Seiten (und dunkle Flächen, die --mc-dark nutzen) fehlte, weil die Farbvariable auf sich selbst verwies.
+
 ## 0.114.0
 - Neu: Haken „Aktiv“ bei jeder Mail (E-Mails > Texte), für Plugin-Mails und Shop-Mails. Haken weg = Mail wird nicht gesendet, Testmails gehen weiter. Standard: alle aktiv.
 - Mail-Fuß dezenter: Schrift kleiner, Links und Text blasser, weniger Abstand.
