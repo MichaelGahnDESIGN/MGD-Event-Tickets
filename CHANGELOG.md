@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.115.1
+- Farben: übersehene Pinktöne folgen jetzt auch der Hauptfarbe (Lasche „Ticket kaufen“, Netz-Animation im Hintergrund, leere Profilseite, SharePic). Ohne eigene Farben unverändert.
+
 ## 0.115.0
 - Neu: Reiter „Aktiv / aus“ unter E-Mails: alle Mails in einer Liste, Suche, Filter nach Bereich und Status, Schalter an/aus je Mail, Knopf „Bearbeiten“ führt direkt zu Betreff und Text.
 

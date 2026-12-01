@@ -1,6 +1,8 @@
 /* Hero Netz Animation canvas */
 (function () {
 	'use strict';
+	// Farbe aus --mc-primary-rgb, sonst altes Pink
+	var PR = (getComputedStyle(document.documentElement).getPropertyValue('--mc-primary-rgb') || '').trim() || '235,42,136';
 	var d = document;
 	if (/[?&]et_fb=/.test(location.search) || d.body.classList.contains('et-fb')) { return; }
 	if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
@@ -57,13 +59,13 @@
 					dist = Math.sqrt(dx * dx + dy * dy);
 					if (dist > LINK) { continue; }
 					al = (1 - dist / LINK) * 0.4;
-					cx.strokeStyle = (a.hot || b.hot) ? 'rgba(235,42,136,' + (al * 1.5) + ')' : 'rgba(196,196,224,' + al + ')';
+					cx.strokeStyle = (a.hot || b.hot) ? 'rgba(' + PR + ',' + (al * 1.5) + ')' : 'rgba(196,196,224,' + al + ')';
 					cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
 				}
 				if (mouse.on) {
 					dx = a.x - mouse.x; dy = a.y - mouse.y; dist = Math.sqrt(dx * dx + dy * dy);
 					if (dist < 200) {
-						cx.strokeStyle = 'rgba(235,42,136,' + ((1 - dist / 200) * 0.55) + ')';
+						cx.strokeStyle = 'rgba(' + PR + ',' + ((1 - dist / 200) * 0.55) + ')';
 						cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke();
 					}
 				}
@@ -72,14 +74,14 @@
 			for (i = 0; i < nodes.length; i++) {
 				a = nodes[i];
 				if (a.hot) {
-					cx.shadowColor = 'rgba(235,42,136,.9)'; cx.shadowBlur = 14; cx.fillStyle = 'rgba(255,92,158,.95)';
+					cx.shadowColor = 'rgba(' + PR + ',.9)'; cx.shadowBlur = 14; cx.fillStyle = 'rgba(' + PR + ',.95)';
 				} else {
 					cx.shadowBlur = 0; cx.fillStyle = 'rgba(235,235,250,.75)';
 				}
 				cx.beginPath(); cx.arc(a.x, a.y, a.hot ? a.r + 0.8 : a.r, 0, 6.2832); cx.fill();
 				if (a.hot) {
 					var q = ((t / 1800) + a.ph) % 1;
-					cx.shadowBlur = 0; cx.strokeStyle = 'rgba(235,42,136,' + (0.5 * (1 - q)) + ')';
+					cx.shadowBlur = 0; cx.strokeStyle = 'rgba(' + PR + ',' + (0.5 * (1 - q)) + ')';
 					cx.beginPath(); cx.arc(a.x, a.y, a.r + 2 + q * 20, 0, 6.2832); cx.stroke();
 				}
 			}
