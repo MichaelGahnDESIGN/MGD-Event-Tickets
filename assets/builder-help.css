@@ -1,0 +1,42 @@
+/* Builder-Hilfe - nur im Divi Builder geladen > class-mc-builder-help.php */
+.mc-vb-box{position:relative;display:block;outline:3px solid #c8102e;outline-offset:2px;border-radius:4px;margin:4px 0;min-height:0}
+span.mc-vb-box{display:inline-block;vertical-align:middle;min-width:280px}
+/* Schraffur drüber */
+.mc-vb-box::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:4px;background:repeating-linear-gradient(135deg,rgba(120,120,120,.22) 0 8px,rgba(255,255,255,.18) 8px 16px)}
+.mc-vb-in{display:block}
+span.mc-vb-in{display:inline}
+.mc-vb-empty{display:block;padding:10px 16px 16px;color:#333;font:italic 14px/1.4 system-ui,sans-serif;text-align:center}
+
+/* Schild + Knopf oben drüber (nicht auf dem Inhalt, sonst verdeckt es kleine Logos) */
+.mc-vb-bar{position:relative;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 12px);margin:6px;padding:6px 6px 6px 10px;background:#fff;color:#1d1d1f;border:1px solid #c8102e;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.18);font:13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;letter-spacing:0;text-transform:none}
+/* Divi setzt pointer-events:none auf Modul-Inhalt + Mousetrap drüber > Schild klickbar machen */
+.mc-vb-bar,.mc-vb-bar *{pointer-events:auto!important}
+.mc-vb-hint{display:flex;flex-direction:column;color:#3a3a3c}
+.mc-vb-hint strong{color:#1d1d1f;font-weight:700}
+.mc-vb-edit{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:5px;background:#b0001a;color:#fff;font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+.mc-vb-edit:hover{background:#8a0014}
+.mc-vb-edit:focus-visible{outline:3px solid #1d1d1f;outline-offset:2px}
+
+/* Ladebildschirm (kommt per JS ins Hauptfenster) */
+.mc-vb-ov{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,20,24,.72);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.mc-vb-ov-card{width:min(440px,100%);padding:28px 26px;border-radius:12px;background:#fff;color:#1d1d1f;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.mc-vb-ov-card:focus{outline:none}
+.mc-vb-ov-ico{display:inline-block;font-size:44px;line-height:1;animation:mcvbsand 1.6s ease-in-out infinite}
+.mc-vb-ov h2{margin:12px 0 4px;font-size:20px;font-weight:700;color:#1d1d1f}
+.mc-vb-ov p{margin:0 0 16px;color:#3a3a3c}
+.mc-vb-ov-bar{position:relative;height:8px;overflow:hidden;border-radius:4px;background:#e5e5ea}
+.mc-vb-ov-bar span{position:absolute;top:0;left:0;height:100%;width:40%;border-radius:4px;background:#b0001a;animation:mcvbload 1.2s ease-in-out infinite}
+.mc-vb-ov-btns{display:none;gap:10px;justify-content:center;margin-top:18px}
+.mc-vb-ov.is-err .mc-vb-ov-btns{display:flex}
+.mc-vb-ov.is-err .mc-vb-ov-bar,.mc-vb-ov.is-err .mc-vb-ov-ico{display:none}
+.mc-vb-ov-btns button{padding:9px 16px;border-radius:6px;border:2px solid #b0001a;background:#fff;color:#b0001a;font:700 14px/1.2 inherit;cursor:pointer}
+.mc-vb-ov-btns button:first-child{background:#b0001a;color:#fff}
+.mc-vb-ov-btns button:focus-visible{outline:3px solid #1d1d1f;outline-offset:2px}
+@keyframes mcvbload{0%{left:-40%}100%{left:100%}}
+@keyframes mcvbsand{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+
+/* weniger Bewegung */
+@media (prefers-reduced-motion:reduce){
+	.mc-vb-ov-ico,.mc-vb-ov-bar span{animation:none}
+	.mc-vb-ov-bar span{width:100%;opacity:.6}
+}

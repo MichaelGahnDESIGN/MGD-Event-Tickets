@@ -122,11 +122,15 @@ class MC_Program {
 			$wpdb->insert( $tbl, $data ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$id = (int) $wpdb->insert_id;
 		}
-		// Sprecher-Zuordnung neu schreiben
+		// Sprecher-Zuordnung neu schreiben, nix angehakt > Text gegen Speaker-Liste prüfen
+		$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $in['speaker_ids'] ?? array() ) ) ) ) );
+		if ( ! $ids && '' !== $data['speakers_text'] ) {
+			$ids = self::match_speakers( $data['speakers_text'] );
+		}
 		$link = MC_DB::t( 'session_speaker' );
 		$wpdb->delete( $link, array( 'session_id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$n = 0;
-		foreach ( array_values( array_unique( array_map( 'absint', (array) ( $in['speaker_ids'] ?? array() ) ) ) ) as $sid ) {
+		foreach ( $ids as $sid ) {
 			if ( $sid ) {
 				$wpdb->insert( $link, array( 'session_id' => $id, 'speaker_id' => $sid, 'sort_order' => $n++ ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
@@ -193,15 +197,55 @@ class MC_Program {
 		return $a . ( '' !== $b ? ' – ' . $b : '' ) . ' Uhr';
 	}
 
-	// Sprecher-Zeile: eigener Text, sonst aus verknüpften Sprechern
+	// Sprecher-Zeile: Speaker-Liste hat Vorrang, Text nur wenn keiner verknüpft (z. B. "TBA")
 	public static function speakers_text( array $s ): string {
-		if ( '' !== $s['speakers_text'] ) {
-			return $s['speakers_text'];
-		}
 		$out = array();
 		foreach ( self::session_speakers( (int) $s['id'] ) as $sp ) {
 			$out[] = $sp['name'] . ( '' !== $sp['company'] ? ' – ' . $sp['company'] : '' );
 		}
-		return implode( ', ', $out );
+		return $out ? implode( ', ', $out ) : (string) $s['speakers_text'];
+	}
+
+	// Sprecher-Zeile (Gedankenstrich zwischen Name + Firma) > [[Name, Firma], ...]
+	public static function parse_speakers( string $line ): array {
+		$out     = array();
+		$pending = array();
+		foreach ( (array) preg_split( '/\s*(?:,|&)\s*/u', $line ) as $p ) {
+			$p = trim( (string) $p );
+			if ( '' === $p ) {
+				continue;
+			}
+			if ( false !== strpos( $p, ' – ' ) ) {
+				list( $n, $c ) = array_map( 'trim', explode( ' – ', $p, 2 ) );
+				foreach ( $pending as $pn ) {
+					$out[] = array( $pn, $c );
+				}
+				$pending = array();
+				$out[]   = array( $n, $c );
+			} else {
+				$pending[] = $p;
+			}
+		}
+		foreach ( $pending as $pn ) {
+			$out[] = array( $pn, '' );
+		}
+		return $out;
+	}
+
+	// Text > IDs aus der Speaker-Liste, nur wenn ALLE Namen drin sind (sonst bleibt der Text)
+	public static function match_speakers( string $line ): array {
+		$by = array();
+		foreach ( self::speakers() as $sp ) {
+			$by[ mb_strtolower( trim( $sp['name'] ) ) ] = (int) $sp['id'];
+		}
+		$ids = array();
+		foreach ( self::parse_speakers( $line ) as $p ) {
+			$k = mb_strtolower( $p[0] );
+			if ( ! isset( $by[ $k ] ) ) {
+				return array();
+			}
+			$ids[] = $by[ $k ];
+		}
+		return array_values( array_unique( $ids ) );
 	}
 }

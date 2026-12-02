@@ -58,7 +58,10 @@ class MC_Divi {
 				'methods'             => 'GET',
 				'permission_callback' => static fn() => current_user_can( 'edit_posts' ),
 				'callback'            => static function ( \WP_REST_Request $r ) {
-					return array( 'html' => self::liste_html( (array) $r->get_params() ) );
+					MC_Builder_Help::force( true ); // Vorschau im Builder auch markieren
+					$h = self::liste_html( (array) $r->get_params() );
+					MC_Builder_Help::force( false );
+					return array( 'html' => $h );
 				},
 			)
 		);

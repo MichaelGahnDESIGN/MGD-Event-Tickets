@@ -1,5 +1,21 @@
 # Änderungen
 
+## 0.118.2
+- Neu: Jede Partner-Kachel hat eine eigene Klasse aus dem Namen, z. B. `mc-pt--firma-xy`. Damit lässt sich eine einzelne Kachel im Custom Code anpassen (etwa die Hintergrundfarbe).
+
+## 0.118.1
+- Programm: Die Sprecher kommen jetzt aus der Speaker-Liste. Sind in einem Programmpunkt Sprecher angehakt, werden immer diese gezeigt, auch wenn im Textfeld noch etwas steht (z. B. „TBA“). Der freie Text gilt nur, wenn niemand angehakt ist.
+- Programm: Stehen alle Namen aus dem Textfeld (auch Tabellenansicht oder CSV) genau so in der Speaker-Liste, werden sie beim Speichern automatisch angehakt.
+- Programm: Im Formular steht die Speaker-Liste oben, das Textfeld darunter wird grau, sobald jemand angehakt ist. In der Tabellenansicht werden verknüpfte Sprecher nur angezeigt.
+
+## 0.118.0
+- Neu: Hilfe im Divi-Builder. Alles, was aus dem Plugin kommt (Partner-Logos, Programm, Speaker, Formulare, Menüs usw.), hat im Builder eine graue Schraffur, einen roten Rahmen und den Knopf „Zum Bearbeiten“ mit dem Hinweis, wo es gepflegt wird. Ein Klick speichert zuerst die Divi-Seite, zeigt einen Ladebildschirm und öffnet dann die passende Seite im Plugin-Backend (bei nur einem Partner gleich sein Formular). Bedienbar mit der Tastatur, ruhig bei „Bewegung reduzieren“. Auf der normalen Webseite ändert sich nichts.
+- Neu: In der E-Mail-Liste (E-Mails > Aktiv) hat jede Mail einen Knopf „Vorschau“. Er zeigt die Mail mit Beispielwerten in einem Fenster.
+- Fix: Die Stage-Überschrift im Programm ist immer weiß, auch wenn sie als h2 oder h4 ausgegeben wird.
+
+## 0.117.2
+- Fix: Der Profil-Knopf wird im Divi-Builder nicht mehr geladen. Vorher lag er oben rechts über dem Knopf „Speichern“.
+
 ## 0.117.1
 - Lichtwelle im Hero mit Lichteffekt: zwei weiche Polarlicht-Schleier (Hauptfarbe, hellere Abstufung, Hauch Gelb) ziehen langsam, alle paar Sekunden gleitet ein sanfter Lichtstreif schräg durch und lässt die Punkte kurz aufleuchten.
 

@@ -43,13 +43,18 @@ $stages = MC_Program::stages();
 			<label><?php esc_html_e( 'Beginn (z. B. 10:15)', 'multichannel' ); ?><input type="time" name="start" value="<?php echo esc_attr( $r['starts_at'] ? substr( $r['starts_at'], 11, 5 ) : '' ); ?>"></label>
 			<label><?php esc_html_e( 'Ende (leer = nur Beginn zeigen)', 'multichannel' ); ?><input type="time" name="end" value="<?php echo esc_attr( $r['ends_at'] ? substr( $r['ends_at'], 11, 5 ) : '' ); ?>"></label>
 			<label class="mc-wide"><?php esc_html_e( 'Titel', 'multichannel' ); ?><input type="text" name="title" value="<?php echo esc_attr( $r['title'] ); ?>" required></label>
-			<label class="mc-wide"><?php esc_html_e( 'Sprecher als Text (z. B. „Max Muster – Firma & Erika Beispiel – Firma"). Leer = Sprecher aus der Liste unten.', 'multichannel' ); ?><input type="text" name="speakers_text" value="<?php echo esc_attr( $r['speakers_text'] ); ?>"></label>
-			<div class="mc-wide"><strong><?php esc_html_e( 'Sprecher aus der Liste', 'multichannel' ); ?></strong>
-				<div class="mc-checklist mc-checklist-col">
+			<div class="mc-wide"><strong><?php esc_html_e( 'Sprecher aus der Speaker-Liste', 'multichannel' ); ?></strong>
+				<p class="mc-muted" style="margin:2px 0 6px"><?php esc_html_e( 'Hier anhaken, wer spricht. Name, Firma und Profil kommen dann aus der Speaker-Liste. Fehlt jemand, zuerst im Reiter „Sprecher“ anlegen.', 'multichannel' ); ?></p>
+				<div class="mc-checklist mc-checklist-col" id="mc-sp-list">
 					<?php foreach ( MC_Program::speakers() as $sp ) : ?>
 						<label class="mc-check"><input type="checkbox" name="speaker_ids[]" value="<?php echo esc_attr( (int) $sp['id'] ); ?>" <?php checked( in_array( (int) $sp['id'], $sel, true ) ); ?>> <?php echo esc_html( $sp['name'] . ( $sp['company'] ? ' – ' . $sp['company'] : '' ) ); ?></label>
 					<?php endforeach; ?>
 				</div></div>
+			<label class="mc-wide" id="mc-sp-text"><?php esc_html_e( 'Freier Text, nur wenn oben niemand angehakt ist (z. B. „TBA“ oder „Wird bekannt gegeben“). Namen, die genau so in der Speaker-Liste stehen, werden beim Speichern automatisch angehakt.', 'multichannel' ); ?><input type="text" name="speakers_text" value="<?php echo esc_attr( $r['speakers_text'] ); ?>"><small class="mc-muted" hidden><?php esc_html_e( 'Wird nicht angezeigt, weil oben Sprecher angehakt sind.', 'multichannel' ); ?></small></label>
+			<script>
+			// Freitext ausgrauen sobald Liste angehakt
+			(function(){var l=document.getElementById('mc-sp-list'),t=document.getElementById('mc-sp-text');if(!l||!t){return;}function u(){var on=!!l.querySelector('input:checked');t.style.opacity=on?'.5':'';t.querySelector('small').hidden=!on;}l.addEventListener('change',u);u();})();
+			</script>
 			<label class="mc-wide"><?php esc_html_e( 'Beschreibung (optional)', 'multichannel' ); ?><textarea name="description" rows="3"><?php echo esc_textarea( $r['description'] ); ?></textarea></label>
 			<label><?php esc_html_e( 'Hinweis (z. B. „Vortrag auf Englisch")', 'multichannel' ); ?><input type="text" name="note" value="<?php echo esc_attr( $r['note'] ); ?>"></label>
 			<label><?php esc_html_e( 'Zeit-Text selbst festlegen (z. B. „Ab 15:00 Uhr")', 'multichannel' ); ?><input type="text" name="time_label" value="<?php echo esc_attr( $r['time_label'] ); ?>"></label>

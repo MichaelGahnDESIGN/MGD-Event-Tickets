@@ -3,7 +3,7 @@
  * Plugin Name:       MGD Event Tickets
  * Plugin URI:        https://github.com/MichaelGahnDESIGN/MGD-Event-Tickets
  * Description:       Tickets mit QR-Code für WooCommerce: Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Statistik und Datenschutz. Für Messen, Konferenzen und Events.
- * Version:           0.117.1
+ * Version:           0.118.2
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Konstanten
-define( 'MC_VERSION', '0.117.1' );
+define( 'MC_VERSION', '0.118.2' );
 define( 'MC_DB_VERSION', '34' );
 define( 'MC_FILE', __FILE__ );
 define( 'MC_DIR', plugin_dir_path( __FILE__ ) );
@@ -142,6 +142,7 @@ require_once MC_DIR . 'includes/class-mc-partner-company.php';
 require_once MC_DIR . 'includes/class-mc-profile-text.php';
 require_once MC_DIR . 'includes/class-mc-roles-admin.php';
 require_once MC_DIR . 'includes/class-mc-builder-styles.php';
+require_once MC_DIR . 'includes/class-mc-builder-help.php';
 require_once MC_DIR . 'includes/class-mc-divi.php';
 require_once MC_DIR . 'includes/class-mc-support.php';
 require_once MC_DIR . 'includes/class-mc-cookie-banner.php';
@@ -223,6 +224,7 @@ add_action(
 		MC_Partner_Company::init();
 		MC_Roles_Admin::init();
 		MC_Builder_Styles::init();
+		MC_Builder_Help::init(); // Builder Markierung + Zum Bearbeiten Knopf
 		MC_Divi::init(); // Divi 5 Modul Messe-Liste
 		MC_Support::init(); // Support Leiste + Problem melden
 		if ( mc_site_tweaks() ) {

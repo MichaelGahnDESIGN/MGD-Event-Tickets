@@ -16,6 +16,7 @@ class MC_Mail_Templates {
 		add_action( 'admin_post_mc_mailtext_reset', array( __CLASS__, 'reset' ) );
 		add_action( 'admin_post_mc_mailtext_test', array( __CLASS__, 'test' ) );
 		add_action( 'wp_ajax_mc_mailtext_preview', array( __CLASS__, 'preview' ) );
+		add_action( 'wp_ajax_mc_mail_show', array( __CLASS__, 'show' ) ); // Vorschau-Modal in der Liste
 		add_filter( 'pre_wp_mail', array( __CLASS__, 'gate' ), 10, 2 ); // Mail aus > nicht senden
 	}
 
@@ -264,6 +265,25 @@ class MC_Mail_Templates {
 		$bd = MC_Mail_Rich::kses( isset( $_POST['body'] ) ? wp_unslash( $_POST['body'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$tt = MC_Mail_Woo::GZD === $k ? '' : self::fill( $sj, $v );
 		echo MC_Mail_Design::build( $tt, MC_Mail_Rich::style( MC_Mail_Rich::fill( $bd, $v ), $s ), $s ); // phpcs:ignore WordPress.Security.EscapeOutput
+		exit;
+	}
+
+	// gespeicherte Fassung als fertige Mail (Liste > Vorschau-Modal), mit Beispielwerten
+	public static function show(): void {
+		check_ajax_referer( 'mc_mail_show' );
+		if ( ! current_user_can( 'mc_settings' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+		$k = isset( $_GET['key'] ) ? sanitize_key( wp_unslash( $_GET['key'] ) ) : '';
+		if ( ! isset( self::all()[ $k ] ) ) {
+			wp_die( '', '', array( 'response' => 404 ) );
+		}
+		$v = self::all()[ $k ][4];
+		$t = self::get( $k );
+		$s = MC_Mail_Design::settings();
+		$bd = MC_Mail_Rich::kses( MC_Mail_Rich::to_html( (string) $t['body'] ) );
+		header( 'Content-Type: text/html; charset=UTF-8' );
+		echo MC_Mail_Design::build( self::fill( $t['subject'], $v ), MC_Mail_Rich::style( MC_Mail_Rich::fill( $bd, $v ), $s ), $s ); // phpcs:ignore WordPress.Security.EscapeOutput
 		exit;
 	}
 }

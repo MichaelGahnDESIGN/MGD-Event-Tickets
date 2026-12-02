@@ -91,12 +91,13 @@ class MC_Partners_Front {
 				}
 				$scl  = isset( $p['logo_scale'] ) && (int) $p['logo_scale'] > 0 ? (int) $p['logo_scale'] : 100;
 				$img  = '<span class="mc-pt-box" data-scale="' . $scl . '"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $p['name'] ) . '" loading="lazy"></span>'; // Größe macht partners.js (Leerraum weg, alle ähnlich groß)
+				$cls  = 'mc-pt-tile mc-pt--' . sanitize_html_class( sanitize_title( $p['name'] ) ); // eigene Klasse je Partner, z. B. für Custom Code
 				$prof = class_exists( 'MC_Profile_Public' ) ? MC_Profile_Public::partner_url( (int) $p['id'] ) : '';
 				if ( '' !== $prof ) {
-					echo '<li class="mc-pt-tile" data-tier="' . esc_attr( (string) $p['tier'] ) . '"><a href="' . esc_url( $prof ) . '" aria-label="' . esc_attr( $p['name'] ) . '">' . $img . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Teile sind einzeln escaped
+					echo '<li class="' . esc_attr( $cls ) . '" data-tier="' . esc_attr( (string) $p['tier'] ) . '"><a href="' . esc_url( $prof ) . '" aria-label="' . esc_attr( $p['name'] ) . '">' . $img . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Teile sind einzeln escaped
 					continue;
 				}
-				echo '<li class="mc-pt-tile" data-tier="' . esc_attr( (string) $p['tier'] ) . '">' . ( $p['url'] ? '<a href="' . esc_url( $p['url'] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $p['name'] ) . '">' . $img . '</a>' : $img ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Teile sind einzeln escaped
+				echo '<li class="' . esc_attr( $cls ) . '" data-tier="' . esc_attr( (string) $p['tier'] ) . '">' . ( $p['url'] ? '<a href="' . esc_url( $p['url'] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $p['name'] ) . '">' . $img . '</a>' : $img ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Teile sind einzeln escaped
 			}
 			echo '</ul>';
 		}

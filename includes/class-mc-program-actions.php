@@ -72,30 +72,9 @@ class MC_Program_Actions {
 		self::back( '&tab=speakers' );
 	}
 
-	// Sprecher-Zeile (Gedankenstrich zwischen Name + Firma) > [[Name, Firma], ...]
+	// Zerlegen jetzt in MC_Program
 	private static function parse_speakers( string $line ): array {
-		$out     = array();
-		$pending = array();
-		foreach ( (array) preg_split( '/\s*(?:,|&)\s*/u', $line ) as $p ) {
-			$p = trim( (string) $p );
-			if ( '' === $p ) {
-				continue;
-			}
-			if ( false !== strpos( $p, ' – ' ) ) {
-				list( $n, $c ) = array_map( 'trim', explode( ' – ', $p, 2 ) );
-				foreach ( $pending as $pn ) {
-					$out[] = array( $pn, $c );
-				}
-				$pending = array();
-				$out[]   = array( $n, $c );
-			} else {
-				$pending[] = $p;
-			}
-		}
-		foreach ( $pending as $pn ) {
-			$out[] = array( $pn, '' );
-		}
-		return $out;
+		return MC_Program::parse_speakers( $line );
 	}
 
 	// Vorlage Programm 2026 (4 Stages) importieren, gleichnamige Stages bleiben wie sie sind

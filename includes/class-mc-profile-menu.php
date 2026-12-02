@@ -82,6 +82,10 @@ class MC_Profile_Menu {
 	}
 
 	public static function print_menu(): void {
+		// im Divi Builder nix - sonst schwebt der Knopf über Speichern
+		if ( isset( $_GET['et_fb'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
 		$li = '';
 		foreach ( self::items() as $i ) {
 			$li .= '<li role="none"><a role="menuitem"' . ( ! empty( $i[2] ) ? ' class="' . esc_attr( $i[2] ) . '"' : '' ) . ' href="' . esc_url( $i[1] ) . '">' . esc_html( $i[0] ) . '</a></li>';
