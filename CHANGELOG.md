@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.118.3
+- Fix: Programmeinblicke: Karten mit höchstens zwei Absätzen werden nicht mehr gekürzt. Vorher verschwand bei einem langen ersten Absatz der zweite, und der Knopf „Mehr Infos“ erschien, obwohl es nur zwei Absätze gab. Längere Karten werden weiter wie bisher gekürzt.
+
 ## 0.118.2
 - Neu: Jede Partner-Kachel hat eine eigene Klasse aus dem Namen, z. B. `mc-pt--firma-xy`. Damit lässt sich eine einzelne Kachel im Custom Code anpassen (etwa die Hintergrundfarbe).
 

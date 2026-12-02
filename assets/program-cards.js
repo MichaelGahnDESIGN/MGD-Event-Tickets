@@ -46,7 +46,7 @@
 		}
 		c.classList.add('mc-pc', 'mc-pc-' + (i % 4));
 		c.parentElement.classList.add('mc-pc-row');
-		if (cut >= paras.length) { return; } // nix zu kürzen
+		if (cut >= paras.length || paras.length <= 2) { return; } // nix zu kürzen, max 2 Absätze bleiben immer ganz
 		var full = inner.cloneNode(true);
 		for (var j = cut; j < paras.length; j++) { paras[j].classList.add('mc-pc-hide'); }
 		var title = c.querySelector('h3').textContent.trim();
