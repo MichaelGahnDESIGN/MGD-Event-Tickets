@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 class MC_Program_Actions {
 
 	public static function init(): void {
-		foreach ( array( 'save_stage', 'delete_stage', 'save_session', 'delete_session', 'save_speaker', 'delete_speaker', 'import' ) as $a ) {
+		foreach ( array( 'save_stage', 'delete_stage', 'save_session', 'copy_session', 'delete_session', 'save_speaker', 'delete_speaker', 'import' ) as $a ) {
 			add_action( 'admin_post_mc_prog_' . $a, array( __CLASS__, $a ) );
 		}
 	}
@@ -49,6 +49,30 @@ class MC_Program_Actions {
 		$st = isset( $_POST['stage_id'] ) ? absint( $_POST['stage_id'] ) : 0;
 		self::done( MC_Program::save_session( wp_unslash( $_POST ), $id ), __( 'Programmpunkt gespeichert.', 'multichannel' ), '&edit=' . ( $id ? $id : 'new' ) . '&stage=' . $st ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		self::back( '&stage=' . $st );
+	}
+
+	// Programmpunkt duplizieren, Kopie kommt als Entwurf + öffnet gleich zum Bearbeiten
+	public static function copy_session(): void {
+		self::guard( 'mc_prog_copy_session' );
+		$src = MC_Program::session( isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0 );
+		if ( ! $src ) {
+			MC_Actions::flash( 'error', __( 'Programmpunkt nicht gefunden.', 'multichannel' ) );
+			self::back();
+		}
+		$in                = $src;
+		$in['title']       = $src['title'] . ' ' . __( '(Kopie)', 'multichannel' );
+		$in['start']       = $src['starts_at'] ? substr( $src['starts_at'], 11, 5 ) : '';
+		$in['end']         = $src['ends_at'] ? substr( $src['ends_at'], 11, 5 ) : '';
+		$in['status']      = 'draft';
+		$in['speaker_ids'] = wp_list_pluck( MC_Program::session_speakers( (int) $src['id'] ), 'id' );
+		$new               = MC_Program::save_session( $in );
+		if ( is_wp_error( $new ) ) {
+			MC_Actions::flash( 'error', $new->get_error_message() );
+			self::back();
+		}
+		MC_DB::audit( 'program_copy_session', 'session', (int) $new );
+		MC_Actions::flash( 'ok', __( 'Kopie angelegt (als Entwurf). Bitte anpassen und auf „Sichtbar“ stellen.', 'multichannel' ) );
+		self::back( '&edit=' . (int) $new . '&stage=' . (int) $src['stage_id'] );
 	}
 
 	public static function delete_session(): void {

@@ -143,6 +143,10 @@ $stages = MC_Program::stages();
 						<td><span class="mc-tag mc-tag-<?php echo 'live' === $s['status'] ? 'active' : 'inactive'; ?>"><?php echo 'live' === $s['status'] ? esc_html__( 'sichtbar', 'multichannel' ) : esc_html__( 'Entwurf', 'multichannel' ); ?></span></td>
 						<td class="mc-actions">
 							<a class="button" href="<?php echo esc_url( add_query_arg( array( 'edit' => (int) $s['id'] ), $base ) ); ?>"><?php esc_html_e( 'Bearbeiten', 'multichannel' ); ?></a>
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+								<input type="hidden" name="action" value="mc_prog_copy_session"><input type="hidden" name="id" value="<?php echo esc_attr( (int) $s['id'] ); ?>"><?php wp_nonce_field( 'mc_prog_copy_session' ); ?>
+								<button class="button" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: Titel */ __( 'Duplizieren: %s', 'multichannel' ), $s['title'] ) ); ?>"><?php esc_html_e( 'Duplizieren', 'multichannel' ); ?></button>
+							</form>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Wirklich löschen?', 'multichannel' ) ); ?>');">
 								<input type="hidden" name="action" value="mc_prog_delete_session"><input type="hidden" name="id" value="<?php echo esc_attr( (int) $s['id'] ); ?>"><?php wp_nonce_field( 'mc_prog_delete_session' ); ?>
 								<button class="button"><?php esc_html_e( 'Löschen', 'multichannel' ); ?></button>

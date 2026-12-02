@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.119.0
+- Neu: Knopf „Duplizieren“ in der Programm-Liste. Er legt eine Kopie des Programmpunkts an, mit Stage, Zeit, Text, Hinweis und Sprechern. Die Kopie heißt „… (Kopie)“, ist zuerst ein Entwurf und öffnet sich gleich zum Bearbeiten.
+
 ## 0.118.3
 - Fix: Programmeinblicke: Karten mit höchstens zwei Absätzen werden nicht mehr gekürzt. Vorher verschwand bei einem langen ersten Absatz der zweite, und der Knopf „Mehr Infos“ erschien, obwohl es nur zwei Absätze gab. Längere Karten werden weiter wie bisher gekürzt.
 
