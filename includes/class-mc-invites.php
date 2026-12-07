@@ -107,14 +107,18 @@ class MC_Invites {
 
 	public static function default_mail( array $r ): array {
 		$name = self::target_name( $r );
-		$ex   = '' !== (string) $r['email'] && get_user_by( 'email', (string) $r['email'] );
+		$ex   = '' !== (string) $r['email'] ? get_user_by( 'email', (string) $r['email'] ) : false;
+		$hint = '';
+		if ( $ex ) { // Hinweis „Konto gibt es schon“, Team muss sich vorher anmelden
+			$hint = "Wichtig: Zu dieser E-Mail-Adresse gibt es auf der Website schon ein Konto. " . ( MC_Profile_Existing::is_team( $ex ) ? 'Bitte melde dich nach dem Klick zuerst damit an, dann verbindest du dein Profil.' : 'Du gibst dein bisheriges Passwort ein. Vergessen? Dann kannst du dir dort ein neues schicken lassen.' ) . "\n\n";
+		}
 		$t    = MC_Mail_Templates::render(
 			MC_Profiles::SPEAKER === $r['kind'] ? 'invite_speaker' : 'invite_exhibitor',
 			array(
 				'anrede'        => 'Hallo' . ( '' !== $name ? ' ' . $name : '' ),
 				'name'          => $name,
 				'link'          => '{link}',
-				'konto_hinweis' => $ex ? "Wichtig: Zu dieser E-Mail-Adresse gibt es auf der Website schon ein Konto. Du wirst gefragt, ob du dein bisheriges Passwort behalten oder ein neues festlegen möchtest.\n\n" : '',
+				'konto_hinweis' => $hint,
 			)
 		);
 		return array( 'subject' => $t['subject'], 'body' => $t['body'] );
@@ -168,13 +172,27 @@ class MC_Invites {
 			MC_Actions::flash( 'error', __( 'Bitte eine gültige E-Mail-Adresse eintragen.', 'multichannel' ) );
 			self::back();
 		}
+		if ( $link > 0 ) { // gewählter Eintrag muss es geben und frei sein
+			$known = array_column( MC_Profile_Link::targets( $kind ), 'used', 'id' );
+			if ( ! isset( $known[ $link ] ) ) {
+				MC_Actions::flash( 'error', __( 'Diesen Eintrag gibt es nicht. Bitte noch mal wählen.', 'multichannel' ) );
+				self::back();
+			}
+			if ( $known[ $link ] ) {
+				MC_Actions::flash( 'error', __( 'Dieser Eintrag hat schon ein Konto.', 'multichannel' ) );
+				self::back();
+			}
+		} elseif ( '' === $name ) {
+			MC_Actions::flash( 'error', __( 'Bitte einen Eintrag wählen oder einen Namen für einen neuen eintragen.', 'multichannel' ) );
+			self::back();
+		}
 		$have = get_user_by( 'email', $mail );
 		if ( $have && ( user_can( $have, 'edit_posts' ) || user_can( $have, 'manage_woocommerce' ) ) && ! current_user_can( 'manage_options' ) ) {
 			MC_Actions::flash( 'error', __( 'Für dieses Konto darf nur ein Admin einladen.', 'multichannel' ) );
 			self::back();
 		}
-		if ( $have && MC_Profiles::by_user( (int) $have->ID ) ) {
-			MC_Actions::flash( 'error', __( 'Diese Person hat schon ein Profil. Sie kann sich unter „Mein Profil“ anmelden.', 'multichannel' ) );
+		if ( $have && MC_Profiles::by_user( (int) $have->ID, $kind ) ) {
+			MC_Actions::flash( 'error', __( 'Diese Person hat schon ein Profil dieser Art. Sie kann sich unter „Mein Profil“ anmelden.', 'multichannel' ) );
 			self::back();
 		}
 		if ( ! $have && username_exists( $mail ) ) {

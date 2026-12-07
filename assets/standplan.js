@@ -11,7 +11,7 @@
 			var a = e.target.closest ? e.target.closest('a[href]') : null;
 			if (!a || dlg.contains(a) || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) { return; }
 			var h = a.getAttribute('href') || '';
-			if (/#standplan$/.test(h) || /Stadionplan[^/]*\.pdf/i.test(h)) { e.preventDefault(); open(); }
+			if (/#standplan$/.test(h) || /(Stadion|Messe)plan[^/]*\.pdf/i.test(h)) { e.preventDefault(); open(); }
 		});
 		dlg.querySelector('.mc-sp-x').addEventListener('click', close);
 		dlg.addEventListener('click', function (e) { if (e.target === dlg) { close(); } }); // Klick daneben

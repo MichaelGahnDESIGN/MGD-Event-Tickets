@@ -25,6 +25,7 @@ class MC_Admin {
 			'mc-partner'       => array( __( 'Sponsoren & Aussteller', 'multichannel' ), 'mc_manage_partners', 7, __( 'Logos, Links und Pakete für das Logo-Raster.', 'multichannel' ) ),
 			'mc-profile'       => array( __( 'Speaker', 'multichannel' ), 'mc_manage_partners', 6, __( 'Speaker anlegen oder einladen. Daraus entstehen Speaker-Übersicht und Speaker-Seiten.', 'multichannel' ) ),
 			'mc-profile-ex'    => array( __( 'Aussteller-Profile', 'multichannel' ), 'mc_manage_partners', 6, __( 'Aussteller zum Profil einladen.', 'multichannel' ) ),
+			'mc-messeplan'     => array( __( 'Messeplan', 'multichannel' ), 'mc_settings', 4, __( 'Messeplan als PDF hochladen und überall austauschen.', 'multichannel' ) ),
 			'mc-emails'        => array( __( 'E-Mails', 'multichannel' ), 'mc_settings', 4, __( 'Design aller Mails der Website mit Live-Vorschau.', 'multichannel' ) ),
 			'mc-rollen'        => array( __( 'Rollen & Rechte', 'multichannel' ), 'manage_options', 9, str_replace( 'Multichannel', mc_brand(), __( 'Wer darf im Bereich Multichannel was? Rollen und Rechte einstellen, eigene Rollen anlegen.', 'multichannel' ) ) ),
 			'mc-datenschutz'   => array( __( 'Datenschutz', 'multichannel' ), 'mc_privacy', 9, __( 'Verarbeitungsverzeichnis, Einwilligungen, Löschfristen, Auskunft und Protokoll.', 'multichannel' ) ),
@@ -163,6 +164,7 @@ class MC_Admin {
 			'mc-einstellungen' => 'settings.php',
 			'mc-sprachen'      => 'languages.php',
 			'mc-code'          => 'custom-code.php',
+			'mc-messeplan'     => 'messeplan.php',
 		);
 		include MC_DIR . 'admin/views/' . ( $views[ $slug ] ?? 'page.php' );
 	}

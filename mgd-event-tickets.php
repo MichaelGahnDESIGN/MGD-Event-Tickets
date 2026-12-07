@@ -3,7 +3,7 @@
  * Plugin Name:       MGD Event Tickets
  * Plugin URI:        https://github.com/MichaelGahnDESIGN/MGD-Event-Tickets
  * Description:       Tickets mit QR-Code für WooCommerce: Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Statistik und Datenschutz. Für Messen, Konferenzen und Events.
- * Version:           0.119.0
+ * Version:           0.121.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Konstanten
-define( 'MC_VERSION', '0.119.0' );
+define( 'MC_VERSION', '0.121.0' );
 define( 'MC_DB_VERSION', '34' );
 define( 'MC_FILE', __FILE__ );
 define( 'MC_DIR', plugin_dir_path( __FILE__ ) );
@@ -65,6 +65,7 @@ require_once MC_DIR . 'includes/class-mc-tickets.php';
 require_once MC_DIR . 'includes/class-mc-qr.php';
 require_once MC_DIR . 'includes/class-mc-ticket-type.php';
 require_once MC_DIR . 'includes/class-mc-standplan.php';
+require_once MC_DIR . 'includes/class-mc-messeplan.php';
 require_once MC_DIR . 'includes/class-mc-ticket-no.php';
 require_once MC_DIR . 'includes/class-mc-meal.php';
 require_once MC_DIR . 'includes/class-mc-sponsor.php';
@@ -150,6 +151,7 @@ require_once MC_DIR . 'includes/class-mc-ticket-tab.php';
 require_once MC_DIR . 'includes/class-mc-a11y.php';
 require_once MC_DIR . 'includes/class-mc-hardening.php';
 require_once MC_DIR . 'includes/class-mc-profile-account.php';
+require_once MC_DIR . 'includes/class-mc-profile-link.php';
 require_once MC_DIR . 'includes/class-mc-partners-actions.php';
 require_once MC_DIR . 'includes/class-mc-partners-front.php';
 require_once MC_DIR . 'includes/class-mc-partners-export.php';
@@ -192,6 +194,7 @@ add_action(
 		MC_I18n_Actions::init();
 		MC_Colors::init(); // Farben als Variablen
 		MC_Custom_Code::init(); // eigener Code pro Website
+		MC_Messeplan::init(); // Messeplan Upload + austauschen
 		MC_Design::init();
 		if ( mc_site_tweaks() ) {
 			MC_Motion::init();
@@ -219,6 +222,7 @@ add_action(
 		}
 		MC_Profile_Notify::init();
 		MC_Profile_Account::init(); // Konto-Suche beim Tippen
+		MC_Profile_Link::init(); // Konto mit Profil verknüpfen
 		MC_Partner_Dupes::init();
 		MC_Partner_Profile::init();
 		MC_Partner_Company::init();

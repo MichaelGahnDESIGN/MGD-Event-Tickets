@@ -34,6 +34,7 @@ class MC_Profile_Register {
 			'pw'      => __( 'Das Passwort braucht mindestens 10 Zeichen und beide Felder müssen gleich sein.', 'multichannel' ),
 			'consent' => __( 'Bitte stimme der Veröffentlichung deiner Profilangaben zu.', 'multichannel' ),
 			'name'    => __( 'Bitte einen Namen eintragen.', 'multichannel' ),
+			'login'   => __( 'Bitte melde dich zuerst mit diesem Konto an und öffne dann den Link noch mal.', 'multichannel' ),
 			'oldpw'   => __( 'Das bisherige Passwort stimmt nicht. Bitte noch mal versuchen.', 'multichannel' ),
 			'dup'     => __( 'Für diesen Eintrag gibt es schon ein Profil. Bitte melde dich unter „Mein Profil“ an.', 'multichannel' ),
 		);
@@ -41,7 +42,9 @@ class MC_Profile_Register {
 
 	public static function render(): string {
 		nocache_headers();
-		if ( is_user_logged_in() && MC_Profiles::role_of( wp_get_current_user() ) ) {
+		$tk0  = self::token();
+		$inv0 = '' !== $tk0 ? MC_Invites::find_valid( $tk0 ) : null;
+		if ( is_user_logged_in() && MC_Profiles::role_of( wp_get_current_user() ) && ( ! $inv0 || in_array( (string) $inv0['kind'], MC_Profiles::kinds_of( wp_get_current_user() ), true ) ) ) {
 			return '<div class="mc-pf-box"><p>' . esc_html__( 'Du bist schon angemeldet.', 'multichannel' ) . '</p><p><a class="mc-pf-btn" href="' . esc_url( MC_Profiles::edit_url() ) . '">' . esc_html__( 'Zu meinem Profil', 'multichannel' ) . '</a></p></div>';
 		}
 		wp_enqueue_style( 'mc-profile', MC_URL . 'assets/profile.css', array(), MC_VERSION );
@@ -56,13 +59,17 @@ class MC_Profile_Register {
 		}
 		$name = MC_Invites::target_name( $inv );
 		$ex   = MC_Profile_Existing::user( $inv );
+		$own  = $ex && MC_Profile_Existing::own( $ex );
+		if ( $ex && ! $own && MC_Profile_Existing::is_team( $ex ) ) {
+			return MC_Profile_Existing::login_box( $inv );
+		}
 		$err  = isset( $_GET['fehler'] ) ? sanitize_key( wp_unslash( $_GET['fehler'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$errs = self::errors();
 		ob_start();
 		?>
 		<div class="mc-pf-box">
 			<h2><?php echo esc_html( MC_Profiles::SPEAKER === $inv['kind'] ? __( 'Speaker-Profil anlegen', 'multichannel' ) : __( 'Aussteller-Profil anlegen', 'multichannel' ) ); ?></h2>
-			<p><?php esc_html_e( 'So geht es: 1) Unten ein Passwort wählen. 2) Auf „Konto anlegen und weiter“ klicken. 3) Foto, Text und Thema eintragen. Fertig! Deine Seite ist erst ein Entwurf, wir schalten sie nach einem kurzen Blick frei.', 'multichannel' ); ?></p>
+			<p><?php echo esc_html( $own ? __( 'Du bist schon angemeldet, ein Passwort brauchst du nicht. 1) Unten auf „Profil verbinden und weiter“ klicken. 2) Foto, Text und Thema eintragen. Deine Seite ist erst ein Entwurf, wir schalten sie nach einem kurzen Blick frei.', 'multichannel' ) : __( 'So geht es: 1) Unten ein Passwort wählen. 2) Auf „Konto anlegen und weiter“ klicken. 3) Foto, Text und Thema eintragen. Fertig! Deine Seite ist erst ein Entwurf, wir schalten sie nach einem kurzen Blick frei.', 'multichannel' ) ); ?></p>
 			<?php if ( isset( $errs[ $err ] ) ) : ?><p class="mc-pf-err" role="alert"><?php echo esc_html( $errs[ $err ] ); ?></p><?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mc-pf-form">
 				<input type="hidden" name="action" value="mc_profile_register">
@@ -73,14 +80,14 @@ class MC_Profile_Register {
 					<input type="text" name="name" value="<?php echo esc_attr( $name ); ?>" required maxlength="120" autocomplete="name"></label>
 				<label><?php esc_html_e( 'E-Mail (damit meldest du dich später an)', 'multichannel' ); ?>
 					<input type="email" name="email" value="<?php echo esc_attr( (string) $inv['email'] ); ?>" required autocomplete="email"<?php echo '' !== (string) $inv['email'] ? ' readonly' : ''; ?>></label>
-				<?php MC_Profile_Existing::fields( (bool) $ex ); ?>
+				<?php if ( ! $own ) { MC_Profile_Existing::fields( (bool) $ex ); } ?>
 				<label class="mc-pf-check"><input type="checkbox" name="consent" value="1" required>
 					<span><?php echo esc_html( MC_Event::t( __( 'Ich bin einverstanden, dass meine Profilangaben (Name, Firma, Foto, Logo, Text, Links) öffentlich auf {host} gezeigt werden. Ich kann das Profil jederzeit ändern oder löschen lassen.', 'multichannel' ) ) ); ?>
 						<a href="<?php echo esc_url( home_url( '/datenschutz/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Datenschutz', 'multichannel' ); ?></a></span></label>
-				<p><button type="submit" class="mc-pf-btn"><?php esc_html_e( 'Konto anlegen und weiter', 'multichannel' ); ?></button></p>
+				<p><button type="submit" class="mc-pf-btn"><?php echo esc_html( $own ? __( 'Profil verbinden und weiter', 'multichannel' ) : __( 'Konto anlegen und weiter', 'multichannel' ) ); ?></button></p>
 			</form>
 		</div>
-		<?php if ( $ex ) { MC_Profile_Existing::modal( (string) $inv['email'] ); } ?>
+		<?php if ( $ex && ! $own ) { MC_Profile_Existing::modal( (string) $inv['email'] ); } ?>
 		<?php
 		return (string) ob_get_clean();
 	}
@@ -122,10 +129,13 @@ class MC_Profile_Register {
 		// Konto zur eingeladenen Adresse gibt es schon (z. B. Admin): Passwort behalten oder überschreiben
 		$ex = MC_Profile_Existing::user( $inv );
 		if ( $ex ) {
-			$pid = MC_Profile_Existing::register( $inv, $ex, $name, static function ( string $c ) use ( $token ): void { self::fail( $token, $c ); } );
+			$own = MC_Profile_Existing::own( $ex );
+			MC_Profile_Existing::register( $inv, $ex, $name, static function ( string $c ) use ( $token ): void { self::fail( $token, $c ); } );
 			MC_Invites::mark_used( (int) $inv['id'], (int) $ex->ID );
-			wp_set_current_user( $ex->ID );
-			wp_set_auth_cookie( $ex->ID, false );
+			if ( ! $own ) { // laufende Anmeldung nicht anfassen
+				wp_set_current_user( $ex->ID );
+				wp_set_auth_cookie( $ex->ID, false );
+			}
 			wp_safe_redirect( add_query_arg( 'willkommen', '1', MC_Profiles::edit_url() ) );
 			exit;
 		}

@@ -3,6 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Einladung an eine E-Mail, zu der es schon ein WordPress-Konto gibt (z. B. Admin)
 // Person gibt das bisherige Passwort ein (oder holt sich per Passwort vergessen ein neues)
+// Team-Konten (Admin/Redakteur): erst normal anmelden, dann Link öffnen
 class MC_Profile_Existing {
 
 	// vorhandenes Konto zur Einladungs-E-Mail (nur wenn die Einladung eine E-Mail hat)
@@ -10,6 +11,30 @@ class MC_Profile_Existing {
 		$m = sanitize_email( (string) $inv['email'] );
 		$u = '' !== $m ? get_user_by( 'email', $m ) : false;
 		return $u instanceof WP_User ? $u : null;
+	}
+
+	// Admins/Redakteure nie nur über Link + Passwortfeld rein
+	public static function is_team( WP_User $u ): bool {
+		return user_can( $u, 'manage_options' ) || user_can( $u, 'edit_others_posts' );
+	}
+
+	// schon mit genau dem Konto angemeldet?
+	public static function own( WP_User $u ): bool {
+		return is_user_logged_in() && get_current_user_id() === (int) $u->ID;
+	}
+
+	// Team-Konto und noch nicht angemeldet > Kasten mit Anmelde-Knopf
+	public static function login_box( array $inv ): string {
+		$mail = (string) $inv['email'];
+		$out  = '<div class="mc-pf-box"><h2>' . esc_html__( 'Bitte zuerst anmelden', 'multichannel' ) . '</h2>';
+		/* translators: %s: E-Mail */
+		$out .= '<p>' . esc_html( sprintf( __( '%s ist ein Team-Konto. Aus Sicherheitsgründen meldest du dich zuerst damit an. Danach kommst du wieder hierher und verbindest dein Profil.', 'multichannel' ), $mail ) ) . '</p>';
+		if ( is_user_logged_in() ) {
+			/* translators: %s: E-Mail */
+			$out .= '<p>' . esc_html( sprintf( __( 'Gerade bist du als %s angemeldet.', 'multichannel' ), wp_get_current_user()->user_email ) ) . '</p>';
+		}
+		$out .= '<p><a class="mc-pf-btn" href="' . esc_url( wp_login_url( MC_Invites::link( $inv ), true ) ) . '">' . esc_html__( 'Jetzt anmelden', 'multichannel' ) . '</a></p>';
+		return $out . '</div>';
 	}
 
 	// Passwort-Felder + Fenster (für das Anmeldeformular)
@@ -75,30 +100,39 @@ class MC_Profile_Existing {
 	// Anmeldung bei vorhandenem Konto. Gibt Profil-ID zurück oder bricht mit Fehlercode ab (Redirect über $fail)
 	public static function register( array $inv, WP_User $u, string $name, callable $fail ): int {
 		$kind = (string) $inv['kind'];
-		if ( MC_Profiles::by_user( $u->ID ) ) {
+		if ( MC_Profiles::by_user( $u->ID, $kind ) ) {
 			$fail( 'dup' );
 		}
 		$mode = isset( $_POST['pw_mode'] ) && 'overwrite' === $_POST['pw_mode'] ? 'overwrite' : 'keep'; // phpcs:ignore WordPress.Security.NonceVerification
+		$own  = self::own( $u ); // schon angemeldet, kein Passwort nötig
 		$old  = isset( $_POST['pw_old'] ) ? (string) wp_unslash( $_POST['pw_old'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
-		$pw   = isset( $_POST['pw'] ) ? (string) wp_unslash( $_POST['pw'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
-		$pw2  = isset( $_POST['pw2'] ) ? (string) wp_unslash( $_POST['pw2'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
-		// Passwort überschreiben gibt es nicht mehr (Team sieht den Link), nur altes Passwort oder Passwort vergessen
-		if ( 'keep' !== $mode || '' === $old ) {
-			$fail( 'oldpw' );
+		if ( ! $own ) {
+			// Passwort überschreiben gibt es nicht mehr (Team sieht den Link), nur altes Passwort oder Passwort vergessen
+			if ( 'keep' !== $mode || '' === $old ) {
+				$fail( 'oldpw' );
+			}
+			if ( self::is_team( $u ) ) { // Admins/Redakteure nie über den Einladungsweg anmelden
+				$fail( 'login' );
+			}
+			$chk = wp_authenticate( $u->user_login, $old ); // normaler Login, damit Bremsen/2FA greifen
+			if ( is_wp_error( $chk ) || (int) $chk->ID !== (int) $u->ID ) {
+				$fail( 'oldpw' );
+			}
 		}
-		if ( user_can( $u, 'manage_options' ) || user_can( $u, 'edit_others_posts' ) ) { // Admins/Redakteure nie über den Einladungsweg anmelden
-			$fail( 'oldpw' );
-		}
-		$chk = wp_authenticate( $u->user_login, $old ); // normaler Login, damit Bremsen/2FA greifen
-		if ( is_wp_error( $chk ) || (int) $chk->ID !== (int) $u->ID ) {
-			$fail( 'oldpw' );
-		}
-		$u->add_role( MC_Profiles::SPEAKER === $kind ? 'mc_speaker' : 'mc_exhibitor' ); // zusätzliche Rolle, Admin bleibt Admin
-		update_user_meta( $u->ID, 'mc_profile_consent', MC_DB::now() );
-		MC_DB::audit( 'profile_register_existing_' . $mode, 'user', (int) $u->ID );
 		global $wpdb;
 		$link = (int) $inv['link_id'];
 		$col  = MC_Profiles::SPEAKER === $kind ? 'speaker_id' : 'partner_id';
+		if ( $link && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . MC_DB::t( 'profiles' ) . " WHERE $col = %d AND user_id > 0", $link ) ) > 0 ) { // phpcs:ignore WordPress.DB
+			$fail( 'dup' ); // Eintrag hat schon ein anderes Konto
+		}
+		// Link atomar belegen (kein Doppelnutzen bei gleichzeitigen Anfragen)
+		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . MC_DB::t( 'invites' ) . ' SET used_at = %s WHERE id = %d AND used_at IS NULL', MC_DB::now(), (int) $inv['id'] ) ) ) { // phpcs:ignore WordPress.DB
+			$fail( 'dup' );
+		}
+		$u->add_role( MC_Profiles::SPEAKER === $kind ? 'mc_speaker' : 'mc_exhibitor' ); // zusätzliche Rolle, Admin bleibt Admin
+		update_user_meta( $u->ID, 'mc_active_kind', $kind ); // neues Profil gleich zeigen
+		update_user_meta( $u->ID, 'mc_profile_consent', MC_DB::now() );
+		MC_DB::audit( 'profile_register_existing_' . ( $own ? 'session' : $mode ), 'user', (int) $u->ID );
 		$cl   = $link ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . MC_DB::t( 'profiles' ) . " WHERE $col = %d AND user_id = 0", $link ) ) : 0; // phpcs:ignore WordPress.DB
 		if ( $cl ) {
 			$wpdb->update( MC_DB::t( 'profiles' ), array( 'user_id' => (int) $u->ID ), array( 'id' => $cl ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

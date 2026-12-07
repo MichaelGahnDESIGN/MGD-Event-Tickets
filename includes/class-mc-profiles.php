@@ -24,15 +24,32 @@ class MC_Profiles {
 		);
 	}
 
+	// Rolle des Kontos. Hat jemand beides (Speaker + Aussteller), gilt die zuletzt gewählte
 	public static function role_of( $user ): string {
 		$roles = $user ? (array) $user->roles : array();
-		if ( in_array( 'mc_speaker', $roles, true ) ) {
+		$spk   = in_array( 'mc_speaker', $roles, true );
+		$exh   = in_array( 'mc_exhibitor', $roles, true );
+		if ( $spk && $exh ) {
+			$act = (string) get_user_meta( (int) $user->ID, 'mc_active_kind', true );
+			return self::EXHIBITOR === $act ? self::EXHIBITOR : self::SPEAKER;
+		}
+		if ( $spk ) {
 			return self::SPEAKER;
 		}
-		if ( in_array( 'mc_exhibitor', $roles, true ) ) {
-			return self::EXHIBITOR;
+		return $exh ? self::EXHIBITOR : '';
+	}
+
+	// alle Rollen (Arten) die das Konto hat
+	public static function kinds_of( $user ): array {
+		$roles = $user ? (array) $user->roles : array();
+		$out   = array();
+		if ( in_array( 'mc_speaker', $roles, true ) ) {
+			$out[] = self::SPEAKER;
 		}
-		return '';
+		if ( in_array( 'mc_exhibitor', $roles, true ) ) {
+			$out[] = self::EXHIBITOR;
+		}
+		return $out;
 	}
 
 	public static function kind_label( string $kind ): string {
@@ -46,9 +63,18 @@ class MC_Profiles {
 		return $r ? $r : null;
 	}
 
-	public static function by_user( int $uid ): ?array {
+	// Profil zum Konto. Ohne Art: das der aktiven Rolle (sonst irgendeins)
+	public static function by_user( int $uid, string $kind = '' ): ?array {
 		global $wpdb;
-		$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . MC_DB::t( 'profiles' ) . ' WHERE user_id = %d', $uid ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( '' === $kind ) {
+			$u    = get_userdata( $uid );
+			$kind = $u && count( self::kinds_of( $u ) ) > 1 ? self::role_of( $u ) : '';
+		}
+		$where = $wpdb->prepare( 'user_id = %d', $uid ); // phpcs:ignore WordPress.DB
+		if ( '' !== $kind ) {
+			$where .= $wpdb->prepare( ' AND kind = %s', $kind ); // phpcs:ignore WordPress.DB
+		}
+		$r = $wpdb->get_row( 'SELECT * FROM ' . MC_DB::t( 'profiles' ) . ' WHERE ' . $where . ' ORDER BY id ASC LIMIT 1', ARRAY_A ); // phpcs:ignore WordPress.DB
 		return $r ? $r : null;
 	}
 
@@ -108,7 +134,7 @@ class MC_Profiles {
 		global $wpdb;
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			MC_DB::t( 'profiles' ),
-			array(
+			self::from_link( $kind, $partner_id, $speaker_id ) + array(
 				'user_id'    => $uid,
 				'kind'       => $kind,
 				'slug'       => self::slug( $name, $kind ),
@@ -124,6 +150,17 @@ class MC_Profiles {
 		$id = (int) $wpdb->insert_id;
 		self::sync( (array) self::get( $id ) );
 		return $id;
+	}
+
+	// vorhandene Daten aus Programm bzw. Partnerliste mitnehmen, sonst überschreibt der Abgleich sie leer
+	private static function from_link( string $kind, int $partner_id, int $speaker_id ): array {
+		if ( self::SPEAKER === $kind && $speaker_id && ( $s = MC_Program::speaker( $speaker_id ) ) ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition
+			return array( 'company' => (string) $s['company'], 'text' => (string) $s['bio'], 'website' => (string) $s['url'], 'photo_id' => (int) $s['photo_id'] );
+		}
+		if ( self::EXHIBITOR === $kind && $partner_id && ( $p = MC_Partners::get( $partner_id ) ) ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition
+			return array( 'company' => (string) $p['name'], 'website' => (string) $p['url'], 'logo_id' => (int) $p['logo_id'], 'mode' => 'link' );
+		}
+		return array();
 	}
 
 	// Felder, die Aussteller/Speaker selbst ändern (bei veröffentlichten Profilen erst nach Freigabe online)
@@ -324,6 +361,7 @@ class MC_Profiles {
 				'event_year' => $old && (int) $old['event_year'] ? (int) $old['event_year'] : (int) gmdate( 'Y' ) + ( (int) gmdate( 'n' ) > 6 ? 1 : 0 ),
 				'sort_order' => $old ? (int) $old['sort_order'] : 0,
 				'visible'    => $old ? (int) $old['visible'] : ( (int) $p['user_id'] ? 0 : (int) $p['visible'] ), // vom Team versteckt bleibt versteckt, neue Einträge von Ausstellern erst nach Freigabe
+				'logo_scale' => $old ? (int) $old['logo_scale'] : 100,
 			),
 			$pid_old
 		);
@@ -362,7 +400,8 @@ class MC_Profiles {
 		self::discard_pending( $id );
 		foreach ( array( 'photo_id', 'logo_id' ) as $k ) {
 			$att = (int) $p[ $k ];
-			if ( $att && (int) get_post_field( 'post_author', $att ) === (int) $p['user_id'] ) {
+			// bei Team-Konten Bilder liegen lassen, Mediathek gehört allen
+			if ( $att && (int) get_post_field( 'post_author', $att ) === (int) $p['user_id'] && ! user_can( (int) $p['user_id'], 'edit_posts' ) ) {
 				wp_delete_attachment( $att, true );
 			}
 		}
@@ -370,6 +409,11 @@ class MC_Profiles {
 		if ( $with_user && (int) $p['user_id'] ) {
 			$u = get_userdata( (int) $p['user_id'] );
 			if ( $u && self::role_of( $u ) ) {
+				// hängt noch ein anderes Profil am Konto, nur die Rolle dieser Art wegnehmen
+				if ( self::by_user( (int) $p['user_id'], 'speaker' === $p['kind'] ? 'exhibitor' : 'speaker' ) ) {
+					$u->remove_role( 'speaker' === $p['kind'] ? 'mc_speaker' : 'mc_exhibitor' );
+					return;
+				}
 				// nur reine Profil-Konten löschen, sonst nur die Profil-Rolle wegnehmen
 				$extra = array_diff( (array) $u->roles, array( 'mc_speaker', 'mc_exhibitor' ) );
 				if ( ! $extra && ! user_can( $u, 'edit_posts' ) ) {
@@ -383,24 +427,33 @@ class MC_Profiles {
 		}
 	}
 
+	// alle Profile eines Kontos (kann Speaker + Aussteller sein)
+	private static function all_of( string $email ): array {
+		global $wpdb;
+		$u = get_user_by( 'email', $email );
+		if ( ! $u ) {
+			return array();
+		}
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . MC_DB::t( 'profiles' ) . ' WHERE user_id = %d ORDER BY id', $u->ID ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	}
+
 	// Datenschutz Auskunft + Löschung
 	public static function exporter( array $list ): array {
 		$list['mc-profiles'] = array(
 			'exporter_friendly_name' => __( 'Profil (Speaker/Aussteller)', 'multichannel' ),
 			'callback'               => static function ( $email ) {
-				$u = get_user_by( 'email', $email );
-				$p = $u ? self::by_user( $u->ID ) : null;
-				if ( ! $p ) {
-					return array( 'data' => array(), 'done' => true );
+				$groups = array();
+				foreach ( self::all_of( (string) $email ) as $p ) {
+					$data = array();
+					foreach ( array( 'name' => 'Name', 'company' => 'Firma', 'text' => 'Text', 'website' => 'Website' ) as $k => $l ) {
+						$data[] = array( 'name' => $l, 'value' => (string) $p[ $k ] );
+					}
+					foreach ( self::links( $p ) as $k => $v ) {
+						$data[] = array( 'name' => $k, 'value' => (string) $v );
+					}
+					$groups[] = array( 'group_id' => 'mc-profile', 'group_label' => __( 'Profil', 'multichannel' ), 'item_id' => 'mc-profile-' . $p['id'], 'data' => $data );
 				}
-				$data = array();
-				foreach ( array( 'name' => 'Name', 'company' => 'Firma', 'text' => 'Text', 'website' => 'Website' ) as $k => $l ) {
-					$data[] = array( 'name' => $l, 'value' => (string) $p[ $k ] );
-				}
-				foreach ( self::links( $p ) as $k => $v ) {
-					$data[] = array( 'name' => $k, 'value' => (string) $v );
-				}
-				return array( 'data' => array( array( 'group_id' => 'mc-profile', 'group_label' => __( 'Profil', 'multichannel' ), 'item_id' => 'mc-profile-' . $p['id'], 'data' => $data ) ), 'done' => true );
+				return array( 'data' => $groups, 'done' => true );
 			},
 		);
 		return $list;
@@ -410,12 +463,12 @@ class MC_Profiles {
 		$list['mc-profiles'] = array(
 			'eraser_friendly_name' => __( 'Profil (Speaker/Aussteller)', 'multichannel' ),
 			'callback'             => static function ( $email ) {
-				$u = get_user_by( 'email', $email );
-				$p = $u ? self::by_user( $u->ID ) : null;
-				if ( $p ) {
+				$n = 0;
+				foreach ( self::all_of( (string) $email ) as $p ) {
 					self::delete( (int) $p['id'], false );
+					++$n;
 				}
-				return array( 'items_removed' => $p ? 1 : 0, 'items_retained' => 0, 'messages' => array(), 'done' => true );
+				return array( 'items_removed' => $n, 'items_retained' => 0, 'messages' => array(), 'done' => true );
 			},
 		);
 		return $list;

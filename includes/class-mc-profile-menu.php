@@ -60,6 +60,9 @@ class MC_Profile_Menu {
 		if ( $p && ! empty( $p['visible'] ) && ( $spk || 'profile' === $p['mode'] ) ) {
 			$out[] = array( empty( $p['published'] ) ? __( 'Vorschau meiner Seite', 'multichannel' ) : __( 'Meine Seite ansehen', 'multichannel' ), MC_Profiles::url( $p ) );
 		}
+		if ( count( MC_Profiles::kinds_of( wp_get_current_user() ) ) > 1 ) { // Konto ist Speaker und Aussteller
+			$out[] = array( $spk ? __( 'Zum Aussteller-Profil wechseln', 'multichannel' ) : __( 'Zum Speaker-Profil wechseln', 'multichannel' ), MC_Profile_Link::switch_url( $spk ? MC_Profiles::EXHIBITOR : MC_Profiles::SPEAKER ) );
+		}
 		$out[] = array( __( 'Programm & Stages', 'multichannel' ), home_url( '/stages/' ) );
 		$out[] = array( $spk ? __( 'Alle Speaker', 'multichannel' ) : __( 'Infos für Aussteller', 'multichannel' ), home_url( $spk ? '/speaker/' : '/infos/' ) );
 		$out[] = array( __( 'Kontakt zum Team', 'multichannel' ), home_url( '/kontakt/' ) );

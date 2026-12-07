@@ -90,7 +90,7 @@ class MC_Profile_Upload {
 
 	// alte Datei löschen, nur wenn sie dem Nutzer gehört (nie fremde Bilder)
 	public static function drop( int $att, int $uid ): void {
-		if ( $att && (int) get_post_field( 'post_author', $att ) === $uid ) {
+		if ( $att && (int) get_post_field( 'post_author', $att ) === $uid && ! user_can( $uid, 'edit_posts' ) ) { // Team-Bilder bleiben in der Mediathek
 			wp_delete_attachment( $att, true );
 		}
 	}

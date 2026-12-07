@@ -68,10 +68,9 @@ $rows = array_values( array_filter( $partners, static fn( $x ) => 'exhibitor' ==
 	[q,st,pk].forEach(function(e){e.addEventListener('input',ap);e.addEventListener('change',ap);});ap();
 	// Aufruf aus Sponsoren & Aussteller (?einladen=ID): Fenster gleich öffnen
 	var em=location.search.match(/[?&]einladen=(\d+)/);
-	if(em){var s0=document.getElementById('mc-inv-link');s0.value=em[1];s0.dispatchEvent(new Event('change'));document.getElementById('mc-inv-modal').hidden=false;document.getElementById('mc-inv-mail').focus();}
+	if(em){window.mcInvPick(em[1],'');}
 	// Anfrage senden > Fenster mit vorgewähltem Aussteller
 	[].forEach.call(document.querySelectorAll('.mc-ov-send'),function(b){b.addEventListener('click',function(){
-		var s=document.getElementById('mc-inv-link');s.value=b.getAttribute('data-id');s.dispatchEvent(new Event('change'));
-		document.getElementById('mc-inv-modal').hidden=false;document.getElementById('mc-inv-mail').focus();});});
+		window.mcInvPick(b.getAttribute('data-id'),'');});});
 })();
 </script>

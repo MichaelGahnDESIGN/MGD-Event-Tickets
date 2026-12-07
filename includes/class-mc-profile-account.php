@@ -25,10 +25,11 @@ class MC_Profile_Account {
 			)
 		);
 		foreach ( $users as $u ) {
-			if ( user_can( (int) $u->ID, 'edit_posts' ) || user_can( (int) $u->ID, 'manage_woocommerce' ) || user_can( (int) $u->ID, 'manage_options' ) ) {
+			if ( self::locked( (int) $u->ID ) ) {
 				continue;
 			}
-			$other = MC_Profiles::by_user( (int) $u->ID );
+			$pk    = (string) ( MC_Profiles::get( $pid )['kind'] ?? '' );
+			$other = MC_Profiles::by_user( (int) $u->ID, $pk );
 			if ( $other && (int) $other['id'] !== $pid ) {
 				continue;
 			}
@@ -38,6 +39,11 @@ class MC_Profile_Account {
 			}
 		}
 		return $out;
+	}
+
+	// Team-Konten darf nur die Person selbst zuweisen (das eigene)
+	private static function locked( int $uid ): bool {
+		return get_current_user_id() !== $uid && ( user_can( $uid, 'edit_posts' ) || user_can( $uid, 'manage_woocommerce' ) || user_can( $uid, 'manage_options' ) );
 	}
 
 	// Tipp-Suche im Backend
@@ -57,16 +63,16 @@ class MC_Profile_Account {
 		if ( ! $u ) {
 			return __( 'Zu dieser E-Mail gibt es noch kein Konto. Bitte die Person einladen.', 'multichannel' );
 		}
-		$other = MC_Profiles::by_user( (int) $u->ID );
+		$other = MC_Profiles::by_user( (int) $u->ID, $kind );
 		if ( $other && (int) $other['id'] !== $pid ) {
 			return __( 'Dieses Konto gehört schon zu einem anderen Profil.', 'multichannel' );
 		}
-		if ( user_can( $u, 'edit_posts' ) || user_can( $u, 'manage_woocommerce' ) || user_can( $u, 'manage_options' ) ) {
-			return __( 'Dieses Konto hat Team-Rechte und kann nicht zugewiesen werden. Bitte die Person einladen.', 'multichannel' );
+		if ( self::locked( (int) $u->ID ) ) {
+			return __( 'Dieses Konto hat Team-Rechte. Zuweisen kann es nur die Person selbst (damit angemeldet), oder du lädst sie ein.', 'multichannel' );
 		}
 		global $wpdb;
 		$wpdb->update( MC_DB::t( 'profiles' ), array( 'user_id' => (int) $u->ID ), array( 'id' => $pid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		if ( ! MC_Profiles::role_of( $u ) ) {
+		if ( ! in_array( $kind, MC_Profiles::kinds_of( $u ), true ) ) {
 			$u->add_role( MC_Profiles::SPEAKER === $kind ? 'mc_speaker' : 'mc_exhibitor' );
 		}
 		MC_DB::audit( 'profile_account_assign', 'profile', $pid );

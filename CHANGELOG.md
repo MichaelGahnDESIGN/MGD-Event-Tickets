@@ -1,5 +1,23 @@
 # Änderungen
 
+## 0.121.0
+- Neu: Einladen geht jetzt in zwei Schritten. Erst wählst du Speaker oder Aussteller, dann einen vorhandenen Eintrag aus der Liste oder „Neu anlegen“. Das Profil wird beim Anmelden direkt mit dem Konto verbunden.
+- Neu: Oben rechts bei Speaker und Aussteller gibt es die Knöpfe „Einladen“ und „Verknüpfen“. Mit „Verknüpfen“ verbindest du ein vorhandenes Konto mit einem Profil.
+- Neu: In der WordPress-Benutzerliste gibt es die Spalte „Profil“ mit einem pinken Knopf „Verknüpfen“. Fenster öffnen, Speaker oder Aussteller wählen, Eintrag wählen, fertig.
+- Neu: Ein Konto kann Speaker und Aussteller gleichzeitig sein. Unter „Mein Profil“ wechselt man mit „Zum Aussteller-Profil wechseln“ bzw. „Zum Speaker-Profil wechseln“.
+- Einladen und Verknüpfen dürfen nur Konten mit dem Recht „Sponsoren und Aussteller verwalten“ (Admins immer). Team-Konten verknüpft nur ein Admin.
+- Bestehende Profildaten bleiben beim Verknüpfen unverändert. Ein Eintrag kann nicht an zwei Konten hängen, dazu gibt es eine klare Meldung.
+
+## 0.120.0
+- Neu: Menüpunkt „Messeplan“. Dort lädst du den Messeplan als PDF hoch (nur PDF, höchstens 20 MB). Die Datei bekommt von selbst einen passenden Namen, zum Beispiel messeplan-veranstaltung-2027-20261206.pdf. Danach ist der neue Plan überall getauscht: im Messeplan-Fenster und bei allen Links auf den alten Plan, auch auf Divi-Seiten. Der alte Plan bleibt in der Mediathek.
+- Neu: Feste Adresse /messeplan.pdf springt immer auf den aktuellen Plan. Dazu die Shortcodes [mc_messeplan_pdf], [mc_messeplan_bild] und [mc_messeplan_link].
+
+## 0.119.1
+- Fix: Admins und Redakteure können jetzt ihr eigenes Speaker- oder Aussteller-Profil verbinden. Über den Einladungslink: zuerst mit dem Konto anmelden, dann auf „Profil verbinden und weiter“ klicken. Oder im Backend beim Profil das eigene Konto zuweisen. Fremde Team-Konten lassen sich weiterhin nicht zuweisen.
+- Fix: Beim Verknüpfen mit einem vorhandenen Speaker oder Aussteller bleiben Text, Firma, Foto, Website und Logo-Größe erhalten. Vorher konnten sie geleert werden.
+- Fix: Bilder von Team-Konten werden nicht mehr automatisch aus der Mediathek gelöscht.
+- Die Einladungsmail an vorhandene Konten erklärt den richtigen Weg.
+
 ## 0.119.0
 - Neu: Knopf „Duplizieren“ in der Programm-Liste. Er legt eine Kopie des Programmpunkts an, mit Stage, Zeit, Text, Hinweis und Sprechern. Die Kopie heißt „… (Kopie)“, ist zuerst ein Entwurf und öffnet sich gleich zum Bearbeiten.
 

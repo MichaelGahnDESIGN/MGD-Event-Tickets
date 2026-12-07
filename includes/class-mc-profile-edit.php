@@ -103,6 +103,7 @@ class MC_Profile_Edit {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="mc-pf-form mc-pf-edit" id="mc-pf-form">
 				<input type="hidden" name="action" value="mc_profile_save">
 				<?php wp_nonce_field( 'mc_profile_save' ); ?>
+				<input type="hidden" name="pf" value="<?php echo esc_attr( $kind ); ?>">
 				<h2><?php echo esc_html( $exh ? __( 'Dein Aussteller-Profil', 'multichannel' ) : __( 'Dein Speaker-Profil', 'multichannel' ) ); ?></h2>
 
 				<?php if ( $exh ) : ?>
@@ -195,6 +196,10 @@ class MC_Profile_Edit {
 			set_transient( 'mc_pf_keep_' . $user->ID, array( 'text' => isset( $_POST['text'] ) ? MC_Profile_Text::clean( wp_unslash( $_POST['text'] ) ) : '', 'website' => isset( $_POST['website'] ) ? sanitize_text_field( wp_unslash( $_POST['website'] ) ) : '', 'company' => isset( $_POST['company'] ) ? sanitize_text_field( wp_unslash( $_POST['company'] ) ) : '' ), 30 * MINUTE_IN_SECONDS );
 			wp_safe_redirect( add_query_arg( 'abgelaufen', '1', MC_Profiles::edit_url() ) );
 			exit;
+		}
+		$pf = isset( $_POST['pf'] ) ? sanitize_key( wp_unslash( $_POST['pf'] ) ) : $kind;
+		if ( $pf !== $kind ) { // in zweitem Tab auf das andere Profil gewechselt
+			wp_die( esc_html__( 'Du hast zwischendurch das Profil gewechselt. Bitte die Seite neu laden und noch mal speichern.', 'multichannel' ), '', array( 'response' => 409 ) );
 		}
 		$p = MC_Profiles::by_user( $user->ID );
 		if ( ! $p ) {

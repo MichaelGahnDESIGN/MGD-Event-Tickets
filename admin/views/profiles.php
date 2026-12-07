@@ -25,7 +25,8 @@ $stat     = array( 'open' => __( 'an', 'multichannel' ), 'used' => __( 'benutzt'
 $help     = '<p>' . esc_html__( 'So läuft es: Speaker kannst du hier selbst anlegen oder per E-Mail einladen. Wer eingeladen wird, legt über den persönlichen Link ein Konto an und füllt sein Profil auf der Website aus (erst als Entwurf). Du schaust es an und veröffentlichst. Aus den veröffentlichten Speakern entstehen die Speaker-Übersicht und die einzelnen Speaker-Seiten automatisch.', 'multichannel' ) . '</p>';
 ?>
 <div class="wrap mc-wrap">
-	<header class="mc-head"><h1><?php echo esc_html( $title ); ?></h1><span class="mc-pill"><?php echo esc_html( 'v' . MC_VERSION ); ?></span><?php MC_Help::icon( $title, $help ); // phpcs:ignore WordPress.Security.EscapeOutput ?></header>
+	<header class="mc-head"><h1><?php echo esc_html( $title ); ?></h1><span class="mc-pill"><?php echo esc_html( 'v' . MC_VERSION ); ?></span><?php MC_Help::icon( $title, $help ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<span class="mc-head-btns" style="margin-left:auto;display:flex;gap:8px"><button type="button" class="button button-primary" id="mc-inv-open2"><?php esc_html_e( 'Einladen', 'multichannel' ); ?></button><button type="button" class="button mc-link-open" data-kind="<?php echo esc_attr( $only ); ?>" style="background:#D9076D;border-color:#D9076D;color:#fff"><?php esc_html_e( 'Verknüpfen', 'multichannel' ); ?></button></span></header>
 	<?php MC_Actions::show_flash(); ?>
 	<?php include MC_DIR . 'admin/views/profiles-help.php'; ?>
 
@@ -57,15 +58,26 @@ $help     = '<p>' . esc_html__( 'So läuft es: Speaker kannst du hier selbst anl
 			<h2 id="mc-inv-t"><?php esc_html_e( 'Einladung senden', 'multichannel' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( $post ); ?>">
 				<input type="hidden" name="action" value="mc_inv_send"><?php wp_nonce_field( 'mc_inv_send' ); ?>
-				<input type="hidden" name="kind" value="<?php echo esc_attr( $only ); ?>"><?php if ( $is_spk ) : ?><input type="hidden" name="link_id" id="mc-inv-link" value="0"><?php else : include MC_DIR . 'admin/views/profiles-inv-ex.php'; endif; ?>
+				<p><strong><?php esc_html_e( '1. Wen willst du einladen?', 'multichannel' ); ?></strong><br>
+					<label><input type="radio" name="kind" value="speaker" <?php checked( $is_spk ); ?>> <?php esc_html_e( 'Speaker', 'multichannel' ); ?></label>
+					<label style="margin-left:14px"><input type="radio" name="kind" value="exhibitor" <?php checked( ! $is_spk ); ?>> <?php esc_html_e( 'Aussteller', 'multichannel' ); ?></label></p>
+				<?php foreach ( array( 'speaker', 'exhibitor' ) as $ik ) : ?>
+				<p data-k="<?php echo esc_attr( $ik ); ?>"><label><strong><?php esc_html_e( '2. Welcher Eintrag?', 'multichannel' ); ?></strong><br>
+					<select name="link_id" id="mc-inv-link-<?php echo esc_attr( $ik ); ?>" class="regular-text" data-k="<?php echo esc_attr( $ik ); ?>">
+						<option value=""><?php esc_html_e( '– bitte wählen –', 'multichannel' ); ?></option>
+						<option value="0"><?php echo esc_html( 'speaker' === $ik ? __( '➕ Neuen Speaker anlegen', 'multichannel' ) : __( '➕ Neuen Aussteller anlegen', 'multichannel' ) ); ?></option>
+						<?php foreach ( MC_Profile_Link::targets( $ik ) as $tr ) : ?><option value="<?php echo (int) $tr['id']; ?>" <?php disabled( $tr['used'] ); ?>><?php echo esc_html( $tr['name'] . ( $tr['used'] ? ' – ' . __( 'hat schon ein Konto', 'multichannel' ) : '' ) ); ?></option><?php endforeach; ?>
+					</select></label></p>
+				<?php endforeach; ?>
+				<p id="mc-inv-newbox" hidden><label><?php esc_html_e( 'Name des neuen Eintrags (Person oder Firma)', 'multichannel' ); ?><br><input type="text" name="name" class="regular-text" maxlength="120" id="mc-inv-name"></label></p>
 				<p><label><?php esc_html_e( 'E-Mail-Adresse', 'multichannel' ); ?><br><input type="email" name="email" class="regular-text" required id="mc-inv-mail" autocomplete="off"></label></p>
-				<?php if ( $is_spk ) : ?><p><label><?php esc_html_e( 'Name (optional, für die Anrede)', 'multichannel' ); ?><br><input type="text" name="name" class="regular-text" maxlength="120" id="mc-inv-name"></label></p><?php endif; ?>
 				<p class="description"><?php esc_html_e( 'Das Konto ist fest an diese E-Mail-Adresse gebunden.', 'multichannel' ); ?></p>
 				<p><button class="button button-primary"><?php esc_html_e( 'Absenden', 'multichannel' ); ?></button> <button type="button" class="button" id="mc-inv-close"><?php esc_html_e( 'Abbrechen', 'multichannel' ); ?></button></p>
 			</form>
 		</div>
 	</div>
 
+	<?php MC_Profile_Link::modal_html( 'profiles', $only ); ?>
 	<?php include MC_DIR . 'admin/views/profiles-bar.php'; ?>
 	<?php include MC_DIR . 'admin/views/profiles-invites.php'; ?>
 	<?php include MC_DIR . 'admin/views/profiles-table.php'; ?>
@@ -99,9 +111,18 @@ $help     = '<p>' . esc_html__( 'So läuft es: Speaker kannst du hier selbst anl
 	// Modal Einladen
 	var mo=document.getElementById('mc-inv-modal'),op=document.getElementById('mc-inv-open');
 	function cl(){mo.hidden=true;}
+	var op2=document.getElementById('mc-inv-open2'),K=<?php echo wp_json_encode( $only ); ?>;
+	var rk=mo.querySelectorAll('input[name=kind]'),sk=mo.querySelectorAll('select[name=link_id][data-k]'),nb=document.getElementById('mc-inv-newbox'),nm=document.getElementById('mc-inv-name');
+	function ksync(){var k='speaker',neu=false;rk.forEach(function(r){if(r.checked){k=r.value;}});
+		mo.querySelectorAll('p[data-k]').forEach(function(p){p.style.display=p.getAttribute('data-k')===k?'':'none';});
+		sk.forEach(function(x){var on=x.getAttribute('data-k')===k;x.disabled=!on;x.required=on;if(on&&x.value==='0'){neu=true;}});
+		nb.hidden=!neu;nm.required=neu;}
+	rk.forEach(function(r){r.addEventListener('change',ksync);});sk.forEach(function(x){x.addEventListener('change',ksync);});ksync();
+	window.mcInvPick=function(id,name){var x=document.getElementById('mc-inv-link-'+K);x.value=id;if(name){nm.value=name;}ksync();mo.hidden=false;document.getElementById('mc-inv-mail').focus();};
+	if(op2){op2.addEventListener('click',function(){mo.hidden=false;document.getElementById('mc-inv-mail').focus();});}
 	if(op){op.addEventListener('click',function(){mo.hidden=false;document.getElementById('mc-inv-mail').focus();});document.getElementById('mc-inv-close').addEventListener('click',cl);mo.addEventListener('click',function(e){if(e.target===mo){cl();}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){cl();}});}
 	// Einladen aus einer Zeile (Team-Speaker)
-	document.querySelectorAll('.mc-inv-row').forEach(function(b){b.addEventListener('click',function(){document.getElementById('mc-inv-link').value=b.getAttribute('data-link');document.getElementById('mc-inv-name').value=b.getAttribute('data-name');mo.hidden=false;document.getElementById('mc-inv-mail').focus();});});
+	document.querySelectorAll('.mc-inv-row').forEach(function(b){b.addEventListener('click',function(){window.mcInvPick(b.getAttribute('data-link'),b.getAttribute('data-name'));});});
 	// Link kopieren
 	document.querySelectorAll('.mc-copy').forEach(function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-link');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l).then(function(){var t=b.textContent;b.textContent='Kopiert ✓';setTimeout(function(){b.textContent=t;},1800);});}else{window.prompt('Link',l);}});});
 	// nur die passende Auswahl zeigen (Speaker oder Aussteller)
