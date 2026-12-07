@@ -7,6 +7,17 @@ foreach ( $profiles as $pp ) {
 	$k = empty( $pp['published'] ) ? 'draft' : ( ! empty( $pp['visible'] ) ? 'published' : 'hidden' );
 	++$cnt_p[ $k ];
 }
+$wait_b  = array_map( 'intval', array_column( MC_Profile_Notify::waiting_profiles(), 'id' ) );
+$cnt_ap  = 0;
+$cnt_nl  = 0;
+foreach ( $profiles as $pp ) {
+	if ( (int) $pp['user_id'] > 0 && in_array( (int) $pp['id'], $wait_b, true ) ) {
+		++$cnt_ap;
+	}
+	if ( 0 === (int) $pp['user_id'] ) {
+		++$cnt_nl;
+	}
+}
 $cnt_i = array( 'open' => 0, 'used' => 0, 'off' => 0 );
 foreach ( $invites as $ii ) {
 	++$cnt_i[ MC_Invites::status( $ii ) ];
@@ -15,6 +26,8 @@ foreach ( $invites as $ii ) {
 <section class="mc-card mc-pfb" id="mc-pfb">
 	<div class="mc-pfb-tabs" role="tablist">
 		<button type="button" class="mc-pfb-tab is-on" data-tab="profiles" role="tab"><?php esc_html_e( 'Profile', 'multichannel' ); ?> <span class="mc-pfb-n"><?php echo count( $profiles ); ?></span></button>
+		<button type="button" class="mc-pfb-tab" data-tab="approve" role="tab"><?php esc_html_e( 'Freigabe', 'multichannel' ); ?> <span class="mc-pfb-n"><?php echo (int) $cnt_ap; ?></span></button>
+		<button type="button" class="mc-pfb-tab" data-tab="nolink" role="tab"><?php esc_html_e( 'Verknüpfung fehlt', 'multichannel' ); ?> <span class="mc-pfb-n"><?php echo (int) $cnt_nl; ?></span></button>
 		<button type="button" class="mc-pfb-tab" data-tab="invites" role="tab"><?php esc_html_e( 'Einladungen', 'multichannel' ); ?> <span class="mc-pfb-n"><?php echo count( $invites ); ?></span></button>
 	</div>
 	<div class="mc-pfb-tools">

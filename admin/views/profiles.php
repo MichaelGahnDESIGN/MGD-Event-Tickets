@@ -80,7 +80,14 @@ $help     = '<p>' . esc_html__( 'So läuft es: Speaker kannst du hier selbst anl
 	<?php MC_Profile_Link::modal_html( 'profiles', $only ); ?>
 	<?php include MC_DIR . 'admin/views/profiles-bar.php'; ?>
 	<?php include MC_DIR . 'admin/views/profiles-invites.php'; ?>
-	<?php include MC_DIR . 'admin/views/profiles-table.php'; ?>
+	<?php
+	$wait_all = array_map( 'intval', array_column( MC_Profile_Notify::waiting_profiles(), 'id' ) );
+	$approve  = array_values( array_filter( $profiles, static fn( $r ) => (int) $r['user_id'] > 0 && in_array( (int) $r['id'], $wait_all, true ) ) );
+	$nolink   = array_values( array_filter( $profiles, static fn( $r ) => 0 === (int) $r['user_id'] ) );
+	foreach ( array( 'profiles' => $profiles, 'approve' => $approve, 'nolink' => $nolink ) as $pane => $list ) {
+		include MC_DIR . 'admin/views/profiles-table.php';
+	}
+	?>
 
 	<details class="mc-card" <?php echo $pre_link ? 'open' : ''; ?>>
 		<summary><strong><?php esc_html_e( 'Link nur erstellen und selbst weitergeben (ohne E-Mail)', 'multichannel' ); ?></strong></summary>

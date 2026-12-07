@@ -11,6 +11,8 @@ $lk_uid = 'users' === $back; // aus Benutzerliste: Konto steht schon fest
 			<input type="hidden" name="action" value="mc_link_do"><?php wp_nonce_field( 'mc_link_do' ); ?>
 			<input type="hidden" name="back" value="<?php echo esc_attr( $back ); ?>">
 			<input type="hidden" name="user_id" id="mc-lk-uid" value="0">
+			<input type="hidden" name="pid" id="mc-lk-pid" value="0">
+			<p id="mc-lk-prof" hidden><strong><?php esc_html_e( 'Profil:', 'multichannel' ); ?></strong> <span id="mc-lk-pname"></span></p>
 			<p><strong><?php esc_html_e( '1. Was ist die Person?', 'multichannel' ); ?></strong><br>
 				<label><input type="radio" name="kind" value="speaker" <?php checked( 'exhibitor' !== $kind ); ?>> <?php esc_html_e( 'Speaker', 'multichannel' ); ?></label>
 				<label style="margin-left:14px"><input type="radio" name="kind" value="exhibitor" <?php checked( 'exhibitor', $kind ); ?>> <?php esc_html_e( 'Aussteller', 'multichannel' ); ?></label></p>
@@ -36,13 +38,16 @@ $lk_uid = 'users' === $back; // aus Benutzerliste: Konto steht schon fest
 	var mo=document.getElementById('mc-lk-modal'),cfg=<?php echo wp_json_encode( array( 'url' => admin_url( 'admin-ajax.php' ), 'n' => $n ) ); ?>;
 	var radios=mo.querySelectorAll('input[name=kind]'),sels=mo.querySelectorAll('select[name=target]'),nb=document.getElementById('mc-lk-newbox'),nn=document.getElementById('mc-lk-newname');
 	function kind(){var v='speaker';radios.forEach(function(r){if(r.checked){v=r.value;}});return v;}
-	function sync(){var k=kind(),neu=false;
+	var pidEl=document.getElementById('mc-lk-pid'),profBox=document.getElementById('mc-lk-prof');
+	function sync(){var k=kind(),neu=false,fix=pidEl.value!=='0';
+		profBox.hidden=!fix;
 		mo.querySelectorAll('p[data-k]').forEach(function(p){p.style.display=p.getAttribute('data-k')===k?'':'none';});
-		sels.forEach(function(s){var on=s.getAttribute('data-k')===k;s.disabled=!on;s.required=on;if(on&&s.value==='0'){neu=true;}});
+		sels.forEach(function(s){var on=s.getAttribute('data-k')===k&&!fix;s.disabled=!on;s.required=on;if(on&&s.value==='0'){neu=true;}});
+		if(fix){mo.querySelectorAll('p[data-k]').forEach(function(p){p.style.display='none';});radios.forEach(function(r){r.disabled=true;});}
 		nb.hidden=!neu;nn.required=neu;if(!neu){nn.value='';}}
 	radios.forEach(function(r){r.addEventListener('change',function(){sync();});});
 	sels.forEach(function(s){s.addEventListener('change',sync);});
-	function open(k){if(k){radios.forEach(function(r){r.checked=r.value===k;});}sync();mo.hidden=false;}
+	function open(k,pid,pname){pidEl.value=pid||'0';document.getElementById('mc-lk-pname').textContent=pname||'';if(!pid){radios.forEach(function(r){r.disabled=false;});}if(k){radios.forEach(function(r){r.checked=r.value===k;});}sync();mo.hidden=false;}
 	function shut(){mo.hidden=true;}
 	document.getElementById('mc-lk-close').addEventListener('click',shut);
 	mo.addEventListener('click',function(e){if(e.target===mo){shut();}});
@@ -52,8 +57,8 @@ $lk_uid = 'users' === $back; // aus Benutzerliste: Konto steht schon fest
 		document.getElementById('mc-lk-uid').value=b.getAttribute('data-uid');document.getElementById('mc-lk-name').textContent=b.getAttribute('data-name');
 		var has=(b.getAttribute('data-has')||'').split(',');radios.forEach(function(r){r.disabled=has.indexOf(r.value)>-1;});
 		var f=null;radios.forEach(function(r){if(!r.disabled&&!f){f=r.value;}});open(f);});});
-	// Profilseiten: Button oben rechts
-	document.querySelectorAll('.mc-link-open').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-kind'));});});
+	// Profilseiten: Buttons (Kopf + Tabelle), per Klick-Weiterleitung weil die Tabelle erst nach dem Skript kommt
+	document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mc-link-open');if(b){open(b.getAttribute('data-kind'),b.getAttribute('data-pid'),b.getAttribute('data-pname'));}});
 	// Konten-Vorschläge
 	var mi=document.getElementById('mc-lk-mail'),dl=document.getElementById('mc-lk-list'),t;
 	if(mi&&dl){mi.addEventListener('input',function(){clearTimeout(t);var v=mi.value.trim();if(v.length<3){dl.innerHTML='';return;}

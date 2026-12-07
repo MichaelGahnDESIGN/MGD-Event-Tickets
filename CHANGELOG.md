@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.3.0
+- Neu: Bei Speaker- und Aussteller-Profilen gibt es den Tab „Freigabe“. Dort stehen alle verknüpften Profile, die gespeichert wurden und auf dich warten. Du klickst nur noch auf „Bearbeiten“ oder „Veröffentlichen“.
+- Neu: Tab „Verknüpfung fehlt“ mit allen Profilen ohne Konto. Dort geht „Einladen“, „Verknüpfen“ oder „Bearbeiten“.
+
 ## 0.121.0
 - Neu: Einladen geht jetzt in zwei Schritten. Erst wählst du Speaker oder Aussteller, dann einen vorhandenen Eintrag aus der Liste oder „Neu anlegen“. Das Profil wird beim Anmelden direkt mit dem Konto verbunden.
 - Neu: Oben rechts bei Speaker und Aussteller gibt es die Knöpfe „Einladen“ und „Verknüpfen“. Mit „Verknüpfen“ verbindest du ein vorhandenes Konto mit einem Profil.

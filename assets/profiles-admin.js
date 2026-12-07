@@ -68,5 +68,6 @@
 		});
 	});
 
-	setTab(location.hash === '#invites' ? 'invites' : 'profiles');
+	var h0 = location.hash.replace('#', '');
+	setTab(['invites', 'approve', 'nolink'].indexOf(h0) > -1 ? h0 : 'profiles');
 })();

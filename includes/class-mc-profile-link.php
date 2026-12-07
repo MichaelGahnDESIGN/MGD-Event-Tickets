@@ -94,6 +94,31 @@ class MC_Profile_Link {
 		return '';
 	}
 
+	// vorhandenes Profil (ohne Konto) mit einem Konto verbinden - nur user_id wird gesetzt
+	public static function link_profile( WP_User $u, int $pid ): string {
+		global $wpdb;
+		$p = MC_Profiles::get( $pid );
+		if ( ! $p ) {
+			return __( 'Dieses Profil gibt es nicht mehr. Bitte Seite neu laden.', 'multichannel' );
+		}
+		if ( (int) $p['user_id'] > 0 ) {
+			return __( 'Dieses Profil gehört schon zu einem Konto. Erst dort die Verknüpfung lösen.', 'multichannel' );
+		}
+		if ( self::team( $u ) && ! current_user_can( 'manage_options' ) ) {
+			return __( 'Dieses Konto hat Team-Rechte. Verknüpfen darf nur ein Admin.', 'multichannel' );
+		}
+		$kind = (string) $p['kind'];
+		if ( MC_Profiles::by_user( (int) $u->ID, $kind ) ) {
+			return __( 'Dieses Konto hat schon ein Profil dieser Art. Pro Konto geht je ein Speaker- und ein Aussteller-Profil.', 'multichannel' );
+		}
+		$wpdb->update( MC_DB::t( 'profiles' ), array( 'user_id' => (int) $u->ID ), array( 'id' => $pid, 'user_id' => 0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( ! in_array( $kind, MC_Profiles::kinds_of( $u ), true ) ) {
+			$u->add_role( MC_Profiles::SPEAKER === $kind ? 'mc_speaker' : 'mc_exhibitor' );
+		}
+		MC_DB::audit( 'profile_link_' . $kind, 'profile', $pid );
+		return '';
+	}
+
 	// ---- Formular absenden
 	public static function do_link(): void {
 		if ( ! current_user_can( 'mc_manage_partners' ) ) {
@@ -105,12 +130,16 @@ class MC_Profile_Link {
 		$kind = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : '';
 		$tg   = isset( $_POST['target'] ) ? absint( $_POST['target'] ) : 0;
 		$name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+		$pid  = isset( $_POST['pid'] ) ? absint( $_POST['pid'] ) : 0;
+		if ( $pid && ( $pp = MC_Profiles::get( $pid ) ) ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition
+			$kind = (string) $pp['kind']; // Art kommt vom Profil
+		}
 		$back = isset( $_POST['back'] ) && 'users' === $_POST['back'] ? 'users.php' : 'admin.php?page=' . ( MC_Profiles::EXHIBITOR === $kind ? 'mc-profile-ex' : 'mc-profile' );
 		$u    = $uid ? get_userdata( $uid ) : ( '' !== $mail ? get_user_by( 'email', $mail ) : false );
 		if ( ! $u ) {
 			MC_Actions::flash( 'error', __( 'Zu dieser E-Mail gibt es kein Konto. Bitte erst einladen oder ein vorhandenes Konto wählen.', 'multichannel' ) );
 		} else {
-			$err = self::link( $u, $kind, $tg, $name );
+			$err = $pid ? self::link_profile( $u, $pid ) : self::link( $u, $kind, $tg, $name );
 			/* translators: 1: E-Mail, 2: Art */
 			MC_Actions::flash( '' === $err ? 'ok' : 'error', '' === $err ? sprintf( __( 'Konto %1$s ist jetzt mit dem %2$s-Profil verknüpft.', 'multichannel' ), $u->user_email, MC_Profiles::kind_label( $kind ) ) : $err );
 		}
