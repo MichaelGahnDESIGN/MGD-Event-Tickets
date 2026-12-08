@@ -91,6 +91,11 @@ class MC_Roster {
 				$results[] = array( 'id' => (int) $t['id'], 'status' => 'cancelled' );
 				continue;
 			}
+			// Code inzwischen getauscht (anderer Teilnehmer) > Ticket nicht als benutzt buchen
+			if ( ! empty( $it['h'] ) && ! hash_equals( hash( 'sha256', (string) $t['code'] ), (string) $it['h'] ) ) {
+				$results[] = array( 'id' => (int) $t['id'], 'status' => 'oldcode' );
+				continue;
+			}
 			$o = wc_get_order( (int) $t['order_id'] );
 			if ( $o && ! $o->is_paid() && ! ( ! empty( $it['f'] ) && current_user_can( 'mc_manage_tickets' ) ) ) { // erzwungen nur durch Verwalter
 				$results[] = array( 'id' => (int) $t['id'], 'status' => 'unpaid' ); // offene Zahlung nie automatisch übernehmen

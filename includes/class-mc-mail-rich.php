@@ -90,29 +90,39 @@ class MC_Mail_Rich {
 
 	// wp_kses_post + nur die 4 Farben als Inline-Style durchlassen
 	public static function kses( string $h ): string {
-		$h = wp_kses_post( $h );
-		return (string) preg_replace_callback(
-			'/\sstyle="([^"]*)"/i',
-			static function ( $m ) {
-				$keep = array();
-				foreach ( explode( ';', $m[1] ) as $d ) {
-					$d = trim( $d );
-					if ( '' === $d ) {
-						continue;
-					}
-					if ( preg_match( '/^(background[a-z-]*|color)\s*:\s*(.+)$/i', $d, $c ) ) {
-						$hex = 'color' === strtolower( $c[1] ) ? self::to_hex( trim( $c[2] ) ) : '';
-						if ( '' !== $hex ) {
-							$keep[] = 'color:' . $hex;
-						}
-						continue;
-					}
-					$keep[] = $d;
+		return wp_kses_post( self::colors( $h ) ); // kses IMMER als letzes, danach nix mehr am HTML drehen
+	}
+
+	// Farb Filter, über den HTML Parser statt Regex
+	public static function colors( string $h ): string {
+		$p = new WP_HTML_Tag_Processor( $h );
+		while ( $p->next_tag() ) {
+			$style = $p->get_attribute( 'style' );
+			if ( null === $style ) {
+				continue;
+			}
+			$keep = array();
+			foreach ( explode( ';', is_string( $style ) ? $style : '' ) as $d ) {
+				$d = trim( $d );
+				if ( '' === $d ) {
+					continue;
 				}
-				return $keep ? ' style="' . esc_attr( implode( ';', $keep ) ) . '"' : '';
-			},
-			$h
-		);
+				if ( preg_match( '/^(background[a-z-]*|color)\s*:\s*(.+)$/i', $d, $c ) ) {
+					$hex = 'color' === strtolower( $c[1] ) ? self::to_hex( trim( $c[2] ) ) : '';
+					if ( '' !== $hex ) {
+						$keep[] = 'color:' . $hex;
+					}
+					continue;
+				}
+				$keep[] = $d;
+			}
+			if ( $keep ) {
+				$p->set_attribute( 'style', implode( ';', $keep ) );
+			} else {
+				$p->remove_attribute( 'style' );
+			}
+		}
+		return $p->get_updated_html();
 	}
 
 	// #hex oder rgb() -> erlaubter Hex-Wert oder leer

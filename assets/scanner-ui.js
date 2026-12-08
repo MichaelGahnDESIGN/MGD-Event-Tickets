@@ -71,7 +71,7 @@
 		$('off-toggle').textContent = X.manual ? 'Offline-Modus ausschalten' : 'Offline-Modus einschalten';
 		var cf = $('off-conf'); cf.textContent = '';
 		M.conflicts.slice().reverse().forEach(function (c) {
-			cf.appendChild(el('li', '', c.at.slice(0, 16) + ' · ' + c.name + ': ' + ({ duplicate: 'war schon eingecheckt', unpaid: 'Zahlung offen, nicht übernommen', cancelled: 'storniert', unknown: 'unbekannt' }[c.status] || c.status)));
+			cf.appendChild(el('li', '', c.at.slice(0, 16) + ' · ' + c.name + ': ' + ({ duplicate: 'war schon eingecheckt', unpaid: 'Zahlung offen, nicht übernommen', cancelled: 'storniert', unknown: 'unbekannt', oldcode: 'alter Einlass-Code (Teilnehmer gewechselt), nicht übernommen' }[c.status] || c.status)));
 		});
 		$('off-conf-box').hidden = !M.conflicts.length;
 	}

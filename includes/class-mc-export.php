@@ -45,9 +45,9 @@ class MC_Export {
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $out, "\xEF\xBB\xBF" ); // BOM für Excel // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( ! empty( $rows ) ) {
-			fputcsv( $out, array_keys( $rows[0] ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $out, array_keys( $rows[0] ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			foreach ( $rows as $r ) {
-				fputcsv( $out, array_map( array( __CLASS__, 'safe' ), array_values( $r ) ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				fputcsv( $out, array_map( array( __CLASS__, 'safe' ), array_values( $r ) ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			}
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions

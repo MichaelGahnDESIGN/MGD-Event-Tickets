@@ -2,6 +2,12 @@
 // Einstellungen: Updates (GitHub-Token)
 defined( 'ABSPATH' ) || exit;
 
+// öffentliche Ausgabe: kein Token nötig, nur Status + Suchen
+if ( ! mc_edition( 'token' ) ) {
+	echo '<section class="mc-card" id="mc-updates"><h2>' . esc_html__( 'Updates (GitHub)', 'multichannel' ) . '</h2><p class="mc-muted">' . esc_html( MC_Updater::status_text() ) . '</p><p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mc_update_check' ), 'mc_update_check' ) ) . '">' . esc_html__( 'Nach Updates suchen', 'multichannel' ) . '</a></p></section>';
+	return;
+}
+
 $src  = MC_Updater::token_source();
 $help = '<p>Das Plugin holt neue Versionen aus einem <strong>privaten</strong> GitHub-Repo. Dafür braucht jede Website einmal einen Schlüssel (Token), der nur lesen darf.</p>'
 	. '<ol><li>Bei GitHub anmelden und öffnen: <code>github.com/settings/personal-access-tokens/new</code></li>'

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.2
+- Sicherheitsverbesserungen. Bitte zeitnah aktualisieren.
+- Neu: Beim Ändern eines Teilnehmernamens im Backend gibt es den Haken „alten Einlass-Code sperren“. Er ist gesetzt. Nimm ihn raus, wenn du nur einen Tippfehler korrigierst. Wurde der Code gesperrt, muss das Ticket neu heruntergeladen werden.
+- Neu: In E-Mails werden nur noch Links auf die eigene Website als Knopf angezeigt, fremde Links als normaler Link.
+
 ## 1.3.1
 - Fix: Beim Tauschen des Messeplans werden jetzt auch die verkleinerten Bildkopien ersetzt. Vorher konnte man auf kleinen Bildschirmen noch den alten Plan sehen.
 - Neu: Eigenes Plugin-Icon (sichtbar bei den Updates).

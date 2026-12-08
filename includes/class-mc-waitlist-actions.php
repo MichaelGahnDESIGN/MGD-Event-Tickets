@@ -74,9 +74,9 @@ class MC_Waitlist_Actions {
 		header( 'Content-Disposition: attachment; filename="warteliste-' . wp_date( 'Ymd' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $o, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $o, array( 'Ticketart', 'Name', 'E-Mail', 'Anzahl', 'Status', 'Eingetragen', 'Benachrichtigt' ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $o, array( 'Ticketart', 'Name', 'E-Mail', 'Anzahl', 'Status', 'Eingetragen', 'Benachrichtigt' ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( MC_Waitlist::rows() as $r ) {
-			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( get_the_title( (int) $r['product_id'] ), $r['name'], $r['email'], $r['qty'], $r['status'], $r['created_at'], (string) $r['notified_at'] ) ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( get_the_title( (int) $r['product_id'] ), $r['name'], $r['email'], $r['qty'], $r['status'], $r['created_at'], (string) $r['notified_at'] ) ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;

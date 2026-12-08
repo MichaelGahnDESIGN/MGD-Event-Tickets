@@ -151,6 +151,14 @@ class MC_Mail_Design {
 		}
 	}
 
+	// eigene Domain? (www egal)
+	public static function own_url( string $u ): bool {
+		$host = static function ( $x ) {
+			return (string) preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $x, PHP_URL_HOST ) ) );
+		};
+		return '' !== $host( $u ) && ( $host( $u ) === $host( home_url() ) || $host( $u ) === $host( site_url() ) );
+	}
+
 	// Text > HTML: Absätze, Zeilenumbrüche, Links, Zeile mit nur einer URL wird Button
 	public static function text_to_html( string $text, array $s ): string {
 		$text  = trim( str_replace( "\r\n", "\n", $text ) );
@@ -164,7 +172,8 @@ class MC_Mail_Design {
 			if ( '' === $p ) {
 				continue;
 			}
-			if ( preg_match( '/^https?:\/\/\S+$/', $p ) ) {
+			// Knopf nur für Links auf die eigene Seite, fremde bleiben normaler Link
+			if ( preg_match( '/^https?:\/\/\S+$/', $p ) && self::own_url( $p ) ) {
 				$label = false !== strpos( $p, 'pruefen=' ) ? __( 'Profil prüfen und freigeben', 'multichannel' ) : ( false !== strpos( $p, 'einladung=' ) ? __( 'Jetzt Profil anlegen', 'multichannel' ) : ( false !== strpos( $p, 'mein-profil' ) ? __( 'Zur Anmeldung', 'multichannel' ) : ( false !== strpos( $p, 'meine-tickets' ) || false !== strpos( $p, 'order-received' ) ? __( 'Teilnehmer eintragen', 'multichannel' ) : __( 'Link öffnen', 'multichannel' ) ) ) );
 				$out  .= '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px"><tr><td bgcolor="' . $ac . '" style="background:' . $ac . ';border-radius:' . $rad . '"><a href="' . esc_url( $p ) . '" style="display:inline-block;padding:15px 34px;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;border-radius:' . $rad . '">' . esc_html( $label ) . '</a></td></tr></table>'
 					. '<p style="margin:0 0 22px;font-size:12px;line-height:1.5;color:#8a8a9a;word-break:break-all">' . esc_html__( 'Geht der Knopf nicht? Diesen Link in den Browser kopieren:', 'multichannel' ) . '<br>' . esc_html( $p ) . '</p>';

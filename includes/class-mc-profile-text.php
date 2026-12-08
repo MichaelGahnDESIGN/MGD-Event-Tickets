@@ -10,12 +10,16 @@ class MC_Profile_Text {
 		return (bool) preg_match( '/<(p|br|strong|b|em|i|u|ul|ol|li|a|span)\b/i', $t );
 	}
 
+	// nur Editor Tags (kein img, keine Tabellen)
+	const ALLOWED = array( 'p' => array(), 'br' => array(), 'strong' => array(), 'b' => array(), 'em' => array(), 'i' => array(), 'u' => array(), 'ul' => array(), 'ol' => array(), 'li' => array(), 'span' => array( 'style' => true ), 'a' => array( 'href' => true, 'target' => true, 'rel' => true ) );
+
 	// Speichern: Formatierung erlaubt, Farben nur die festen 4
 	public static function clean( string $raw ): string {
-		// nur Editor Tags (kein img, keine Tabellen), danach die Farb Prüfung
-		$ok = array( 'p' => array(), 'br' => array(), 'strong' => array(), 'b' => array(), 'em' => array(), 'i' => array(), 'u' => array(), 'ul' => array(), 'ol' => array(), 'li' => array(), 'span' => array( 'style' => true ), 'a' => array( 'href' => true, 'target' => true, 'rel' => true ) );
-		$h  = MC_Mail_Rich::kses( wp_kses( $raw, $ok ) );
-		return trim( (string) preg_replace( '/<a\s/i', '<a rel="nofollow ugc noopener" ', $h ) ); // Links ohne Empfehlung
+		$p = new WP_HTML_Tag_Processor( MC_Mail_Rich::colors( $raw ) );
+		while ( $p->next_tag( 'a' ) ) {
+			$p->set_attribute( 'rel', 'nofollow ugc noopener' ); // Links ohne Empfehlung
+		}
+		return trim( wp_kses( $p->get_updated_html(), self::ALLOWED ) ); // kses zuletzt!
 	}
 
 	// reiner Text (für Zähler, Speaker-Liste, Beschreibung)
@@ -34,7 +38,7 @@ class MC_Profile_Text {
 
 	// Ausgabe auf der Webseite
 	public static function html( string $t ): string {
-		return self::is_html( $t ) ? wpautop( self::clean( $t ) ) : wp_kses_post( wpautop( esc_html( $t ) ) );
+		return self::is_html( $t ) ? wp_kses( wpautop( self::clean( $t ) ), self::ALLOWED ) : wp_kses_post( wpautop( esc_html( $t ) ) );
 	}
 
 	// Editor wie bei den E-Mails (im Backend zusätzlich </>)
@@ -44,7 +48,7 @@ class MC_Profile_Text {
 			add_filter( 'mce_external_plugins', static function ( $pl ) { $pl['mchtml'] = MC_URL . 'assets/mail-html-btn.js?ver=' . MC_VERSION; return $pl; } ); // Knopf </>
 		}
 		wp_editor(
-			self::is_html( $content ) ? $content : wpautop( esc_html( $content ) ),
+			self::is_html( $content ) ? self::clean( $content ) : wpautop( esc_html( $content ) ),
 			$id,
 			array( 'textarea_name' => 'text', 'textarea_rows' => $rows, 'media_buttons' => false, 'quicktags' => false, 'wpautop' => false, 'tinymce' => MC_Mail_Rich::mce_colors() + array( 'toolbar1' => $tb, 'toolbar2' => '', 'menubar' => false, 'block_formats' => 'Absatz=p' ) )
 		);

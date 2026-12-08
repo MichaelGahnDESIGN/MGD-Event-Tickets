@@ -73,7 +73,7 @@
 		if (t.in) { return 'duplicate'; }
 		if (!t.paid && !force) { return 'unpaid'; }
 		t.in = now(); t.by = '(offline)';
-		M.queue.push({ id: t.id, ts: Math.floor(Date.now() / 1000), f: force ? 1 : 0 });
+		M.queue.push({ id: t.id, h: t.h, ts: Math.floor(Date.now() / 1000), f: force ? 1 : 0 });
 		persist();
 		return 'ok';
 	};

@@ -36,7 +36,7 @@ class MC_Program_IO {
 		header( 'Content-Disposition: attachment; filename="programm-' . ( $stage && isset( $names[ $stage ] ) ? sanitize_file_name( $names[ $stage ] ) . '-' : '' ) . wp_date( 'Ymd' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $o, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $o, self::columns(), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $o, self::columns(), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( MC_Program::sessions( $stage ) as $s ) {
 			fputcsv( // phpcs:ignore WordPress.WP.AlternativeFunctions
 				$o,
@@ -56,7 +56,9 @@ class MC_Program_IO {
 						(int) $s['sort_order'],
 					)
 				),
-				';'
+				';',
+				'"',
+				''
 			);
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -123,7 +125,7 @@ class MC_Program_IO {
 		$first = fgets( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		rewind( $h );
 		$sep = ( substr_count( (string) $first, ';' ) >= substr_count( (string) $first, ',' ) ) ? ';' : ',';
-		$head = fgetcsv( $h, 0, $sep ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$head = fgetcsv( $h, 0, $sep, '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( is_array( $head ) && isset( $head[0] ) ) {
 			$head[0] = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $head[0] );
 		}
@@ -141,7 +143,7 @@ class MC_Program_IO {
 		}
 		$rows   = array();
 		$stages = array();
-		while ( ( $r = fgetcsv( $h, 0, $sep ) ) !== false ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+		while ( ( $r = fgetcsv( $h, 0, $sep, '"', '' ) ) !== false ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$get = static function ( string $c ) use ( $r, $map ): string {
 				return isset( $map[ $c ] ) ? trim( (string) ( $r[ $map[ $c ] ] ?? '' ) ) : '';
 			};

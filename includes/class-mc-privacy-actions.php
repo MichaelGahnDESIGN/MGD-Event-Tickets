@@ -152,9 +152,9 @@ class MC_Privacy_Actions {
 		header( 'Content-Disposition: attachment; filename="verarbeitungsverzeichnis-' . wp_date( 'Ymd' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $o, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $o, array_values( MC_VVT::fields() ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $o, array_values( MC_VVT::fields() ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( MC_VVT::get() as $r ) {
-			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array_values( $r ) ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array_values( $r ) ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;
@@ -169,9 +169,9 @@ class MC_Privacy_Actions {
 		header( 'Content-Disposition: attachment; filename="zugriffsprotokoll-' . wp_date( 'Ymd' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $o, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $o, array( 'Zeit', 'Konto', 'Aktion', 'Objekt', 'Objekt-ID' ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $o, array( 'Zeit', 'Konto', 'Aktion', 'Objekt', 'Objekt-ID' ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( (array) $wpdb->get_results( 'SELECT a.*, u.display_name FROM ' . MC_DB::t( 'audit_log' ) . " a LEFT JOIN {$wpdb->users} u ON u.ID = a.user_id ORDER BY a.id DESC LIMIT 20000", ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
-			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( $r['created_at'], (string) $r['display_name'], $r['action'], $r['object_type'], $r['object_id'] ) ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( $r['created_at'], (string) $r['display_name'], $r['action'], $r['object_type'], $r['object_id'] ) ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;

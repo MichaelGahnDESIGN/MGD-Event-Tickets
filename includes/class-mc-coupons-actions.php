@@ -102,9 +102,9 @@ class MC_Coupons_Actions {
 		header( 'Content-Disposition: attachment; filename="rabatt-codes-' . wp_date( 'Ymd' ) . '.csv"' );
 		$o = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $o, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		fputcsv( $o, array( 'Code', 'Art', 'Wert', 'Gültig bis', 'Genutzt', 'Limit gesamt', 'Limit je Person', 'Notiz', 'Status', 'Link' ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $o, array( 'Code', 'Art', 'Wert', 'Gültig bis', 'Genutzt', 'Limit gesamt', 'Limit je Person', 'Notiz', 'Status', 'Link' ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( MC_Coupons::all() as $c ) {
-			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( $c['code'], $c['kind'], $c['amount'], $c['expires'], $c['used'], $c['limit'], $c['limit_u'], $c['note'], $c['status'], MC_Coupons::link( $c['code'] ) ) ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $o, array_map( array( 'MC_Export', 'safe' ), array( $c['code'], $c['kind'], $c['amount'], $c['expires'], $c['used'], $c['limit'], $c['limit_u'], $c['note'], $c['status'], MC_Coupons::link( $c['code'] ) ) ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		fclose( $o ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;

@@ -118,6 +118,12 @@ class MC_WC {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
+		// Codes nur für Besteller / Team, nicht bei "Bestellung verfolgen". $back kommt aus Mein-Tickets (schon geprüft)
+		// phpcs:ignore WordPress.Security.NonceVerification
+		$url_key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
+		if ( '' === $back && ! self::can_access( $order, is_order_received_page() ? $url_key : '' ) ) {
+			return;
+		}
 		$tickets = MC_Tickets::for_order( $order->get_id() );
 		if ( empty( $tickets ) ) {
 			return;

@@ -64,7 +64,7 @@ class MC_Partners_Export {
 		$h = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $h, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( $lines as $l ) {
-			fputcsv( $h, array_map( array( 'MC_Export', 'safe' ), $l ), ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			fputcsv( $h, array_map( array( 'MC_Export', 'safe' ), $l ), ';', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		rewind( $h );
 		$t = (string) stream_get_contents( $h );

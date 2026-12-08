@@ -138,9 +138,9 @@ class MC_I18n_Actions {
 		header( 'Content-Disposition: attachment; filename="sprache-' . $lang . '.csv"' );
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- BOM für Excel
-		fputcsv( $out, array( 'schluessel', 'bereich', 'original', 'uebersetzung' ), ';' );
+		fputcsv( $out, array( 'schluessel', 'bereich', 'original', 'uebersetzung' ), ';', '"', '' );
 		foreach ( MC_I18n::catalog() as $h => $e ) {
-			fputcsv( $out, array( $h, $e['a'], self::cell( $e['s'] ), self::cell( isset( $rows[ $h ] ) ? (string) $rows[ $h ]->msgstr : '' ) ), ';' );
+			fputcsv( $out, array( $h, $e['a'], self::cell( $e['s'] ), self::cell( isset( $rows[ $h ] ) ? (string) $rows[ $h ]->msgstr : '' ) ), ';', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;
@@ -163,7 +163,7 @@ class MC_I18n_Actions {
 		$fh = fopen( $file, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$first = (string) fgets( $fh );
 		$sep   = substr_count( $first, ';' ) >= substr_count( $first, ',' ) ? ';' : ',';
-		while ( false !== ( $r = fgetcsv( $fh, 0, $sep ) ) ) {
+		while ( false !== ( $r = fgetcsv( $fh, 0, $sep, '"', '' ) ) ) {
 			if ( count( $r ) < 4 ) {
 				continue;
 			}
