@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="56" fill="#2271b1"/>
+  <!-- Ticket mit QR -->
+  <g transform="rotate(-10 128 128)">
+    <path fill="#ffffff" d="M38 72h180a10 10 0 0 1 10 10v28a18 18 0 0 0 0 36v28a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10v-28a18 18 0 0 0 0-36V82a10 10 0 0 1 10-10z"/>
+    <path stroke="#2271b1" stroke-width="6" stroke-dasharray="9 9" fill="none" d="M150 84v88"/>
+    <g fill="#1d2327">
+      <path d="M62 98h26v26H62zm7 7v12h12v-12zM100 98h26v26h-26zm7 7v12h12v-12zM62 134h26v26H62zm7 7v12h12v-12z"/>
+      <path d="M100 134h10v10h-10zm16 0h10v10h-10zm-8 8h10v10h-10zm-8 8h10v10h-10zm16 0h10v10h-10z"/>
+    </g>
+    <circle cx="186" cy="128" r="22" fill="#2271b1"/>
+    <path stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M176 128l7 8 13-15"/>
+  </g>
+</svg>

@@ -205,9 +205,22 @@ class MC_Messeplan {
 		}
 		ob_start(
 			static function ( $html ) use ( $map ) {
-				return is_string( $html ) && false !== strpos( $html, '<' ) ? str_replace( array_keys( $map ), array_values( $map ), $html ) : $html;
+				return is_string( $html ) && false !== strpos( $html, '<' ) ? self::swap( $html, $map ) : $html;
 			}
 		);
+	}
+
+	// austauschen, bei Bildern auch die verkleinerten Kopien (srcset: name-480x339.png, -png.avif)
+	public static function swap( string $html, array $map ): string {
+		foreach ( $map as $old => $new ) {
+			if ( ! preg_match( '~^(.+)\.(png|jpe?g|webp)$~i', (string) $old, $m ) ) {
+				continue;
+			}
+			$re   = '~' . preg_quote( $m[1], '~' ) . '(?:-\d+x\d+)?(?:\.' . $m[2] . '|-' . $m[2] . '\.(?:avif|webp))(?![\w.-])~i';
+			$done = preg_replace_callback( $re, static fn() => $new, $html );
+			$html = null === $done ? $html : $done;
+		}
+		return str_replace( array_keys( $map ), array_values( $map ), $html );
 	}
 
 	// /messeplan.pdf > aktuelle PDF (feste Adresse für Divi-Knöpfe, Mails, Flyer)

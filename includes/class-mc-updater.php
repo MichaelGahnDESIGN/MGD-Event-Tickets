@@ -160,8 +160,15 @@ final class MC_Updater {
 			'package'      => $r['package'],
 			'requires'     => '6.5',
 			'requires_php' => '8.0',
+			'icons'        => self::icons(),
 		);
 		return $t;
+	}
+
+	// Plugin-Icon (Update-Liste) aus der Ausgabe
+	private static function icons(): array {
+		$u = MC_URL . (string) mc_edition( 'icon' );
+		return array( 'svg' => $u, 'default' => $u );
 	}
 
 	public static function plugin_info( $res, $action, $args ) {
@@ -178,6 +185,7 @@ final class MC_Updater {
 			'author'        => '<a href="https://michael-gahn.de/" target="_blank" rel="noopener noreferrer">Michael Gahn DESIGN</a>',
 			'homepage'      => 'https://michael-gahn.de/',
 			'download_link' => $r['package'] ?? '',
+			'icons'         => self::icons(),
 			'sections'      => array(
 				'description' => '<p>Messe-Plugin für WooCommerce: Teilnehmer, QR-Tickets, Check-in, Badges, Programm, Sponsoren, Statistik und Datenschutz.</p>',
 				'changelog'   => '<p>Siehe CHANGELOG.md im Repository.</p>',

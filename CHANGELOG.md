@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.3.1
+- Fix: Beim Tauschen des Messeplans werden jetzt auch die verkleinerten Bildkopien ersetzt. Vorher konnte man auf kleinen Bildschirmen noch den alten Plan sehen.
+- Neu: Eigenes Plugin-Icon (sichtbar bei den Updates).
+
 ## 1.3.0
 - Neu: Bei Speaker- und Aussteller-Profilen gibt es den Tab „Freigabe“. Dort stehen alle verknüpften Profile, die gespeichert wurden und auf dich warten. Du klickst nur noch auf „Bearbeiten“ oder „Veröffentlichen“.
 - Neu: Tab „Verknüpfung fehlt“ mit allen Profilen ohne Konto. Dort geht „Einladen“, „Verknüpfen“ oder „Bearbeiten“.
