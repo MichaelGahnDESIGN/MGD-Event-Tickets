@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 // Profil im Frontend bearbeiten [mc_profil]
 class MC_Profile_Edit {
 
-	const TEXT_MAX = 1500;
+	const TEXT_MAX = 6000;
 
 	public static function init(): void {
 		add_shortcode( 'mc_profil', array( __CLASS__, 'render' ) );
@@ -78,12 +78,18 @@ class MC_Profile_Edit {
 		$photo = self::img( (int) $p['photo_id'] );
 		$errs  = get_transient( 'mc_pf_err_' . $user->ID );
 		delete_transient( 'mc_pf_err_' . $user->ID );
+		$errs  = is_array( $errs ) ? $errs : array(); // sonst leere rosa Box
 		$ok = isset( $_GET['gespeichert'] ) || isset( $_GET['willkommen'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		$keep = isset( $_GET['abgelaufen'] ) ? get_transient( 'mc_pf_keep_' . $user->ID ) : false; // phpcs:ignore WordPress.Security.NonceVerification
+		$keep = isset( $_GET['abgelaufen'] ) || isset( $_GET['zulang'] ) ? get_transient( 'mc_pf_keep_' . $user->ID ) : false; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( is_array( $keep ) ) { // Eingaben von vorhin wieder einsetzen
 			delete_transient( 'mc_pf_keep_' . $user->ID );
 			$p['text']    = (string) $keep['text'];
 			$p['website'] = (string) $keep['website'];
+			foreach ( array( 'talk_title', 'talk_desc', 'talk_time', 'talk_link', 'talk_link_label' ) as $tk ) {
+				if ( isset( $keep[ $tk ] ) ) {
+					$p[ $tk ] = (string) $keep[ $tk ];
+				}
+			}
 			if ( '' !== (string) $keep['company'] ) {
 				$p['company'] = (string) $keep['company'];
 				$p['name']    = $exh ? (string) $keep['company'] : $p['name'];
@@ -96,6 +102,8 @@ class MC_Profile_Edit {
 				<p class="mc-pf-ok"><?php esc_html_e( 'Willkommen! Dein Konto ist angelegt. Gestalte jetzt dein Profil.', 'multichannel' ); ?></p>
 			<?php elseif ( $ok ) : ?>
 				<p class="mc-pf-ok"><strong><?php esc_html_e( 'Gespeichert.', 'multichannel' ); ?></strong> <?php echo esc_html( empty( $p['published'] ) ? __( 'Dein Profil ist noch ein Entwurf. Wir prüfen es und melden uns. Du kannst es jederzeit weiter ändern.', 'multichannel' ) : __( 'Deine Änderung wird vom Team geprüft. Bis dahin bleibt die bisherige Version auf der Webseite.', 'multichannel' ) ); ?></p>
+			<?php elseif ( isset( $_GET['zulang'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+				<p class="mc-pf-err" role="alert"><?php echo esc_html( sprintf( /* translators: 1: Zeichen jetzt, 2: erlaubt */ __( 'Der Text ist zu lang (%1$d Zeichen, erlaubt sind %2$d). Es wurde noch nichts gespeichert. Dein Text steht unten unverändert im Feld. Bitte kürzen und nochmal speichern.', 'multichannel' ), absint( $_GET['zulang'] ), MC_Profile_Text::MAX ) ); // phpcs:ignore WordPress.Security.NonceVerification ?></p>
 			<?php elseif ( isset( $_GET['abgelaufen'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 				<p class="mc-pf-err" role="alert"><?php esc_html_e( 'Das Formular war zu lange offen und wurde noch nicht gespeichert. Dein Text steht unten schon wieder im Feld. Bitte jetzt nochmal auf „Speichern“ klicken.', 'multichannel' ); ?></p>
 			<?php endif; ?>
@@ -121,15 +129,16 @@ class MC_Profile_Edit {
 					<label><?php esc_html_e( 'Firmenname', 'multichannel' ); ?>
 						<input type="text" name="company" value="<?php echo esc_attr( $p['company'] ); ?>" maxlength="120"></label>
 					<div class="mc-pf-up">
-						<span class="mc-pf-lab"><?php esc_html_e( 'Foto (JPG, PNG oder WebP, bis 4 MB)', 'multichannel' ); ?></span>
+						<span class="mc-pf-lab"><?php esc_html_e( 'Foto (optional, JPG, PNG oder WebP, bis 4 MB)', 'multichannel' ); ?></span>
 						<?php if ( $photo ) : ?><img class="mc-pf-prev mc-pf-prev-photo" src="<?php echo esc_url( $photo ); ?>" alt=""><?php else : ?><img class="mc-pf-prev mc-pf-prev-photo" src="" alt="" hidden><?php endif; ?>
 						<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-prev="mc-pf-prev-photo">
 						<?php if ( $photo ) : ?><label class="mc-pf-check"><input type="checkbox" name="remove_photo" value="1"> <span><?php esc_html_e( 'Foto entfernen', 'multichannel' ); ?></span></label><?php endif; ?>
 					</div>
 				<?php endif; ?>
 
+				<?php if ( ! $exh ) : ?><p class="mc-pf-hint"><?php esc_html_e( 'Foto und Logo sind beide freiwillig. Eins von beidem brauchen wir aber mindestens.', 'multichannel' ); ?></p><?php endif; ?>
 				<div class="mc-pf-up">
-					<span class="mc-pf-lab"><?php esc_html_e( 'Logo (nur SVG, bis 1 MB)', 'multichannel' ); ?></span>
+					<span class="mc-pf-lab"><?php echo esc_html( $exh ? __( 'Logo (nur SVG, bis 1 MB)', 'multichannel' ) : __( 'Firmenlogo (optional, nur SVG, bis 1 MB)', 'multichannel' ) ); ?></span>
 					<?php if ( $logo ) : ?><img class="mc-pf-prev mc-pf-prev-logo" src="<?php echo esc_url( $logo ); ?>" alt=""><?php else : ?><img class="mc-pf-prev mc-pf-prev-logo" src="" alt="" hidden><?php endif; ?>
 					<input type="file" name="logo" accept=".svg,image/svg+xml" data-prev="mc-pf-prev-logo" data-svg="1">
 					<?php if ( (int) $p['logo_id'] ) : ?><label class="mc-pf-check"><input type="checkbox" name="remove_logo" value="1"> <span><?php esc_html_e( 'Logo entfernen', 'multichannel' ); ?></span></label><?php endif; ?>
@@ -186,6 +195,27 @@ class MC_Profile_Edit {
 		return substr( $u, 0, 200 );
 	}
 
+	// Eingaben merken, damit nichts verloren geht (zu lang / Formular abgelaufen)
+	private static function keep_post( int $uid ): void {
+		$f = static function ( string $k, int $max ): string {
+			return isset( $_POST[ $k ] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) ), 0, $max ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		};
+		set_transient(
+			'mc_pf_keep_' . $uid,
+			array(
+				'text'            => isset( $_POST['text'] ) ? MC_Profile_Text::clean( wp_unslash( $_POST['text'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+				'website'         => $f( 'website', 200 ),
+				'company'         => $f( 'company', 120 ),
+				'talk_title'      => $f( 'talk_title', 180 ),
+				'talk_desc'       => isset( $_POST['talk_desc'] ) ? MC_Profile_Text::clean( wp_unslash( $_POST['talk_desc'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+				'talk_time'       => $f( 'talk_time', 100 ),
+				'talk_link'       => $f( 'talk_link', 250 ),
+				'talk_link_label' => $f( 'talk_link_label', 100 ),
+			),
+			30 * MINUTE_IN_SECONDS
+		);
+	}
+
 	public static function save(): void {
 		$user = wp_get_current_user();
 		$kind = $user && $user->exists() ? MC_Profiles::role_of( $user ) : '';
@@ -193,7 +223,7 @@ class MC_Profile_Edit {
 			wp_die( esc_html__( 'Bitte melde dich an.', 'multichannel' ), '', array( 'response' => 403 ) );
 		}
 		if ( ! wp_verify_nonce( isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '', 'mc_profile_save' ) ) { // Formular war zu lange offen: Text nicht verlieren
-			set_transient( 'mc_pf_keep_' . $user->ID, array( 'text' => isset( $_POST['text'] ) ? MC_Profile_Text::clean( wp_unslash( $_POST['text'] ) ) : '', 'website' => isset( $_POST['website'] ) ? sanitize_text_field( wp_unslash( $_POST['website'] ) ) : '', 'company' => isset( $_POST['company'] ) ? sanitize_text_field( wp_unslash( $_POST['company'] ) ) : '' ), 30 * MINUTE_IN_SECONDS );
+			self::keep_post( (int) $user->ID );
 			wp_safe_redirect( add_query_arg( 'abgelaufen', '1', MC_Profiles::edit_url() ) );
 			exit;
 		}
@@ -217,9 +247,11 @@ class MC_Profile_Edit {
 			$name   = (string) $p['name'];
 		}
 		$text = isset( $_POST['text'] ) ? MC_Profile_Text::clean( wp_unslash( $_POST['text'] ) ) : (string) $p['text']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( MC_Profile_Text::too_long( $text ) ) { // zu lang: alter Text bleibt, Hinweis zeigen
-			$errs[] = __( 'Der Text ist länger als 1500 Zeichen und wurde nicht gespeichert. Bitte kürzen und nochmal speichern.', 'multichannel' );
-			$text   = (string) $p['text'];
+		$desc = $exh ? '' : MC_Profile_Talk::rich( 'talk_desc' );
+		if ( MC_Profile_Text::too_long( $text ) || MC_Profile_Text::too_long( $desc ) ) { // zu lang: nichts speichern, Eingaben zurück ins Formular
+			self::keep_post( (int) $user->ID );
+			wp_safe_redirect( add_query_arg( 'zulang', max( mb_strlen( MC_Profile_Text::plain( $text ) ), mb_strlen( MC_Profile_Text::plain( $desc ) ) ), MC_Profiles::edit_url() ) );
+			exit;
 		}
 		$soc  = array();
 		$post = isset( $_POST['soc'] ) && is_array( $_POST['soc'] ) ? wp_unslash( $_POST['soc'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
@@ -261,6 +293,9 @@ class MC_Profile_Edit {
 				$logo = $r;
 			}
 		}
+		if ( ! $exh && ! $photo && ! $logo ) { // Speaker: Foto oder Logo, mindestens eins
+			$errs[] = __( 'Bitte lade mindestens ein Foto oder ein Firmenlogo hoch. Eins von beidem reicht.', 'multichannel' );
+		}
 		MC_Profiles::save_user(
 			(int) $p['id'],
 			array(
@@ -277,6 +312,7 @@ class MC_Profile_Edit {
 				'talk_time'       => $exh ? null : MC_Profile_Talk::txt( 'talk_time', 100 ),
 				'talk_link'       => $exh ? null : self::url( isset( $_POST['talk_link'] ) ? sanitize_text_field( wp_unslash( $_POST['talk_link'] ) ) : '' ),
 				'talk_link_label' => $exh ? null : MC_Profile_Talk::txt( 'talk_link_label', 100 ),
+				'talk_desc'       => $exh ? null : $desc,
 			)
 		);
 		MC_DB::audit( 'profile_save', 'profile', (int) $p['id'] );

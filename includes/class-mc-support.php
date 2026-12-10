@@ -36,7 +36,7 @@ class MC_Support {
 		ob_start();
 		?>
 <div class="mc-sup-bar">
-	<p class="mc-sup-txt"><strong><?php esc_html_e( 'Neues System:', 'multichannel' ); ?></strong> <?php esc_html_e( 'Da können noch Fehler passieren. Ist dir etwas aufgefallen, sag uns kurz Bescheid.', 'multichannel' ); ?></p>
+	<p class="mc-sup-txt"><strong><?php esc_html_e( 'Neues System:', 'multichannel' ); ?></strong> <?php esc_html_e( 'Da können noch Fehler passieren. Ist dir etwas aufgefallen? Sag uns kurz Bescheid!', 'multichannel' ); ?></p>
 	<button type="button" class="mc-sup-btn" id="mc-sup-open" aria-haspopup="dialog"><?php esc_html_e( 'Support', 'multichannel' ); ?></button>
 </div>
 <div class="mc-sup-modal" id="mc-sup-modal" role="dialog" aria-modal="true" aria-labelledby="mc-sup-t" hidden>

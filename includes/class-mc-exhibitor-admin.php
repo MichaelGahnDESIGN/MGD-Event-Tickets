@@ -88,7 +88,7 @@ class MC_Exhibitor_Admin {
 			$err = MC_Profile_Account::assign( $id, MC_Profiles::EXHIBITOR, $mail );
 		}
 		if ( $long ) {
-			$err .= ( '' !== $err ? ' ' : '' ) . __( 'Der Text ist länger als 1500 Zeichen (ohne Formatierung) und wurde nicht geändert.', 'multichannel' );
+			$err .= ( '' !== $err ? ' ' : '' ) . sprintf( __( 'Der Text ist länger als %d Zeichen (ohne Formatierung) und wurde nicht geändert.', 'multichannel' ), MC_Profile_Text::MAX );
 		}
 		MC_DB::audit( 'exhibitor_admin_save', 'profile', $id );
 		if ( '' !== $err ) {

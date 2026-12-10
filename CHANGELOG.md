@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.3.3
+- Neu: Die Vortragsbeschreibung hat jetzt denselben Editor wie der Profiltext (fett, Listen, Links). Im Backend und im Profil-Bereich. Auf der öffentlichen Profilseite wird sie mit der Formatierung angezeigt.
+- Neu: Längere Texte sind möglich. Ist ein Text zu lang, bleibt alles stehen, was eingegeben wurde, und es kommt nur ein Hinweis.
+- Neu: Im Profil-Menü gibt es einen Knopf „Bearbeiten“.
+- Fix: Unter der Willkommensnachricht erschien manchmal eine leere rosa Box. Sie ist weg.
+- Fix: Der Knopf „Weiter“ im Fenster beim Anlegen des Profils reagiert wieder.
+- Fix: Wer nicht angemeldet ist und eine Profilseite öffnet, kommt zur Anmeldung statt auf eine 404-Seite.
+- Fix: Der Knopf in den E-Mails (zum Beispiel „Zur Anmeldung“) hat jetzt Innenabstand und weiße Schrift, auch in Mail-Programmen, die das sonst ignorieren. Die Mail sagt dem Mail-Programm außerdem „nur hell darstellen“, damit der dunkle Modus sie nicht verfärbt.
+
 ## 1.3.2
 - Sicherheitsverbesserungen. Bitte zeitnah aktualisieren.
 - Neu: Beim Ändern eines Teilnehmernamens im Backend gibt es den Haken „alten Einlass-Code sperren“. Er ist gesetzt. Nimm ihn raus, wenn du nur einen Tippfehler korrigierst. Wurde der Code gesperrt, muss das Ticket neu heruntergeladen werden.

@@ -51,6 +51,11 @@ class MC_Profile_Public {
 		$kind = 'speaker' === get_query_var( 'mc_pk' ) ? MC_Profiles::SPEAKER : MC_Profiles::EXHIBITOR;
 		$p    = '' !== $slug ? MC_Profiles::by_slug( sanitize_title( $slug ), $kind ) : null;
 		$draft_ok = $p && empty( $p['published'] ) && is_user_logged_in() && ( current_user_can( 'mc_manage_partners' ) || (int) get_current_user_id() === (int) $p['user_id'] );
+		if ( $p && ! empty( $p['visible'] ) && empty( $p['published'] ) && ! is_user_logged_in() && '' !== (string) $p['name'] && ( MC_Profiles::SPEAKER === $kind || 'profile' === $p['mode'] ) ) { // Entwurf: erst anmelden, dann landet man im Profil
+			nocache_headers();
+			wp_safe_redirect( MC_Profiles::edit_url() );
+			exit;
+		}
 		if ( ! $p || empty( $p['visible'] ) || ( empty( $p['published'] ) && ! $draft_ok ) || '' === (string) $p['name'] || ( MC_Profiles::EXHIBITOR === $kind && 'profile' !== $p['mode'] ) ) {
 			global $wp_query;
 			$wp_query->set_404();
@@ -138,6 +143,19 @@ class MC_Profile_Public {
 		return $t;
 	}
 
+	// eigenes Profil? Nur dann gibt es den Bearbeiten-Knopf (nie bei fremden Profilen)
+	private static function is_owner( array $p ): bool {
+		if ( ! is_user_logged_in() || (int) $p['user_id'] !== get_current_user_id() ) {
+			return false;
+		}
+		return in_array( (string) $p['kind'], MC_Profiles::kinds_of( wp_get_current_user() ), true );
+	}
+
+	// Link zum Editor, bei Konto mit zwei Rollen erst auf diese Rolle umschalten
+	private static function own_edit_url( array $p ): string {
+		return MC_Profiles::role_of( wp_get_current_user() ) === (string) $p['kind'] ? MC_Profiles::edit_url() : MC_Profile_Link::switch_url( (string) $p['kind'] );
+	}
+
 	private static function page( array $p ): string {
 		$spk   = MC_Profiles::SPEAKER === $p['kind'];
 		$photo = self::src( (int) $p['photo_id'] );
@@ -148,7 +166,7 @@ class MC_Profile_Public {
 		$soc   = MC_Profiles::links( $p );
 		$ev    = MC_Event::name();
 		$talk  = $spk ? self::talk( $p ) : array( 'title' => '', 'stage' => '', 'time' => '' );
-		$has_t = '' !== $talk['title'] || '' !== $talk['stage'] || '' !== $talk['time'] || '' !== (string) $p['talk_link'];
+		$has_t = '' !== $talk['title'] || '' !== $talk['stage'] || '' !== $talk['time'] || '' !== (string) $p['talk_link'] || '' !== trim( (string) ( $p['talk_desc'] ?? '' ) );
 		$draft = empty( $p['published'] );
 		ob_start();
 		?>
@@ -168,6 +186,7 @@ class MC_Profile_Public {
 						<?php if ( $spk && ( '' !== $talk['stage'] || '' !== $talk['time'] ) ) : ?>
 							<p class="mc-pf-chips"><?php if ( '' !== $talk['stage'] ) : ?><span class="mc-pf-chip"><?php echo esc_html( $talk['stage'] ); ?></span><?php endif; ?><?php if ( '' !== $talk['time'] ) : ?><span class="mc-pf-chip"><?php echo esc_html( $talk['time'] ); ?></span><?php endif; ?></p>
 						<?php endif; ?>
+						<?php if ( self::is_owner( $p ) ) : ?><p class="mc-pf-own"><a class="mc-pf-btn" href="<?php echo esc_url( self::own_edit_url( $p ) ); ?>"><?php esc_html_e( 'Profil bearbeiten', 'multichannel' ); ?></a></p><?php endif; ?>
 					</div>
 				</div>
 			</header>
@@ -183,6 +202,7 @@ class MC_Profile_Public {
 									<?php if ( '' !== $talk['time'] ) : ?><li><span><?php esc_html_e( 'Zeit', 'multichannel' ); ?></span><strong><?php echo esc_html( $talk['time'] ); ?></strong></li><?php endif; ?>
 								</ul>
 							<?php endif; ?>
+							<?php if ( '' !== trim( (string) ( $p['talk_desc'] ?? '' ) ) ) : ?><div class="mc-pf-talk-desc"><?php echo MC_Profile_Text::html( (string) $p['talk_desc'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?>
 							<?php if ( '' !== (string) $p['talk_link'] ) : ?><a class="mc-pf-btn" href="<?php echo esc_url( $p['talk_link'] ); ?>" target="_blank" rel="noopener noreferrer nofollow"><?php echo esc_html( '' !== (string) $p['talk_link_label'] ? $p['talk_link_label'] : __( 'Downloads zum Vortrag', 'multichannel' ) ); ?></a><?php endif; ?>
 						</section>
 					<?php endif; ?>

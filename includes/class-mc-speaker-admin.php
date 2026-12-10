@@ -74,6 +74,11 @@ class MC_Speaker_Admin {
 		if ( $long ) { // zu lang: alten Text behalten
 			$text = (string) ( $p['text'] ?? '' );
 		}
+		$desc = MC_Profile_Talk::rich( 'talk_desc' );
+		if ( MC_Profile_Text::too_long( $desc ) ) { // Beschreibung zu lang: alte behalten
+			$long = true;
+			$desc = (string) ( $p['talk_desc'] ?? '' );
+		}
 		MC_Profiles::save(
 			$id,
 			array(
@@ -90,6 +95,7 @@ class MC_Speaker_Admin {
 				'talk_time'       => self::post( 'talk_time', 100 ),
 				'talk_link'       => self::url( 'talk_link' ),
 				'talk_link_label' => self::post( 'talk_link_label', 100 ),
+				'talk_desc'       => $desc,
 			)
 		);
 		MC_Profiles::set_published( $id, ! empty( $_POST['published'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -101,7 +107,7 @@ class MC_Speaker_Admin {
 			$err = MC_Profile_Account::assign( $id, MC_Profiles::SPEAKER, $mail );
 		}
 		if ( $long ) {
-			$err .= ( '' !== $err ? ' ' : '' ) . __( 'Der Text ist länger als 1500 Zeichen (ohne Formatierung) und wurde nicht geändert.', 'multichannel' );
+			$err .= ( '' !== $err ? ' ' : '' ) . sprintf( __( 'Der Text ist länger als %d Zeichen (ohne Formatierung) und wurde nicht geändert.', 'multichannel' ), MC_Profile_Text::MAX );
 		}
 		MC_DB::audit( 'speaker_admin_save', 'profile', $id );
 		if ( '' !== $err ) {

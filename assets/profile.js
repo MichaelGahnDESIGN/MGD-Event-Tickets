@@ -19,6 +19,21 @@
 		});
 	});
 
+	// Speaker: Foto oder Logo mindestens eins
+	var ph = form.querySelector('input[name=photo]'), lg = form.querySelector('input[name=logo]');
+	if (ph && lg) {
+		form.addEventListener('submit', function (e) {
+			function has(inp, cls, rm) {
+				var im = form.querySelector('.' + cls), r = form.querySelector('input[name=' + rm + ']');
+				return (inp.files && inp.files.length) || (im && !im.hidden && im.getAttribute('src') && !(r && r.checked));
+			}
+			if (!has(ph, 'mc-pf-prev-photo', 'remove_photo') && !has(lg, 'mc-pf-prev-logo', 'remove_logo')) {
+				e.preventDefault();
+				alert('Bitte lade mindestens ein Foto oder ein Firmenlogo hoch. Eins von beidem reicht.');
+			}
+		});
+	}
+
 	// bei Nur Link Text + Social ausblenden
 	var radios = form.querySelectorAll('input[name=mode]'), box = form.querySelector('.mc-pf-profile-only');
 	function mode() {

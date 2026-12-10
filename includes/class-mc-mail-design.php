@@ -175,7 +175,7 @@ class MC_Mail_Design {
 			// Knopf nur für Links auf die eigene Seite, fremde bleiben normaler Link
 			if ( preg_match( '/^https?:\/\/\S+$/', $p ) && self::own_url( $p ) ) {
 				$label = false !== strpos( $p, 'pruefen=' ) ? __( 'Profil prüfen und freigeben', 'multichannel' ) : ( false !== strpos( $p, 'einladung=' ) ? __( 'Jetzt Profil anlegen', 'multichannel' ) : ( false !== strpos( $p, 'mein-profil' ) ? __( 'Zur Anmeldung', 'multichannel' ) : ( false !== strpos( $p, 'meine-tickets' ) || false !== strpos( $p, 'order-received' ) ? __( 'Teilnehmer eintragen', 'multichannel' ) : __( 'Link öffnen', 'multichannel' ) ) ) );
-				$out  .= '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px"><tr><td bgcolor="' . $ac . '" style="background:' . $ac . ';border-radius:' . $rad . '"><a href="' . esc_url( $p ) . '" style="display:inline-block;padding:15px 34px;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;border-radius:' . $rad . '">' . esc_html( $label ) . '</a></td></tr></table>'
+				$out  .= '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px"><tr><td bgcolor="' . $ac . '" style="background:' . $ac . ';border-radius:' . $rad . ';padding:15px 34px"><a href="' . esc_url( $p ) . '" style="display:inline-block;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:#ffffff !important;text-decoration:none"><font color="#ffffff">' . esc_html( $label ) . '</font></a></td></tr></table>'
 					. '<p style="margin:0 0 22px;font-size:12px;line-height:1.5;color:#8a8a9a;word-break:break-all">' . esc_html__( 'Geht der Knopf nicht? Diesen Link in den Browser kopieren:', 'multichannel' ) . '<br>' . esc_html( $p ) . '</p>';
 				continue;
 			}
@@ -200,7 +200,7 @@ class MC_Mail_Design {
 		}
 		$head .= '</td>';
 		$foot_links = MC_Mail_Legal::html( $s, '#b0b0c0' ); // Links im Fuß dezent
-		$o  = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . esc_html( $title ) . '</title></head>';
+		$o  = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>' . esc_html( $title ) . '</title></head>';
 		$o .= '<body style="margin:0;padding:0;background:' . esc_attr( $s['page_bg'] ) . ';-webkit-text-size-adjust:100%">';
 		$o .= '<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:' . esc_attr( $s['page_bg'] ) . '">' . esc_html( $title ) . '</div>';
 		$o .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' . esc_attr( $s['page_bg'] ) . '" style="background:' . esc_attr( $s['page_bg'] ) . '"><tr><td align="center" style="padding:28px 12px">';

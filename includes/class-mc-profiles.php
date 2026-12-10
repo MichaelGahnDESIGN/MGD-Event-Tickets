@@ -164,7 +164,7 @@ class MC_Profiles {
 	}
 
 	// Felder, die Aussteller/Speaker selbst ändern (bei veröffentlichten Profilen erst nach Freigabe online)
-	const PENDING_KEYS = array( 'name', 'company', 'text', 'website', 'mode', 'socials', 'photo_id', 'logo_id', 'talk_title', 'talk_stage', 'talk_time', 'talk_link', 'talk_link_label' );
+	const PENDING_KEYS = array( 'name', 'company', 'text', 'website', 'mode', 'socials', 'photo_id', 'logo_id', 'talk_title', 'talk_stage', 'talk_time', 'talk_link', 'talk_link_label', 'talk_desc' );
 
 	// Profil mit der wartenden Änderung drüber (so sieht die Person es im Editor)
 	public static function effective( array $p ): array {
@@ -192,6 +192,7 @@ class MC_Profiles {
 			'talk_time'  => (string) ( $d['talk_time'] ?? $p['talk_time'] ),
 			'talk_link'  => (string) ( $d['talk_link'] ?? $p['talk_link'] ),
 			'talk_link_label' => (string) ( $d['talk_link_label'] ?? $p['talk_link_label'] ),
+			'talk_desc' => (string) ( $d['talk_desc'] ?? ( $p['talk_desc'] ?? '' ) ),
 		);
 	}
 
@@ -286,7 +287,7 @@ class MC_Profiles {
 		if ( ! is_array( $j ) ) {
 			return array();
 		}
-		$lbl = array( 'name' => 'Name', 'company' => 'Firma', 'text' => 'Text', 'website' => 'Website / Logo-Link', 'mode' => 'Profil oder Nur-Link', 'socials' => 'Social Links', 'photo_id' => 'Foto', 'logo_id' => 'Logo', 'talk_title' => 'Vortrag', 'talk_stage' => 'Stage', 'talk_time' => 'Zeit', 'talk_link' => 'Vortrag-Link', 'talk_link_label' => 'Vortrag-Link-Text' );
+		$lbl = array( 'name' => 'Name', 'company' => 'Firma', 'text' => 'Text', 'website' => 'Website / Logo-Link', 'mode' => 'Profil oder Nur-Link', 'socials' => 'Social Links', 'photo_id' => 'Foto', 'logo_id' => 'Logo', 'talk_title' => 'Vortrag', 'talk_stage' => 'Stage', 'talk_time' => 'Zeit', 'talk_link' => 'Vortrag-Link', 'talk_link_label' => 'Vortrag-Link-Text', 'talk_desc' => 'Vortragsbeschreibung' );
 		$out = array();
 		foreach ( $lbl as $k => $l ) {
 			if ( isset( $j[ $k ] ) && (string) $j[ $k ] !== (string) $p[ $k ] ) {

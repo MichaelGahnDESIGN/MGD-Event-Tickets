@@ -31,6 +31,7 @@ wp_enqueue_media();
 		<p><label><strong><?php esc_html_e( 'Website', 'multichannel' ); ?></strong><br><input type="text" name="website" class="large-text" value="<?php echo esc_attr( $p['website'] ); ?>" placeholder="https://"></label></p>
 		<h3><?php esc_html_e( 'Vortrag', 'multichannel' ); ?></h3>
 		<p><label><?php esc_html_e( 'Thema', 'multichannel' ); ?><br><input type="text" name="talk_title" class="large-text" value="<?php echo esc_attr( $p['talk_title'] ); ?>" maxlength="180"></label></p>
+		<div><strong><?php esc_html_e( 'Beschreibung des Vortrags', 'multichannel' ); ?></strong><?php MC_Profile_Text::editor( 'mc-pt-desc', (string) ( $p['talk_desc'] ?? '' ), true, 8, 'talk_desc' ); ?></div>
 		<p><label><?php esc_html_e( 'Stage', 'multichannel' ); ?> <select name="talk_stage"><option value=""><?php esc_html_e( 'noch offen', 'multichannel' ); ?></option><?php foreach ( $stg as $st ) : ?><option value="<?php echo esc_attr( $st['name'] ); ?>" <?php selected( $p['talk_stage'], $st['name'] ); ?>><?php echo esc_html( $st['name'] ); ?></option><?php endforeach; ?></select></label>
 			&nbsp; <label><?php esc_html_e( 'Zeit', 'multichannel' ); ?> <input type="text" name="talk_time" value="<?php echo esc_attr( $p['talk_time'] ); ?>" placeholder="11:30 – 12:00 Uhr" maxlength="100"></label></p>
 		<p><label><?php esc_html_e( 'Link zu Downloads (optional)', 'multichannel' ); ?><br><input type="text" name="talk_link" class="large-text" value="<?php echo esc_attr( $p['talk_link'] ); ?>" placeholder="https://"></label></p>

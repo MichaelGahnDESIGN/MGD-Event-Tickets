@@ -11,6 +11,8 @@ class MC_Profile_Talk {
 					<legend><?php esc_html_e( 'Dein Vortrag', 'multichannel' ); ?></legend>
 					<label class="mc-pf-wide"><?php esc_html_e( 'Thema des Vortrags', 'multichannel' ); ?>
 						<input type="text" name="talk_title" value="<?php echo esc_attr( $p['talk_title'] ); ?>" maxlength="180"></label>
+					<div class="mc-pf-wide"><span class="mc-pf-lab"><?php esc_html_e( 'Beschreibung des Vortrags (worum geht es, was nehmen die Gäste mit?)', 'multichannel' ); ?></span>
+						<?php MC_Profile_Text::editor( 'mc-pf-desc', (string) ( $p['talk_desc'] ?? '' ), false, 8, 'talk_desc' ); ?></div>
 					<label><?php esc_html_e( 'Stage', 'multichannel' ); ?>
 						<select name="talk_stage"><option value=""><?php esc_html_e( 'noch offen', 'multichannel' ); ?></option>
 						<?php foreach ( $stages as $st ) : ?><option value="<?php echo esc_attr( $st['name'] ); ?>" <?php selected( $p['talk_stage'], $st['name'] ); ?>><?php echo esc_html( $st['name'] ); ?></option><?php endforeach; ?></select></label>
@@ -28,6 +30,17 @@ class MC_Profile_Talk {
 	public static function txt( string $k, int $max ): string {
 		$v = isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		return function_exists( 'mb_substr' ) ? mb_substr( $v, 0, $max ) : substr( $v, 0, $max );
+	}
+
+	// Textfeld mit Zeilenumbrüchen aus POST, gekürzt
+	public static function area( string $k, int $max ): string {
+		$v = isset( $_POST[ $k ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		return function_exists( 'mb_substr' ) ? mb_substr( $v, 0, $max ) : substr( $v, 0, $max );
+	}
+
+	// Beschreibung mit Editor (fett, Listen, Links), nur erlaubte Tags
+	public static function rich( string $k ): string {
+		return isset( $_POST[ $k ] ) ? MC_Profile_Text::clean( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 	}
 
 	// nur Stages, die es im Programm gibt

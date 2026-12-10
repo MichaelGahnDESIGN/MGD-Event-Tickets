@@ -45,26 +45,34 @@ class MC_Profile_Menu {
 		) );
 	}
 
-	// Speaker / Aussteller: eigene Punkte statt Shop-Konto
+	// Speaker / Aussteller: eigene Punkte statt Shop-Konto (Konto mit beiden Rollen: beide Profile im Menü)
 	private static function items_profile( string $kind ): array {
-		$p    = MC_Profiles::by_user( get_current_user_id() );
-		$spk  = MC_Profiles::SPEAKER === $kind;
-		$edit = MC_Profiles::edit_url();
-		$out  = array( array( $spk ? __( 'Mein Speaker-Profil', 'multichannel' ) : __( 'Mein Aussteller-Profil', 'multichannel' ), $edit ) );
-		if ( $spk ) {
-			$out[] = array( __( 'Meinen Vortrag eintragen', 'multichannel' ), $edit . '#vortrag' );
-		} else {
-			$out[] = array( __( 'Anzeige: Link oder Profilseite', 'multichannel' ), $edit . '#anzeige' );
-		}
-		// eigene Seite ansehen (Entwurf = Vorschau), Aussteller nur mit Profilseite
-		if ( $p && ! empty( $p['visible'] ) && ( $spk || 'profile' === $p['mode'] ) ) {
-			$out[] = array( empty( $p['published'] ) ? __( 'Vorschau meiner Seite', 'multichannel' ) : __( 'Meine Seite ansehen', 'multichannel' ), MC_Profiles::url( $p ) );
-		}
-		if ( count( MC_Profiles::kinds_of( wp_get_current_user() ) ) > 1 ) { // Konto ist Speaker und Aussteller
-			$out[] = array( $spk ? __( 'Zum Aussteller-Profil wechseln', 'multichannel' ) : __( 'Zum Speaker-Profil wechseln', 'multichannel' ), MC_Profile_Link::switch_url( $spk ? MC_Profiles::EXHIBITOR : MC_Profiles::SPEAKER ) );
+		$user  = wp_get_current_user();
+		$kinds = MC_Profiles::kinds_of( $user );
+		usort( $kinds, static function ( $x, $y ) use ( $kind ) { // aktive Rolle zuerst
+			return ( $y === $kind ) <=> ( $x === $kind );
+		} );
+		$out = array();
+		foreach ( $kinds as $k ) {
+			$spk  = MC_Profiles::SPEAKER === $k;
+			$p    = MC_Profiles::by_user( (int) $user->ID, $k );
+			$edit = $k === $kind ? MC_Profiles::edit_url() : MC_Profile_Link::switch_url( $k ); // andere Rolle: erst umschalten
+			$out[] = array( $spk ? __( 'Mein Speaker-Profil', 'multichannel' ) : __( 'Mein Aussteller-Profil', 'multichannel' ), $edit );
+			if ( $k === $kind ) {
+				$out[] = $spk ? array( __( 'Meinen Vortrag eintragen', 'multichannel' ), $edit . '#vortrag' ) : array( __( 'Anzeige: Link oder Profilseite', 'multichannel' ), $edit . '#anzeige' );
+			}
+			// eigene Seite ansehen (Entwurf = Vorschau), Aussteller nur mit Profilseite
+			if ( $p && ! empty( $p['visible'] ) && ( $spk || 'profile' === $p['mode'] ) ) {
+				if ( empty( $p['published'] ) ) {
+					$lbl = $spk ? __( 'Vorschau meiner Speaker-Seite', 'multichannel' ) : __( 'Vorschau meiner Aussteller-Seite', 'multichannel' );
+				} else {
+					$lbl = $spk ? __( 'Meine Speaker-Seite ansehen', 'multichannel' ) : __( 'Meine Aussteller-Seite ansehen', 'multichannel' );
+				}
+				$out[] = array( $lbl, MC_Profiles::url( $p ) );
+			}
 		}
 		$out[] = array( __( 'Programm & Stages', 'multichannel' ), home_url( '/stages/' ) );
-		$out[] = array( $spk ? __( 'Alle Speaker', 'multichannel' ) : __( 'Infos für Aussteller', 'multichannel' ), home_url( $spk ? '/speaker/' : '/infos/' ) );
+		$out[] = in_array( MC_Profiles::SPEAKER, $kinds, true ) ? array( __( 'Alle Speaker', 'multichannel' ), home_url( '/speaker/' ) ) : array( __( 'Infos für Aussteller', 'multichannel' ), home_url( '/infos/' ) );
 		$out[] = array( __( 'Kontakt zum Team', 'multichannel' ), home_url( '/kontakt/' ) );
 		$out[] = array( __( 'Abmelden', 'multichannel' ), wp_logout_url( home_url( '/' ) ) );
 		return $out;

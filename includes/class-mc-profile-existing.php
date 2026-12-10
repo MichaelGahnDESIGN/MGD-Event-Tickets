@@ -86,11 +86,11 @@ class MC_Profile_Existing {
 		k.hidden=(v==='new');n.hidden=(v!=='new');
 		k.querySelectorAll('input').forEach(function(i){i.disabled=(v==='new');i.required=(v!=='new');});
 		n.querySelectorAll('input').forEach(function(i){i.disabled=(v!=='new');i.required=(v==='new');});
-		m.hidden=true;document.documentElement.style.overflow='';
+		m.hidden=true;m.style.display='none';document.documentElement.style.overflow=''; // display:flex vom Modal schlägt hidden, darum auch display
 	}
 	document.documentElement.style.overflow='hidden';
 	document.getElementById('mc-pw-go').addEventListener('click',function(){set(document.querySelector('input[name=mc_pwc]:checked').value);});
-	document.getElementById('mc-pw-again').addEventListener('click',function(e){e.preventDefault();m.hidden=false;document.documentElement.style.overflow='hidden';});
+	document.getElementById('mc-pw-again').addEventListener('click',function(e){e.preventDefault();m.hidden=false;m.style.display='flex';document.documentElement.style.overflow='hidden';});
 	k.querySelectorAll('input').forEach(function(i){i.required=true;});
 })();
 </script>

@@ -404,6 +404,7 @@ class MC_Install {
 			talk_time varchar(120) NOT NULL DEFAULT '',
 			talk_link varchar(255) NOT NULL DEFAULT '',
 			talk_link_label varchar(120) NOT NULL DEFAULT '',
+			talk_desc text NULL,
 			pending longtext NULL,
 			pending_at datetime NULL,
 			updated_at datetime NULL,
