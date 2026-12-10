@@ -50,7 +50,7 @@ class MC_Standplan {
 		echo '<dialog class="mc-sp-dlg" id="mc-sp-dlg" aria-labelledby="mc-sp-title" data-pdf="' . esc_url( self::pdf() ) . '"><div class="mc-sp-box">';
 		echo '<button type="button" class="mc-sp-x" aria-label="' . esc_attr__( 'Schließen', 'multichannel' ) . '">×</button>';
 		echo '<h3 id="mc-sp-title">' . esc_html( $t ) . '</h3>';
-		echo '<img src="' . esc_url( self::img() ) . '" alt="' . esc_attr( sprintf( 'Stadionplan des %1$s im %2$s (vorläufig)', MC_Event::name(), MC_Event::venue() ) ) . '" loading="lazy">';
+		echo '<img src="' . esc_url( self::img() ) . '" alt="' . esc_attr( sprintf( 'Messeplan %1$s, %2$s (vorläufig)', MC_Event::name(), MC_Event::venue() ) ) . '" loading="lazy">';
 		echo '<p class="mc-sp-act"><a class="mc-sp-btn" href="' . esc_url( self::pdf() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Plan als PDF öffnen', 'multichannel' ) . '</a></p>';
 		echo self::info_html();
 		echo '</div></dialog>';

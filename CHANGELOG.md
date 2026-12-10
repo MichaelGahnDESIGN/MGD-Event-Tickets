@@ -1,5 +1,8 @@
 # Änderungen
 
+## Noch nicht veröffentlicht
+- Fix: Der Bildtext (Alt-Text) im Messeplan-Fenster sagt jetzt „Messeplan“ statt „Stadionplan“.
+
 ## 1.3.3
 - Neu: Die Vortragsbeschreibung hat jetzt denselben Editor wie der Profiltext (fett, Listen, Links). Im Backend und im Profil-Bereich. Auf der öffentlichen Profilseite wird sie mit der Formatierung angezeigt.
 - Neu: Längere Texte sind möglich. Ist ein Text zu lang, bleibt alles stehen, was eingegeben wurde, und es kommt nur ein Hinweis.
