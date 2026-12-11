@@ -1,6 +1,6 @@
 # Änderungen
 
-## Noch nicht veröffentlicht
+## 1.3.4
 - Fix: Der Bildtext (Alt-Text) im Messeplan-Fenster sagt jetzt „Messeplan“ statt „Stadionplan“.
 
 ## 1.3.3
