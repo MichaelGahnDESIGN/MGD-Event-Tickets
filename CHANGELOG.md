@@ -1,5 +1,8 @@
 # Änderungen
 
+## Noch nicht veröffentlicht
+- Fix: Die Suche in den Einstellungen findet jetzt auch „Updates“, „GitHub“ und „Token“ und springt direkt zum Abschnitt.
+
 ## 1.3.5
 - Fix: „Speichern und prüfen“ und „Nach Updates suchen“ räumen jetzt auch die 10-Minuten-Pause nach einem Fehlversuch weg. Vorher blieb die Fehlermeldung, obwohl das Token inzwischen stimmte.
 

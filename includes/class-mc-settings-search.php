@@ -29,6 +29,7 @@ class MC_Settings_Search {
 			array( 'Verkaufszeit der Tickets (von / bis)', 'sale zeitraum shop sichtbar produkt datum uhrzeit', 'multichannel' ),
 			array( 'E-Mail-Empfänger fürs Team (Kontakt, Anfragen)', 'team adresse empfänger regel livegang mail', 'mc-emails' ),
 			array( 'Rechte und Rollen', 'verwalter einlass team zugriff', 'mc-einstellungen' ),
+			array( 'Updates (GitHub-Token) und Nach Updates suchen', 'update updates github token version aktualisieren release neu', 'mc-einstellungen', 'mc-updates' ),
 		);
 	}
 
@@ -43,7 +44,7 @@ class MC_Settings_Search {
 		}
 		foreach ( self::items() as $i ) {
 			if ( isset( $pages[ $i[2] ] ) && current_user_can( $pages[ $i[2] ][1] ) ) {
-				$out[] = array( 't' => $i[0], 'k' => $i[1], 'u' => admin_url( 'admin.php?page=' . $i[2] ), 'g' => 'Einstellung · ' . $pages[ $i[2] ][0] );
+				$out[] = array( 't' => $i[0], 'k' => $i[1], 'u' => admin_url( 'admin.php?page=' . $i[2] ) . ( isset( $i[3] ) ? '#' . $i[3] : '' ), 'g' => 'Einstellung · ' . $pages[ $i[2] ][0] );
 			}
 		}
 		return $out;
