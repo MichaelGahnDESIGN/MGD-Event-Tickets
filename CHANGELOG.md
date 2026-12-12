@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.3.5
+- Fix: „Speichern und prüfen“ und „Nach Updates suchen“ räumen jetzt auch die 10-Minuten-Pause nach einem Fehlversuch weg. Vorher blieb die Fehlermeldung, obwohl das Token inzwischen stimmte.
+
 ## 1.3.4
 - Fix: Der Bildtext (Alt-Text) im Messeplan-Fenster sagt jetzt „Messeplan“ statt „Stadionplan“.
 

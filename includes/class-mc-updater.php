@@ -70,7 +70,7 @@ final class MC_Updater {
 		$back = admin_url( 'admin.php?page=mc-einstellungen' );
 		if ( ! empty( $_POST['remove'] ) ) {
 			delete_option( self::OPT_TOKEN );
-			delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' );
+			delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' ); delete_site_transient( self::CACHE_KEY . '_err' ); delete_site_transient( self::CACHE_KEY . '_vorab_err' ); // Fehler-Pause auch weg
 			delete_site_transient( 'update_plugins' );
 			MC_Actions::flash( 'ok', __( 'Token entfernt. Automatische Updates sind aus.', 'multichannel' ) );
 			wp_safe_redirect( $back );
@@ -85,7 +85,7 @@ final class MC_Updater {
 		if ( '' !== $t ) {
 			update_option( self::OPT_TOKEN, $t, false );
 		}
-		delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' );
+		delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' ); delete_site_transient( self::CACHE_KEY . '_err' ); delete_site_transient( self::CACHE_KEY . '_vorab_err' ); // Fehler-Pause auch weg
 		delete_site_transient( 'update_plugins' );
 		$r = self::latest( true );
 		if ( '' === self::token() ) {
@@ -124,7 +124,7 @@ final class MC_Updater {
 			wp_die( esc_html__( 'Dafür fehlt dir das Recht.', 'multichannel' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'mc_update_check' );
-		delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' );
+		delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' ); delete_site_transient( self::CACHE_KEY . '_err' ); delete_site_transient( self::CACHE_KEY . '_vorab_err' ); // Fehler-Pause auch weg
 		delete_site_transient( 'update_plugins' );
 		wp_safe_redirect( admin_url( 'plugins.php?mc_checked=1' ) );
 		exit;
