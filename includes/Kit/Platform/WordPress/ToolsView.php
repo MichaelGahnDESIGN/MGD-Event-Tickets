@@ -1,0 +1,237 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mgd\EventTickets\Kit\Platform\WordPress;
+
+use Mgd\EventTickets\Kit\Ui\Look;
+use Mgd\EventTickets\Kit\Ui\PageFrame as UiFrame;
+use Mgd\EventTickets\Kit\License\LicenseClient;
+use Mgd\EventTickets\Kit\Support\Text;
+
+// HTML für MGD Tools, ohne WP-Aufrufe außer current_user_can (testbar). Alles escaped
+final class ToolsView
+{
+    /**
+     * @param list<array<string,mixed>> $rows aus ToolsPages::rows
+     * @param array<string,string> $installs Plugin-Name => fertiges Formular (Install-Client)
+     */
+    public static function overview(array $rows, string $nonceField, string $message = '', array $installs = [], string $licChecked = '', string $installAll = '', string $account = ''): string
+    {
+        if (!\current_user_can('manage_options')) {
+            return '';
+        }
+        $h = '';
+        foreach (ToolsTexts::COLS as $c) {
+            $h .= '<th scope="col">' . Text::e($c) . '</th>';
+        }
+        $body = '';
+        foreach ($rows as $r) {
+            $body .= self::row($r);
+        }
+        $check = self::checkForm($nonceField);
+        $table = '<table class="mgd-tools-table mgd-ui-table"><thead><tr>' . $h . '</tr></thead><tbody>' . $body . '</tbody></table>'
+            . ($licChecked !== '' ? '<p class="mgd-tools-lic-checked">' . Text::e(sprintf(ToolsTexts::LIC_CHECKED, $licChecked)) . '</p>' : '');
+        // Konto-Karte ganz oben (Wunsch Michael 03.12.)
+        $out = $account . self::section('updates', ToolsTexts::OVERVIEW_H1, $table);
+        if ($installs !== []) {
+            $in = '';
+            foreach ($installs as $name => $form) {
+                // Formular kommt fertig + escaped aus dem Install-Client
+                $in .= '<h3>' . Text::e((string) $name) . '</h3>' . $form;
+            }
+            // ein Schalter für alle (Kit 1.18), einzelne Plugins nur unter Erweitert
+            $all = $installAll !== '' ? $installAll . '<details class="mgd-tools-advanced"><summary>' . Text::e(ToolsTexts::INSTALL_ADVANCED) . '</summary>' . $in . '</details>' : $in;
+            $out .= self::section('install', ToolsTexts::INSTALL, $all);
+        }
+
+        return self::wrap(ToolsTexts::MENU, $message, $out, ToolsTexts::INTRO, $check);
+    }
+
+    /** @param array<string,mixed> $r */
+    public static function row(array $r): string
+    {
+        $icon = (string) ($r['icon'] ?? '');
+        // Icon kaputt (z. B. Dateirechte) > MGD-M dahinter bleibt sichtbar (Befund Michael: Share ohne Icon)
+        $img = '<span class="mgd-tools-icon">' . self::mark(32)
+            . ($icon !== '' ? '<img src="' . Text::e($icon) . '" alt="" width="32" height="32" loading="lazy" onerror="this.remove()">' : '') . '</span>';
+        $latest = (string) ($r['latest'] ?? '');
+        $state = (string) ($r['state'] ?? 'off');
+        $inactive = ($r['inactive'] ?? false) === true;
+        [$label, $tone] = match (true) {
+            $inactive => [ToolsTexts::INACTIVE, 'grey'],
+            $state === 'fail' => [ToolsTexts::ERROR_BADGE, 'red'],
+            $latest === '' => [ToolsTexts::UNKNOWN, 'grey'],
+            ($r['newer'] ?? false) === true => [ToolsTexts::NEWER, 'orange'],
+            default => [ToolsTexts::CURRENT, 'green'],
+        };
+        $badge = '<span class="mgd-tools-badge mgd-tools-badge--' . $tone . '">' . Text::e($label) . '</span>';
+        if (!$inactive && ($r['newer'] ?? false) === true) {
+            $badge = '<a href="plugins.php" class="mgd-tools-badge-link">' . $badge . '</a>';
+        }
+        $notice = (string) ($r['notice'] ?? '');
+        if ($notice !== '') {
+            $badge .= '<span class="mgd-tools-note">' . Text::e($notice) . '</span>';
+        }
+        $links = [];
+        if (($r['settings'] ?? '') !== '') {
+            $links[] = '<a href="' . Text::e((string) $r['settings']) . '">' . Text::e(ToolsTexts::SETTINGS) . '</a>';
+        }
+        if (($r['details'] ?? '') !== '') {
+            $links[] = '<a href="' . Text::e((string) $r['details']) . '" target="_blank" rel="noopener noreferrer">' . Text::e(ToolsTexts::DETAILS) . '</a>';
+        }
+        // data-label: auf dem Handy wird jede Zeile eine Karte mit Beschriftung
+        $c = ToolsTexts::COLS;
+        $td = static fn (int $i, string $html): string => '<td data-label="' . Text::e($c[$i]) . '">' . $html . '</td>';
+        $lic = is_array($r['license'] ?? null) ? LicenseBadge::html($r['license']) : '–';
+        // Knopf kommt fertig aus PluginToggle::form (escaped)
+        $toggle = (string) ($r['toggle'] ?? '');
+
+        return '<tr><th scope="row"><span class="mgd-tools-plugin">' . $img . '<span class="mgd-tools-name">' . Text::e((string) ($r['name'] ?? '')) . '</span></span></th>'
+            . $td(1, Text::e((string) ($r['installed'] ?? '')))
+            . $td(2, Text::e($latest !== '' ? $latest : '–'))
+            . $td(3, $badge)
+            . $td(4, $lic)
+            // inaktiv = Plugin läuft nicht, prüft also auch nix
+            . $td(5, $inactive ? '–' : '<span class="mgd-tools-check-text">' . Text::e(self::check($state, (int) ($r['ok'] ?? 0), (int) ($r['fail'] ?? 0))) . '</span>')
+            . $td(6, '<span class="mgd-tools-actions">' . implode(' ', $links) . $toggle . '</span>') . '</tr>';
+    }
+
+    /** ein Schalter "Installation melden" für alle MGD-Plugins. $on null = gemischt */
+    public static function installAll(?bool $on, string $nonceField): string
+    {
+        return '<form method="post" class="mgd-tools-install-all">' . $nonceField
+            . '<input type="hidden" name="mgd_tools_install_all_do" value="1">'
+            . '<p><label><input type="checkbox" name="mgd_tools_install_all" value="1"' . ($on === true ? ' checked' : '') . '> ' . Text::e(ToolsTexts::INSTALL_ALL) . '</label></p>'
+            . '<p class="description">' . Text::e(ToolsTexts::INSTALL_ALL_HINT) . '</p>'
+            . ($on === null ? '<p class="mgd-tools-note">' . Text::e(ToolsTexts::INSTALL_MIXED) . '</p>' : '')
+            . '<p><button type="submit" class="button">' . Text::e(ToolsTexts::SAVE) . '</button></p></form>';
+    }
+
+    /** MGD-M Kachel, kommt aus dem gemeinsamen Rahmen */
+    public static function mark(int $size): string
+    {
+        return UiFrame::mark($size);
+    }
+
+    /** Jetzt prüfen = Hauptknopf oben rechts im Kopf, $action leer = gleiche Seite (Übersicht) */
+    public static function checkForm(string $nonceField, string $action = ''): string
+    {
+        return '<form method="post" class="mgd-tools-check"' . ($action !== '' ? ' action="' . Text::e($action) . '"' : '') . '>' . $nonceField
+            . '<button type="submit" class="button mgd-ui-btn mgd-ui-btn--light" name="mgd_tools_do" value="check">' . Text::e(ToolsTexts::CHECK_NOW) . '</button></form>';
+    }
+
+    public static function check(string $state, int $ok, int $fail): string
+    {
+        return match ($state) {
+            // alte Plugins speichern nur "1" statt Zeit > ohne Datum
+            'ok' => $ok > 1000000000 ? sprintf(ToolsTexts::CHECK_OK, self::date($ok)) : ToolsTexts::CHECK_OK_NODATE,
+            'fail' => sprintf(ToolsTexts::CHECK_FAIL, $fail > 0 ? self::date($fail) : '–'),
+            'none' => ToolsTexts::CHECK_NONE,
+            default => ToolsTexts::CHECK_OFF,
+        };
+    }
+
+    /** @param array<string,string> $labels Berechtigung => Name der Pro-Funktion, $free = fertige Free-Lizenz-Karte */
+    public static function license(LicenseClient $l, string $nonceField, string $message, array $labels, string $free = ''): string
+    {
+        if (!\current_user_can('manage_options')) {
+            return '';
+        }
+        // Free-Karte immer, ohne Pro nur der Satz dazu. Theme aktiv = auf dessen Reiter zeigen
+        if (!$l->enabled()) {
+            $own = Tools::ownProNames();
+            $satz = $own === [] ? ToolsTexts::LICENSE_OFF : sprintf(\Mgd\EventTickets\Kit\License\FreeLicenseTexts::OWN_PRO, implode(' und ', $own));
+
+            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e($satz) . '</p></section>', ToolsTexts::LICENSE_INTRO);
+        }
+        // Status-Karte zuerst (Kit 1.18), dann Schlüsselfeld
+        $card = function_exists('wp_create_nonce') ? LicenseStatusCard::forClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : '';
+        $body = $free . $card . '<section class="mgd-kit-section">' . LicenseView::html($l, Tools::PARENT, $nonceField);
+        $ent = $l->entitlements();
+        if ($ent !== []) {
+            $li = '';
+            foreach ($ent as $e) {
+                $li .= '<li>' . Text::e($labels[$e] ?? $e) . '</li>';
+            }
+            $body .= '<p class="mgd-tools-unlocks-title">' . Text::e(ToolsTexts::LICENSE_UNLOCKS) . '</p><ul class="mgd-tools-unlocks">' . $li . '</ul>';
+        }
+
+        return self::wrap(ToolsTexts::LICENSE, $message, $body . '</section>', ToolsTexts::LICENSE_INTRO);
+    }
+
+    // alter Name, Rahmen kommt jetzt aus PageFrame (Kit 1.22), ohne Knopf = Jetzt prüfen aus dem Rahmen
+    public static function wrap(string $title, string $message, string $body, string $intro = '', ?string $action = null): string
+    {
+        return PageFrame::render($title, $body, $intro, $action ?? PageFrame::check(), $message);
+    }
+
+    private static function section(string $id, string $title, string $body): string
+    {
+        $hid = 'mgd-tools-h-' . $id;
+
+        return '<section class="mgd-kit-section mgd-ui-card" aria-labelledby="' . $hid . '"><h2 id="' . $hid . '">' . Text::e($title) . '</h2>' . $body . '</section>';
+    }
+
+    private static function date(int $ts): string
+    {
+        return function_exists('wp_date') ? (string) \wp_date('d.m.Y H:i', $ts) : gmdate('d.m.Y H:i', $ts);
+    }
+
+    public static function style(): string
+    {
+        $css = is_file(Dashboard::CSS) ? (string) file_get_contents(Dashboard::CSS) : '';
+
+        // altes Kit-CSS zuerst, dann MGD-Tokens + Bausteine + Umschalter, zuletzt WP-Anpassungen (Reihenfolge entscheidet)
+        return '<style>' . str_replace('</', '', $css) . '</style>' . Look::inline(self::CSS);
+    }
+
+    // nur WP-Anpassungen, Farben/Abstände kommen aus den MGD-Tokens (mgd-tokens.css), Doku > docs/DESIGN-KONZEPT.md
+    private const CSS = '.mgd-tools{max-width:1180px}.mgd-tools .wp-header-end{margin:0 0 12px;border:0}'
+        // WP-Knöpfe in unseren Karten: Größe + Ecken wie die Bausteine
+        . '.mgd-tools .button.mgd-ui-btn{line-height:42px;min-height:44px}.mgd-tools-head .button.mgd-ui-btn{min-height:44px;line-height:42px}'
+        . '.mgd-tools .mgd-kit-section{padding:var(--mgd-ui-space-2) var(--mgd-ui-space-5) var(--mgd-ui-space-5)}'
+        // keine Karte in der Karte, Katalog hat eigene Karten
+        . '.mgd-tools .mgd-kit-section:has(.mgd-kit-catalog){background:transparent;border:0;box-shadow:none;padding-left:0;padding-right:0}'
+        . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
+        . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
+        . '.mgd-tools-table td:last-child{white-space:nowrap}'
+        // Lizenz je Plugin am Handy untereinander
+        . '@media (max-width:600px){.mgd-tools-per,.mgd-tools-per tbody,.mgd-tools-per tr,.mgd-tools-per th,.mgd-tools-per td{display:block;width:auto;text-align:left}.mgd-tools-per tr{padding:10px 0;border-top:1px solid var(--mgd-ui-border)}.mgd-tools-per th,.mgd-tools-per td{border:0;padding:2px 0;overflow-wrap:break-word}}'
+        . '.mgd-tools-plugin{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600;color:var(--mgd-ui-heading)}'
+        . '.mgd-tools-icon{position:relative;flex:0 0 36px;width:36px;height:36px}'
+        . '.mgd-tools-icon img,.mgd-tools-icon svg{position:absolute;inset:0;width:36px;height:36px;border-radius:9px}'
+        // Schilder in der Tabelle = Status-Schild ohne Punkt
+        . '.mgd-tools-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:20px;white-space:nowrap}'
+        . '.mgd-tools-badge--green{background:var(--mgd-ui-success-bg);color:var(--mgd-ui-success)}.mgd-tools-badge--orange{background:var(--mgd-ui-warning-bg);color:var(--mgd-ui-warning)}'
+        . '.mgd-tools-badge--grey{background:var(--mgd-ui-surface-2);color:var(--mgd-ui-text-muted)}.mgd-tools-badge--red{background:var(--mgd-ui-danger-bg);color:var(--mgd-ui-danger)}'
+        . '.mgd-tools-badge-link{text-decoration:none}.mgd-tools-note{display:block;margin-top:4px;color:var(--mgd-ui-text-muted);font-size:12px}'
+        . '.mgd-tools-check-text{color:var(--mgd-ui-text-muted);font-size:13px}.mgd-tools-inline{display:inline}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
+        . '.mgd-tools-lic{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.mgd-tools-lic-checked{margin:12px 0 0;color:var(--mgd-ui-text-muted);font-size:12px}'
+        . '.mgd-tools-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.mgd-tools-toggle{display:inline;margin:0}'
+        . '.mgd-tools-advanced summary{cursor:pointer;color:var(--mgd-ui-text-muted);margin-top:8px}'
+        . '.mgd-tools .description,.mgd-tools label{color:var(--mgd-ui-text)}'
+        // WP-Knöpfe unter Maus/Fokus nicht WP-Blau (im Dunkeln 2:1, Befund H2)
+        . '.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--light):not(.mgd-kit-catalog__button):hover,.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--light):not(.mgd-kit-catalog__button):focus{color:var(--mgd-ui-heading)!important;border-color:var(--mgd-ui-heading)!important;background:var(--mgd-ui-surface)!important}'
+        // Farb-Vorschau zeigt den hellen WP-Admin > immer weisses Musterfeld, auch im Dunkeln (Befund D7)
+        . '.mgd-tools .mgd-tools-preview{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 14px;border-radius:10px;background:#fff;color:#1d2327;border:1px solid var(--mgd-ui-border)}'
+        // Vorschau Menüpunkt wie WP-Admin Menü
+        . '.mgd-tools .mgd-tools-preview__menu{display:inline-block;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.4}'
+        // Links in Karten fest (Divi-Admin färbte sie weiß), fremde WP-Hinweise immer lesbar
+        . '.mgd-tools .mgd-kit-section a:not(.button):not(.mgd-ui-btn){color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
+        // WP-Textknöpfe (button-link) nicht WP-Blau, auch im Dunkeln lesbar (Abnahme 1.22.1)
+        . '.mgd-tools .button-link,.mgd-tools .button-link:hover,.mgd-tools .button-link:focus{color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
+        // Auswahl + Zahlenfelder mind. 44px hoch
+        . '.mgd-tools select,.mgd-tools input[type=number]{min-height:44px}'
+        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-info-bg)!important;border:1px solid var(--mgd-ui-info-border)!important;border-radius:10px}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        // Hinweistafeln klar farbig: Info blau (Standard), Warnung gelb, Erfolg grün, Fehler rot
+        . '.mgd-tools .notice-warning{background:var(--mgd-ui-warning-bg)!important;border-color:var(--mgd-ui-warning-border)!important}.mgd-tools .notice-success{background:var(--mgd-ui-success-bg)!important;border-color:var(--mgd-ui-success-border)!important}.mgd-tools .notice-error{background:var(--mgd-ui-danger-bg)!important;border-color:var(--mgd-ui-danger-border)!important}'
+        // Warnung im Dunkeln klar gelb: 2px gelber Rand + gelbes Label, Fläche bleibt neutral (kein Braun, keine Streifen)
+        . '.mgd-tools .notice-warning{border-width:2px!important}.mgd-tools .notice-warning strong{color:var(--mgd-ui-warning)!important}'
+        // Fokus im Hinweis sichtbar (WP setzt outline transparent) + abgeschaltete WP-Knöpfe lesbar
+        . '.mgd-tools .notice a:focus,.mgd-tools .notice a:focus-visible{outline:2px solid var(--mgd-ui-focus)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--mgd-ui-focus-ring)!important}'
+        . '.mgd-tools .button:disabled,.mgd-tools .button[disabled],.mgd-tools .button-primary:disabled,.mgd-tools .button-primary[disabled]{color:var(--mgd-ui-text-muted)!important;background:var(--mgd-ui-surface-2)!important;border-color:var(--mgd-ui-border-strong)!important;opacity:1}'
+        // WP-Schließen-× wie im Original (altes Kit-CSS machte daraus einen großen Knopf)
+        . '.mgd-tools .notice .notice-dismiss{position:absolute;top:0;right:1px;margin:0;padding:9px;min-height:0;min-width:0;width:auto;height:auto;border:0;background:none;box-shadow:none;color:var(--mgd-ui-text-muted)}.mgd-tools .notice .notice-dismiss::before{color:var(--mgd-ui-text-muted)}'
+        . '@media (max-width:782px){.mgd-tools-head__action .mgd-tools-check,.mgd-tools-head__action .mgd-tools-check .button{width:100%}.mgd-tools-table td:last-child,.mgd-tools-plugin{white-space:normal}.mgd-tools-actions{display:flex;flex-wrap:wrap;max-width:100%}.mgd-tools .mgd-ui-mode{flex-wrap:wrap}}';
+}

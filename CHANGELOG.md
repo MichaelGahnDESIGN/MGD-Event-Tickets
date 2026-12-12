@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.4.0
+- Neu: Baukasten MGD Tools eingebaut. Unter Dashboard > Aktualisierungen gibt es jetzt einen Kasten mit „Nach Updates suchen“ und „Diese Seite im Lizenzsystem eintragen“. Er zeigt, ob die Domain bestätigt ist und ob die Freigabe da ist.
+- Neu: Updates können jetzt auch von theme.michael-gahn.de kommen (auch private Pakete, mit Installations-Schlüssel, geprüft per Prüfsumme).
+- Der bisherige GitHub-Weg bleibt vorerst als Rückfall, nichts ändert sich für bestehende Seiten.
+
 ## 1.3.7
 - Neu: In der Pluginliste hat das Plugin jetzt ein Icon vor dem Namen.
 

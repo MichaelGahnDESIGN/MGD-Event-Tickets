@@ -6,6 +6,7 @@ return array(
 	'name'      => 'MGD Event Tickets',
 	'repo'      => 'MichaelGahnDESIGN/MGD-Event-Tickets',
 	'slug'      => 'mgd-event-tickets',
+	'product'   => 'mgd-event-tickets', // Produktname auf theme.michael-gahn.de
 	'icon'      => 'assets/icon-event-tickets.svg',
 	'token'     => false, // öffentliches Repo > Updates ohne Token
 	'brand'     => 'Event Tickets',
