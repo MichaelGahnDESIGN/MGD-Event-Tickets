@@ -91,12 +91,18 @@ final class MC_Updater {
 		if ( '' === self::token() ) {
 			MC_Actions::flash( 'error', __( 'Kein Token eingetragen.', 'multichannel' ) );
 		} elseif ( empty( $r ) ) {
-			MC_Actions::flash( 'error', __( 'Token gespeichert, aber GitHub antwortet nicht mit einem Release. Ist das Token richtig und darf es das Repo lesen?', 'multichannel' ) );
+			MC_Actions::flash( 'error', __( 'Token gespeichert, aber GitHub antwortet nicht mit einem Release. Ist das Token richtig und darf es das Repo lesen?', 'multichannel' ) . self::why() );
 		} else {
 			MC_Actions::flash( 'ok', sprintf( /* translators: %s Version */ __( 'Verbindung zu GitHub klappt. Neueste Version dort: %s', 'multichannel' ), $r['version'] ) );
 		}
 		wp_safe_redirect( $back );
 		exit;
+	}
+
+	// Grund des letzten Fehlers (leer wenn keiner bekannt)
+	private static function why(): string {
+		$w = get_site_transient( self::CACHE_KEY . '_why' );
+		return is_string( $w ) && '' !== $w ? ' (' . $w . ')' : '';
 	}
 
 	// Stand in Klartext (für Einstellungen)
@@ -106,7 +112,7 @@ final class MC_Updater {
 		}
 		$r = self::latest();
 		if ( empty( $r ) ) {
-			return 'Updates sind eingerichtet. GitHub ist gerade nicht erreichbar oder es gibt noch keinen Release.';
+			return 'Updates sind eingerichtet. GitHub ist gerade nicht erreichbar oder es gibt noch keinen Release.' . self::why();
 		}
 		return version_compare( $r['version'], MC_VERSION, '>' )
 			? sprintf( 'Version %s ist verfügbar. Unter „Plugins“ aktualisieren.', $r['version'] )
@@ -246,7 +252,10 @@ final class MC_Updater {
 		$url = 'vorab' === self::channel() ? self::api() . '/releases?per_page=15' : self::api() . '/releases/latest';
 		$r   = wp_safe_remote_get( $url, array( 'timeout' => self::TIMEOUT, 'headers' => self::head( 'application/vnd.github+json' ) ) );
 		if ( is_wp_error( $r ) || 200 !== wp_remote_retrieve_response_code( $r ) ) {
+			// Grund merken, damit die Meldung im Backend was Konkretes sagt
+			$why = is_wp_error( $r ) ? 'Verbindung: ' . $r->get_error_message() : 'GitHub antwortet mit HTTP ' . wp_remote_retrieve_response_code( $r );
 			set_site_transient( $key . '_err', 1, 600 );
+			set_site_transient( self::CACHE_KEY . '_why', substr( $why, 0, 200 ), 600 );
 			return array();
 		}
 		$d   = json_decode( wp_remote_retrieve_body( $r ), true );
