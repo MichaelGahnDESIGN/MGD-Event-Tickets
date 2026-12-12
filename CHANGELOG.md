@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.3.7
+- Neu: In der Pluginliste hat das Plugin jetzt ein Icon vor dem Namen.
+
 ## 1.3.6
 - Neu: Klappt die Verbindung zu GitHub nicht, steht jetzt der Grund dabei (zum Beispiel „GitHub antwortet mit HTTP 404“). Das hilft bei der Fehlersuche mit dem Token.
 - Fix: Die Suche in den Einstellungen findet jetzt auch „Updates“, „GitHub“ und „Token“ und springt direkt zum Abschnitt.

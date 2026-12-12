@@ -37,6 +37,13 @@ final class MC_Updater {
 		add_action( 'admin_post_mc_update_check', array( __CLASS__, 'check_now' ) );
 		add_action( 'admin_post_mc_save_update_token', array( __CLASS__, 'save_token' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( MC_FILE ), array( __CLASS__, 'links' ) );
+		add_action( 'admin_head-plugins.php', array( __CLASS__, 'list_icon' ) );
+	}
+
+	// Icon vor dem Namen in der Pluginliste
+	public static function list_icon(): void {
+		$sel = 'tr[data-plugin="' . esc_attr( plugin_basename( MC_FILE ) ) . '"] .plugin-title strong';
+		echo '<style>' . $sel . '::before{content:"";display:inline-block;width:40px;height:40px;margin:0 12px 0 0;vertical-align:middle;background:url(' . esc_url( MC_URL . (string) mc_edition( 'icon' ) ) . ') center/contain no-repeat}</style>' . "\n"; // Icon Pluginliste
 	}
 
 	// Token: erst wp-config (hat Vorrang), sonst aus den Einstellungen im Backend
