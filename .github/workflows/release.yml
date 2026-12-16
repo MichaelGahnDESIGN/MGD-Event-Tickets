@@ -1,4 +1,5 @@
 # Baut bei einem Versions-Tag (v1.2.3) das Paket mgd-event-tickets-1.2.3.zip und legt den Release an
+# Versionsnummer in Tag, Hauptdatei und CHANGELOG muss gleich sein
 name: Release
 on:
   push:
