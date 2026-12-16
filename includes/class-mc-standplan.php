@@ -27,7 +27,7 @@ class MC_Standplan {
 	// Hinweistext unter dem PDF Knopf (Einstellung standplan_text, eine Zeile = ein Absatz)
 	public static function info(): string {
 		$v = trim( (string) MC_DB::setting( 'standplan_text', '' ) );
-		return '' !== $v ? $v : "Lage- & Messeplan\nAktueller Planungsstand - noch ohne Ausstellerzuordnung\nIm Januar 2027 folgt die aktualisierte Version mit Ausstellern.\nÄnderungen jederzeit möglich.";
+		return '' !== $v ? $v : "Lage- & Messeplan\nAktueller Planungsstand - noch ohne Ausstellerzuordnung\nÄnderungen jederzeit möglich.";
 	}
 
 	// erste Zeile fett, letzte Zeile klein, dazwischen normal

@@ -5,6 +5,7 @@
 - Der Agenda-Link zeigt die geteilte Agenda (mit Name), darüber und darunter steht „Eigene Agenda erstellen“.
 - Namensfeld der Agenda: Schrift bleibt beim Tippen hell.
 - Verknüpfungen in drei einfachen Schritten; Begrüßung und Verabschiedung zählen als Moderation.
+- Neutraler Standardtext unter dem Messeplan.
 
 ## 1.7.9 – Panels nie zusammenführen
 

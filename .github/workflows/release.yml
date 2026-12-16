@@ -25,10 +25,10 @@ jobs:
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
-        # gibt es den Release schon (von Hand angelegt), nur das ZIP ersetzen
+        # gibt es den Release schon (von Hand mit getestetem ZIP angelegt), nichts anfassen
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "mgd-event-tickets-$V.zip" --clobber
+            echo "Release existiert schon, Assets bleiben unverändert."
           else
             gh release create "$GITHUB_REF_NAME" "mgd-event-tickets-$V.zip" --title "MGD Event Tickets $V" --notes-file <(awk "/^## $V/{f=1;next}/^## /{f=0}f" CHANGELOG.md)
           fi
