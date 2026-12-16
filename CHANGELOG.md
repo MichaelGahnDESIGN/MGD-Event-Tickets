@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.7.11 – Sicherheit und Datenschutz
+
+- Die Mediathek ist ohne Anmeldung nicht mehr über die REST-API auflistbar.
+- Teilnehmerdaten löschen leert auch die Kopien aus der Kasse an der Bestellung. Rechnungsdaten bleiben.
+- Die Löschfrist erfasst keine Tickets, die nach dem Veranstaltungstag gekauft wurden.
+- Kontakt-, Aussteller- und Support-Formular können nicht mehr von einer Adresse für alle gesperrt werden.
+- Wartelisteneinträge werden 7 Tage nach der Veranstaltung gelöscht.
+- SVG-Logos mit maskiertem CSS werden abgelehnt.
+
 ## 1.7.10 – Agenda teilen
 
 - Der Agenda-Link zeigt die geteilte Agenda (mit Name), darüber und darunter steht „Eigene Agenda erstellen“.

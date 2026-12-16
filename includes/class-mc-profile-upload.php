@@ -182,6 +182,9 @@ class MC_Profile_Upload {
 
 	// CSS im SVG: keine Imports/Scripte, Links nur auf #Ziele im Bild
 	private static function css_ok( string $css ): bool {
+		if ( false !== strpos( $css, '\\' ) ) {
+			return false; // CSS-Escapes wie u\72l( würden die Prüfung umgehen
+		}
 		if ( preg_match( '/@import|expression\s*\(|javascript:|behavior\s*:|-moz-binding/i', $css ) ) {
 			return false;
 		}

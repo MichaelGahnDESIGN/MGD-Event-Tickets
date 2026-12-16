@@ -22,11 +22,20 @@ class MC_Support {
 	private static function limited(): bool {
 		$k = 'mc_sup_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' );
 		$n = (int) get_transient( $k );
+		if ( $n >= 5 ) {
+			return true; // gesperrte Adresse zählt nicht weiter hoch
+		}
 		set_transient( $k, $n + 1, HOUR_IN_SECONDS );
-		// zusätzlich Gesamtlimit 60/Std gegen Mail-Fluten ans Team
-		$g = (int) get_transient( 'mc_sup_all' );
-		set_transient( 'mc_sup_all', $g + 1, HOUR_IN_SECONDS );
-		return $n >= 5 || $g >= 60;
+		return (int) get_transient( self::all_key() ) >= 60;
+	}
+
+	// Gesamtlimit 60 verschickte Mails je Stunde, festes Zeitfenster
+	private static function all_key(): string {
+		return 'mc_sup_all_' . gmdate( 'YmdH' );
+	}
+
+	private static function sent(): void {
+		set_transient( self::all_key(), 1 + (int) get_transient( self::all_key() ), HOUR_IN_SECONDS );
 	}
 
 	public static function render(): string {
@@ -93,6 +102,9 @@ class MC_Support {
 		}
 		$t    = MC_Mail_Templates::render( 'support_team', array( 'name' => $name, 'email' => $mail, 'seite' => '' !== $seite ? $seite : '-', 'text' => $text ) );
 		$sent = wp_mail( $to, $t['subject'], $t['body'], array( 'Reply-To: ' . str_replace( array( ',', ';', '<', '>', '"' ), ' ', $name ) . ' <' . $mail . '>' ) );
+		if ( $sent ) {
+			self::sent();
+		}
 		if ( ! $sent ) {
 			wp_send_json_error( array( 'm' => __( 'Die Meldung konnte nicht gesendet werden. Bitte versuche es später noch einmal.', 'multichannel' ) ) );
 		}

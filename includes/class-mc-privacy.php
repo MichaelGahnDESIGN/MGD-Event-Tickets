@@ -136,8 +136,13 @@ class MC_Privacy {
 	// Teilnehmerdaten anonymisieren, Zahlen + Check-in bleiben. Rückgabe Anzahl
 	public static function anonymize( array $ticket_ids ): int {
 		global $wpdb;
-		$n = 0;
+		$n      = 0;
+		$orders = array(); // Bestellung > Daten vor dem Leeren, für die Kopien an der Bestellung
 		foreach ( array_map( 'absint', $ticket_ids ) as $id ) {
+			$old = $wpdb->get_row( $wpdb->prepare( 'SELECT order_id, attendee_name, attendee_company, attendee_email FROM ' . MC_DB::t( 'tickets' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+			if ( $old && (int) $old['order_id'] ) {
+				$orders[ (int) $old['order_id'] ][] = $old;
+			}
 			$r = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				MC_DB::t( 'tickets' ),
 				array(
@@ -153,7 +158,76 @@ class MC_Privacy {
 			);
 			$n += (int) $r;
 		}
+		foreach ( $orders as $oid => $people ) {
+			self::scrub_order( $oid, $people );
+		}
 		return $n;
+	}
+
+	private static function norm( $v ): string {
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) $v ) ) : strtolower( trim( (string) $v ) );
+	}
+
+	// gleiche Person? Mail, ohne Mail Name + Firma
+	private static function same( array $card, array $person ): bool {
+		$a = self::norm( $card['email'] ?? '' );
+		$b = self::norm( $person['attendee_email'] ?? '' );
+		if ( '' !== $a && '' !== $b ) {
+			return $a === $b;
+		}
+		$name = self::norm( $card['name'] ?? '' );
+		return '' !== $name && $name === self::norm( $person['attendee_name'] ?? '' ) && self::norm( $card['company'] ?? '' ) === self::norm( $person['attendee_company'] ?? '' );
+	}
+
+	// Teilnehmer-Kopien aus der Kasse leeren. Rechnungsdaten bleiben, Plätze bleiben (Tickets hängen am Index)
+	private static function scrub_order( int $order_id, array $people ): void {
+		global $wpdb;
+		$order = function_exists( 'wc_get_order' ) ? wc_get_order( $order_id ) : null;
+		if ( ! $order ) {
+			return;
+		}
+		$left    = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . MC_DB::t( 'tickets' ) . ' WHERE order_id = %d AND anonymized_at IS NULL', $order_id ) ); // phpcs:ignore WordPress.DB
+		$match   = static function ( array $card ) use ( $people, $left ) {
+			if ( 0 === $left ) {
+				return true;
+			}
+			foreach ( $people as $p ) {
+				if ( self::same( $card, $p ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		$changed = false;
+		$cards   = $order->get_meta( '_mc_attendees' );
+		if ( is_array( $cards ) && $cards ) {
+			foreach ( $cards as $i => $c ) {
+				if ( ! is_array( $c ) || ! $match( $c ) ) {
+					continue;
+				}
+				foreach ( array( 'name', 'company', 'email', 'phone', 'qr_url' ) as $k ) {
+					if ( ! empty( $c[ $k ] ) ) {
+						$cards[ $i ][ $k ] = '';
+						$changed           = true;
+					}
+				}
+			}
+			if ( $changed ) {
+				$order->update_meta_data( '_mc_attendees', $cards );
+			}
+		}
+		$vc = $order->get_meta( '_mc_vc' );
+		if ( is_array( $vc ) && $vc && $match( $vc ) ) {
+			$order->delete_meta_data( '_mc_vc' );
+			$order->delete_meta_data( '_mc_qr_url' );
+			$changed = true;
+		} elseif ( 0 === $left && '' !== (string) $order->get_meta( '_mc_qr_url' ) ) {
+			$order->delete_meta_data( '_mc_qr_url' );
+			$changed = true;
+		}
+		if ( $changed ) {
+			$order->save();
+		}
 	}
 
 	// WP-Werkzeuge (Werkzeuge > Pers. Daten exportieren/löschen)
@@ -251,7 +325,9 @@ class MC_Privacy {
 		if ( gmdate( 'Y-m-d' ) < self::due_cutoff() ) {
 			return array();
 		}
-		return array_map( 'intval', (array) $wpdb->get_col( 'SELECT id FROM ' . MC_DB::t( 'tickets' ) . " WHERE anonymized_at IS NULL AND (attendee_name <> '' OR attendee_email <> '' OR attendee_company <> '')" ) ); // phpcs:ignore WordPress.DB
+		// nur Tickets von vor dem Eventtag, die für die nächste Messe bleiben
+		$until = (string) MC_DB::setting( 'event_date', gmdate( 'Y-m-d' ) ) . ' 23:59:59';
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . MC_DB::t( 'tickets' ) . " WHERE anonymized_at IS NULL AND created_at <= %s AND (attendee_name <> '' OR attendee_email <> '' OR attendee_company <> '')", $until ) ) ); // phpcs:ignore WordPress.DB
 	}
 
 	// stornierte Tickets mit Personendaten, Zweck weg

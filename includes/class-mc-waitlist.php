@@ -210,6 +210,11 @@ class MC_Waitlist {
 		global $wpdb;
 		// unbestätigte nach 2 Tagen weg
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . MC_DB::t( 'waitlist' ) . " WHERE status = 'pending' AND created_at < DATE_SUB(%s, INTERVAL 2 DAY)", MC_DB::now() ) ); // phpcs:ignore WordPress.DB
+		// 7 Tage nach dem Event weg, so steht es am Formular. Neuere Einträge (nächste Messe) bleiben
+		$ev = (string) MC_DB::setting( 'event_date', '' );
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $ev ) && wp_date( 'Y-m-d' ) > gmdate( 'Y-m-d', strtotime( $ev . ' +7 days' ) ) ) {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . MC_DB::t( 'waitlist' ) . ' WHERE created_at <= %s', $ev . ' 23:59:59' ) ); // phpcs:ignore WordPress.DB
+		}
 		if ( ! (bool) MC_DB::setting( 'waitlist_auto', 1 ) ) {
 			return;
 		}
