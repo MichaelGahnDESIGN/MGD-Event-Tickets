@@ -1,0 +1,20 @@
+/* Barrierefreiheit Fixes aus Scan 25.11. */
+/* Skip-Link, unsichtbar bis Fokus */
+.mc-skip{position:fixed;left:12px;top:-80px;z-index:100000;background:#fff;color:var(--mc-dark,#12111d);font:700 16px/1.2 inherit;font-family:inherit;padding:12px 18px;border-radius:10px;border:3px solid var(--mc-primary,#D9076D);text-decoration:none;transition:top .15s}
+.mc-skip:focus{top:12px;outline:3px solid var(--mc-dark,#12111d);outline-offset:2px}
+#main-content:focus{outline:none}
+/* Fokus für Divi Buttons + Logo + Menü */
+.et_pb_button:focus-visible,.et-l--header a:focus-visible,.et-l--header .mobile_menu_bar:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important;box-shadow:0 0 0 6px var(--mc-dark,#12111d)!important}
+/* mobiles Menü Symbol als Button */
+.mobile_menu_bar{cursor:pointer}
+/* Stage Labels Agenda heller (Kontrast) */
+.mc-ag-stage{color:color-mix(in srgb,var(--c) 68%,#fff)}
+/* Text zu lang bei 320px */
+h1,.entry-title{overflow-wrap:anywhere;hyphens:auto}
+.cmplz-document .purpose,.cmplz-document .name,.cmplz-document .retention,.cmplz-document .function,#cmplz-document div{overflow-wrap:anywhere}
+/* Kleine Ziele mind. 24px */
+.cmplz-accept-service,.cmplz-blocked-content-notice a{min-height:24px;display:inline-block}
+/* Lasche Ticket kaufen schmal: nur Symbol, Text bleibt für Screenreader */
+@media (max-width:700px){.mc-tix-tab .mc-tix-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mc-tix-tab{padding:14px 8px;gap:0}}
+/* Checkboxen in unseren Formularen mind. 24px */
+.mc-pf-form input[type=checkbox],.mc-sup-card input[type=checkbox],.mc-ck-grid input[type=checkbox]{width:24px;height:24px;flex:none;margin-right:8px;vertical-align:middle}

@@ -1,0 +1,13 @@
+/* Footer Menüs aus [mc_menu] */
+.mc-fnav .mc-fmenu{list-style:none;margin:0;padding:0;display:block}
+.mc-fnav .mc-fmenu li{margin:0;padding:0;list-style:none;border-bottom:1px solid rgba(255,255,255,.12)}
+.mc-fnav .mc-fmenu a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;color:#fff;text-decoration:none;font-weight:500;line-height:1.3;transition:color .2s,padding .2s}
+.mc-fnav .mc-fmenu a::after{content:"\2192";opacity:.45;transition:transform .2s,opacity .2s}
+.mc-fnav .mc-fmenu a:hover,.mc-fnav .mc-fmenu a:focus-visible,.mc-fnav .mc-fmenu .current-menu-item>a{color:var(--mc-primary-light,#ff5c9e)}
+.mc-fnav .mc-fmenu a:hover::after,.mc-fnav .mc-fmenu a:focus-visible::after{transform:translateX(4px);opacity:1}
+.mc-fnav .mc-fmenu a:focus-visible{outline:2px solid var(--mc-primary-light,#ff5c9e);outline-offset:3px;border-radius:4px}
+/* Rechtliches als Zeile unten */
+.mc-fnav .mc-fmenu.is-row{display:flex;flex-wrap:wrap;gap:4px 24px}
+.mc-fnav .mc-fmenu.is-row li{border:0}
+.mc-fnav .mc-fmenu.is-row a{padding:6px 0;font-size:14px;font-weight:400}
+.mc-fnav .mc-fmenu.is-row a::after{content:none}

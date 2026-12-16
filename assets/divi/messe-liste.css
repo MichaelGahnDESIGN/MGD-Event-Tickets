@@ -1,0 +1,4 @@
+/* Messe-Liste Modul: wie vorher im Text-Modul (Schrift, Abstaende) */
+.mgd_messe_liste li,.mgd_messe_liste p{font-weight:400}
+.mgd_messe_liste ul.mc-prog-list{padding-bottom:1em}
+.mgd_messe_liste ol.mc-ag-steps{padding-bottom:1em}

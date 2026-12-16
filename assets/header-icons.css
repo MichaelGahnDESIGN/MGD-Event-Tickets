@@ -1,0 +1,34 @@
+/* Header: Warenkorb + Profil = pinkes Icon im weissen Kreis */
+.et-l--header .et_pb_menu .et_pb_menu__cart-button,
+.et-l--header .mc-pf .mc-pf-btn{box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;width:40px!important;height:40px!important;min-width:40px;margin:0!important;padding:0!important;border:0;border-radius:50%;background:#fff!important;color:var(--mc-primary,#D9076D)!important;line-height:1;transition:background .25s,color .25s,transform .25s,box-shadow .25s}
+.et-l--header .et_pb_menu .et_pb_menu__cart-button{margin-left:12px!important;align-self:center!important}
+/* Warenkorb sass oben - Wrap auf mittig, gleiche Linie wie Profil */
+.et-l--header .et_pb_menu .et_pb_menu__wrap{align-items:center!important}
+.et-l--header .et_pb_menu .et_pb_menu__cart-button::after{position:static!important;display:block;margin:0!important;padding:0!important;width:auto;height:auto;font-size:19px;line-height:1;color:inherit!important;transform:none}
+.et-l--header .mc-pf .mc-pf-btn svg{display:block;width:22px;height:22px;stroke:currentColor}
+.et-l--header .et_pb_menu .et_pb_menu__cart-button:hover,
+.et-l--header .mc-pf .mc-pf-btn:hover,.et-l--header .mc-pf .mc-pf-btn[aria-expanded=true]{background:var(--mc-primary,#D9076D)!important;color:#fff!important;transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(var(--mc-primary-rgb,217,7,109),.8)}
+.et-l--header .et_pb_menu__cart-button:focus-visible,.et-l--header .mc-pf-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Warenkorb voll = Button wird grün + Leuchten (Klasse mc-cart-full kommt aus motion.js) */
+@keyframes mc-cartglow{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7),0 0 14px 2px rgba(34,197,94,.55)}70%{box-shadow:0 0 0 14px rgba(34,197,94,0),0 0 22px 4px rgba(34,197,94,.25)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0),0 0 14px 2px rgba(34,197,94,.55)}}
+body.mc-cart-full .et-l--header .et_pb_menu .et_pb_menu__cart-button{background:#16a34a!important;color:#fff!important;animation:mc-cartglow 2.2s ease-out infinite}
+body.mc-cart-full .et-l--header .et_pb_menu .et_pb_menu__cart-button:hover{background:#15803d!important;animation:none;box-shadow:0 10px 22px -10px rgba(22,163,74,.8)}
+@media(prefers-reduced-motion:reduce){body.mc-cart-full .et-l--header .et_pb_menu .et_pb_menu__cart-button{animation:none;box-shadow:0 0 0 3px rgba(34,197,94,.6)}}
+
+/* Toast: Ticket im Warenkorb */
+#mc-toast{position:fixed;left:50%;bottom:28px;width:max-content;z-index:100000;display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:16px;background:var(--mc-dark,#12111d);color:#fff;font:600 16px/1.3 Roboto,Arial,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5);border-left:6px solid #22c55e;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
+#mc-toast.is-on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#mc-toast.mc-toast-err{border-left-color:var(--mc-primary,#D9076D)}
+#mc-toast a{flex:none;background:var(--mc-primary,#D9076D);color:#fff!important;text-decoration:none!important;border-radius:100px;padding:8px 18px;font-weight:700;white-space:nowrap}
+#mc-toast a:hover,#mc-toast a:focus-visible{background:#fff;color:var(--mc-primary,#D9076D)!important}
+@media(max-width:600px){#mc-toast{bottom:84px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){#mc-toast{transition:none}}
+
+/* Ort Karten (Danke-Seite): Buttons untereinander mit Abstand */
+.mc-ort-card .mc-ort-btn{margin:0 12px 16px 0!important}
+.mc-ort-card .mc-ort-btn:last-child{margin-bottom:0!important}
+
+/* Zahl am Warenkorb Button (Kreis wie beim Profil) */
+.et-l--header .et_pb_menu .et_pb_menu__cart-button{position:relative}
+.mc-cart-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;display:grid;place-items:center;border-radius:11px;background:var(--mc-primary,#D9076D);color:#fff;font:700 13px/1 Roboto,Arial,sans-serif;border:2px solid var(--mc-dark,#12111D);pointer-events:none}

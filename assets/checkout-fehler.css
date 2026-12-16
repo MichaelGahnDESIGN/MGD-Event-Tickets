@@ -1,0 +1,6 @@
+/* Kasse: Fehlerfeld rot umrahmt */
+.mc-err{outline:2px solid #d0021b;outline-offset:5px;border-radius:10px;background:rgba(208,2,27,.05)}
+.mc-err input[type=text],.mc-err input[type=email],.mc-err input[type=tel],.mc-err input[type=url],.mc-err select,.mc-err textarea{border-color:#d0021b!important}
+.mc-err label,.mc-err>span{color:#a30015}
+/* AGB + Unternehmer Haken beieinander */
+.wc-gzd-place-order .wc-gzd-checkbox-placeholder-legal,.place-order .wc-gzd-checkbox-placeholder-legal{margin:0 0 8px}

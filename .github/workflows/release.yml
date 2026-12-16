@@ -1,0 +1,33 @@
+# Baut bei einem Versions-Tag (v1.2.3) das Paket mgd-event-tickets-1.2.3.zip und legt den Release an
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version prüfen
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          grep -q "'MC_VERSION', '$V'" mgd-event-tickets.php || { echo "MC_VERSION ist nicht $V"; exit 1; }
+          grep -q "^## $V" CHANGELOG.md || { echo "CHANGELOG.md hat keinen Abschnitt ## $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Paket bauen
+        run: |
+          mkdir -p paket/mgd-event-tickets
+          rsync -a --exclude-from=.distignore ./ paket/mgd-event-tickets/
+          (cd paket && zip -rq "../mgd-event-tickets-$V.zip" mgd-event-tickets)
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # gibt es den Release schon (von Hand angelegt), nur das ZIP ersetzen
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "mgd-event-tickets-$V.zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "mgd-event-tickets-$V.zip" --title "MGD Event Tickets $V" --notes-file <(awk "/^## $V/{f=1;next}/^## /{f=0}f" CHANGELOG.md)
+          fi

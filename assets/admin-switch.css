@@ -1,0 +1,8 @@
+/* An/Aus Einstellungen als Schalter statt Häkchen */
+body.wp-admin input[type=checkbox].mc-switch{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 40px;width:40px;min-width:40px;height:22px;min-height:22px;max-height:22px;align-self:center;margin:0 2px 0 0;padding:0;border:0;border-radius:22px;background:#c3c4c7;box-shadow:none;cursor:pointer;vertical-align:middle;transition:background .2s}
+body.wp-admin input[type=checkbox].mc-switch::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;margin:0;float:none;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+body.wp-admin input[type=checkbox].mc-switch:checked{background:var(--mc-primary,#d9076d)}
+body.wp-admin input[type=checkbox].mc-switch:checked::before{content:"";transform:translateX(18px)}
+body.wp-admin input[type=checkbox].mc-switch:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+body.wp-admin input[type=checkbox].mc-switch:disabled{opacity:.5;cursor:default}
+body.wp-admin label:has(>input.mc-switch){display:flex;flex-direction:row;align-items:center;gap:10px}

@@ -1,0 +1,21 @@
+/* Einstellungen: Reiter, Karten, Schalter-Zeilen, Speichern unten fest */
+.mc-settings{max-width:1000px}
+.mc-tabs{display:none}
+.mc-settings.mc-js .mc-tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:32px;z-index:20;margin:0 0 18px;padding:10px;background:#fff;border:1px solid var(--mc-line);border-radius:14px}
+.mc-tabs button{border:0;border-radius:10px;padding:9px 16px;background:transparent;font-weight:700;font-size:14px;color:var(--mc-dark,#12111d);cursor:pointer}
+.mc-tabs button:hover{background:#f3f1f8}
+.mc-tabs button[aria-pressed=true]{background:var(--mc-primary,#d9076d);color:#fff}
+.mc-tabs button:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+.mc-off{display:none!important}
+.mc-settings .mc-set-form{display:block}
+.mc-settings .mc-card h3{margin:10px 0 -4px;font-size:14px;color:var(--mc-dark,#12111d)}
+.mc-settings .mc-form{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+.mc-settings .mc-set-form{grid-template-columns:none}
+body.wp-admin .mc-settings label.mc-setrow{display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:12px 14px;border:1px solid var(--mc-line);border-radius:12px;cursor:pointer}
+body.wp-admin .mc-settings label.mc-setrow>input.mc-switch{align-self:flex-start;margin-top:1px}
+.mc-setrow small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:#646970;line-height:1.45}
+.mc-settings input[type=date],.mc-settings input[type=url]{width:100%;border:1px solid var(--mc-line);border-radius:10px;padding:8px 12px;font-weight:400}
+.mc-settings input[type=color]{width:90px;height:38px;padding:2px}
+.mc-savebar{position:sticky;bottom:0;z-index:20;margin:0 0 20px;padding:12px 16px;background:#fff;border:1px solid var(--mc-line);border-radius:14px;box-shadow:0 -6px 20px rgba(18,17,29,.08);text-align:right}
+@media (max-width:782px){.mc-settings.mc-js .mc-tabs{position:static}}
+.mc-settings .mc-form label .mc-muted{font-weight:400}

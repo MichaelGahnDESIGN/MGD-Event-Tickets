@@ -1,0 +1,5 @@
+.git
+.github
+.distignore
+*.zip
+.DS_Store
