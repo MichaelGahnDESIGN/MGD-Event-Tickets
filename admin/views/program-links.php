@@ -1,76 +1,81 @@
 <?php
 // Programm - Reiter Verknüpfungen, aus program.php (Vars $base)
+// 3 Schritte in einfacher Sprache: doppelt > verbinden > kein Profil. Keine Fachwörter, ein Knopf pro Zeile
 defined( 'ABSPATH' ) || exit;
 
-$items = MC_Link_Check::open_items();
-$post  = admin_url( 'admin-post.php' );
-$sug   = count( array_filter( wp_list_pluck( $items, 'profile' ) ) );
-$dups  = MC_Link_Check::duplicates();
+$items   = MC_Link_Check::open_items();
+$post    = admin_url( 'admin-post.php' );
+$dups    = MC_Link_Check::duplicates();
+$ready   = MC_Link_Check::ready( $items, $dups );
+$without = array();
+foreach ( $items as $it ) {
+	if ( ! $it['profile'] ) {
+		$without[ $it['name'] ][] = $it['session']['title'];
+	}
+}
+$when = static function ( array $s ): string {
+	$t = MC_Program::time_text( $s );
+	return '„' . $s['title'] . '“' . ( '' !== $t ? ', ' . $t : '' );
+};
 ?>
-<?php if ( $dups ) : ?>
 <section class="mc-card">
-	<h2><?php esc_html_e( 'Vermutlich doppelt', 'multichannel' ); ?></h2>
-	<p><?php esc_html_e( 'Links steht dein Programmpunkt, rechts der Vortrag, den der Speaker selbst eingetragen hat. Ist es derselbe, klick auf „Zusammenführen“: Titel, Stage und Zeit aus deinem Programm bleiben (fehlt dort der Text, kommt der vom Speaker), der Vorschlag verschwindet. Sind es zwei verschiedene Vorträge, mach nichts.', 'multichannel' ); ?></p>
-	<div class="mc-table-wrap"><table class="mc-table"><thead><tr>
-		<th><?php esc_html_e( 'In deinem Programm', 'multichannel' ); ?></th><th><?php esc_html_e( 'Vorschlag vom Speaker', 'multichannel' ); ?></th><th></th>
-	</tr></thead><tbody>
-	<?php foreach ( $dups as $d ) : $ds = $d['session']; ?>
-		<tr>
-			<td><a href="<?php echo esc_url( add_query_arg( 'edit', (int) $ds['id'], $base ) ); ?>"><strong><?php echo esc_html( $ds['title'] ); ?></strong></a><br><small><?php echo esc_html( trim( MC_Program::time_text( $ds ) . ' · ' . ( 'live' === $ds['status'] ? __( 'sichtbar', 'multichannel' ) : __( 'Entwurf', 'multichannel' ) ), ' ·' ) ); ?></small></td>
-			<td><a href="<?php echo esc_url( add_query_arg( 'edit', (int) $d['draft']['id'], $base ) ); ?>"><strong><?php echo esc_html( $d['draft']['title'] ); ?></strong></a><br><small><?php echo esc_html( $d['profile']['name'] ); ?></small></td>
-			<td>
-				<form method="post" action="<?php echo esc_url( $post ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Ist das wirklich derselbe Vortrag? Der Vorschlag vom Speaker wird entfernt und das Profil zeigt ab jetzt deinen Programmpunkt.', 'multichannel' ) ); ?>')">
-					<input type="hidden" name="action" value="mc_link_merge"><input type="hidden" name="session_id" value="<?php echo esc_attr( (int) $ds['id'] ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( (int) $d['profile']['id'] ); ?>"><?php wp_nonce_field( 'mc_link_merge' ); ?>
-					<button class="button button-primary"><?php esc_html_e( 'Zusammenführen', 'multichannel' ); ?></button>
-				</form>
-			</td>
-		</tr>
-	<?php endforeach; ?>
-	</tbody></table></div>
-</section>
-<?php endif; ?>
-<section class="mc-card">
-	<h2><?php esc_html_e( 'Fehlende Verknüpfungen Programm und Speaker', 'multichannel' ); ?></h2>
-	<p><?php esc_html_e( 'Hier stehen Sprecher aus dem Programm, die noch nicht mit einem Speaker-Profil verknüpft sind. Erst mit Verknüpfung gibt es im Programm den Speaker-Button und das Profil-Fenster. Nach dem Klick auf „Verknüpfen“ zeigt das Profil diesen Programmpunkt mit Stage und Zeit, sobald er sichtbar ist. An deinem Programm ändert sich nichts.', 'multichannel' ); ?></p>
-<?php if ( ! $items ) : ?>
-	<p class="mc-flash mc-flash-ok"><?php esc_html_e( 'Alles verknüpft. Nichts zu tun.', 'multichannel' ); ?></p>
+	<h2><?php esc_html_e( 'Schritt 1: Doppelte Vorträge', 'multichannel' ); ?></h2>
+<?php if ( ! $dups ) : ?>
+	<p class="mc-flash mc-flash-ok"><?php esc_html_e( '✅ Nichts doppelt. Weiter mit Schritt 2.', 'multichannel' ); ?></p>
 <?php else : ?>
-	<?php if ( $sug ) : ?>
-	<form method="post" action="<?php echo esc_url( $post ); ?>" onsubmit="return confirm('<?php echo esc_js( sprintf( /* translators: %d: Anzahl */ __( 'Alle %d passenden Vorschläge verknüpfen?', 'multichannel' ), $sug ) ); ?>')">
+	<p><?php esc_html_e( 'Du hast den Vortrag eingetragen und der Speaker auch. Ist es derselbe? Dann klick auf den blauen Knopf. Dein Titel und deine Uhrzeit bleiben.', 'multichannel' ); ?></p>
+	<p><?php esc_html_e( 'Sind es zwei verschiedene Vorträge? Dann klick nichts.', 'multichannel' ); ?></p>
+	<?php foreach ( $dups as $d ) : $ds = $d['session']; // Karte statt Tabelle, sonst rutscht der Knopf rechts aus dem Bild ?>
+	<div style="border:1px solid #e3e3e8;border-radius:12px;padding:14px 16px;margin-top:12px">
+		<p style="margin:0 0 6px"><strong><?php echo esc_html( $d['profile']['name'] ); ?></strong></p>
+		<p style="margin:0 0 4px"><?php esc_html_e( 'Von dir:', 'multichannel' ); ?> <a href="<?php echo esc_url( add_query_arg( 'edit', (int) $ds['id'], $base ) ); ?>"><?php echo esc_html( $ds['title'] ); ?></a> <small>(<?php echo esc_html( MC_Program::time_text( $ds ) ); ?>)</small></p>
+		<p style="margin:0 0 10px"><?php esc_html_e( 'Vom Speaker:', 'multichannel' ); ?> <a href="<?php echo esc_url( add_query_arg( 'edit', (int) $d['draft']['id'], $base ) ); ?>"><?php echo esc_html( $d['draft']['title'] ); ?></a></p>
+		<form method="post" action="<?php echo esc_url( $post ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Danach steht der Vortrag nur noch einmal da, mit deinem Titel und deiner Uhrzeit. Weiter?', 'multichannel' ) ); ?>')">
+			<input type="hidden" name="action" value="mc_link_merge"><input type="hidden" name="session_id" value="<?php echo esc_attr( (int) $ds['id'] ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( (int) $d['profile']['id'] ); ?>"><?php wp_nonce_field( 'mc_link_merge' ); ?>
+			<button class="button button-primary"><?php esc_html_e( 'Ja, ist derselbe', 'multichannel' ); ?></button>
+		</form>
+	</div>
+	<?php endforeach; ?>
+<?php endif; ?>
+</section>
+
+<section class="mc-card">
+	<h2><?php esc_html_e( 'Schritt 2: Speaker mit dem Programm verbinden', 'multichannel' ); ?></h2>
+<?php if ( ! $ready ) : ?>
+	<p class="mc-flash mc-flash-ok"><?php echo esc_html( $dups ? __( 'Hier gibt es gerade nichts. Mach zuerst Schritt 1.', 'multichannel' ) : __( '✅ Alle verbunden. Du musst nichts tun.', 'multichannel' ) ); ?></p>
+<?php else : ?>
+	<p><?php esc_html_e( 'Diese Speaker haben schon ein Profil. Nach dem Verbinden sehen Besucher im Programm ihr Foto und können ihr Profil öffnen.', 'multichannel' ); ?></p>
+	<form method="post" action="<?php echo esc_url( $post ); ?>">
 		<input type="hidden" name="action" value="mc_link_apply"><input type="hidden" name="all" value="1"><?php wp_nonce_field( 'mc_link_apply' ); ?>
-		<p><button class="button button-primary"><?php echo esc_html( sprintf( /* translators: %d: Anzahl */ __( 'Alle %d Vorschläge verknüpfen', 'multichannel' ), $sug ) ); ?></button></p>
+		<p><button class="button button-primary"><?php echo esc_html( count( $ready ) > 1 ? sprintf( /* translators: %d: Anzahl */ __( 'Alle %d verbinden', 'multichannel' ), count( $ready ) ) : __( 'Jetzt verbinden', 'multichannel' ) ); ?></button></p>
 	</form>
-	<?php endif; ?>
 	<div class="mc-table-wrap"><table class="mc-table"><thead><tr>
-		<th><?php esc_html_e( 'Programmpunkt', 'multichannel' ); ?></th><th><?php esc_html_e( 'Sprecher im Programm', 'multichannel' ); ?></th><th><?php esc_html_e( 'Passendes Profil', 'multichannel' ); ?></th><th></th>
+		<th><?php esc_html_e( 'Speaker', 'multichannel' ); ?></th><th><?php esc_html_e( 'Im Programm bei', 'multichannel' ); ?></th>
 	</tr></thead><tbody>
-	<?php foreach ( $items as $it ) : $s = $it['session']; $p = $it['profile']; $o = $it['other']; ?>
+	<?php foreach ( $ready as $it ) : ?>
 		<tr>
-			<td>
-				<a href="<?php echo esc_url( add_query_arg( 'edit', (int) $s['id'], $base ) ); ?>"><strong><?php echo esc_html( $s['title'] ); ?></strong></a><br>
-				<small><?php echo esc_html( trim( ( $s['stage_name'] ?? '' ) . ' ' . MC_Program::time_text( $s ) ) ); ?> · <?php echo esc_html( 'live' === $s['status'] ? __( 'sichtbar', 'multichannel' ) : __( 'Entwurf', 'multichannel' ) ); ?></small>
-			</td>
-			<td><?php echo esc_html( $it['name'] ); ?></td>
-			<td>
-			<?php if ( $p ) : ?>
-				<strong><?php echo esc_html( $p['name'] ); ?></strong> <small>(<?php echo esc_html( $p['published'] ? __( 'veröffentlicht', 'multichannel' ) : __( 'noch nicht veröffentlicht', 'multichannel' ) ); ?>)</small>
-				<?php if ( $o ) : ?><br><small>⚠ <?php echo esc_html( sprintf( /* translators: %s: Titel */ __( 'Das Profil hat auch einen eigenen Vorschlag: „%s“. Vermutlich doppelt, bitte dort bestätigen oder löschen.', 'multichannel' ), $o['title'] ) ); ?> <a href="<?php echo esc_url( add_query_arg( 'edit', (int) $o['id'], $base ) ); ?>"><?php esc_html_e( 'öffnen', 'multichannel' ); ?></a></small><?php endif; ?>
-			<?php else : ?>
-				<em><?php esc_html_e( 'Kein Profil gefunden. Der Speaker muss ein Profil anlegen (Einladung unter Speaker) oder der Name stimmt nicht ganz überein.', 'multichannel' ); ?></em>
-			<?php endif; ?>
-			</td>
-			<td>
-			<?php if ( $p ) : ?>
-				<form method="post" action="<?php echo esc_url( $post ); ?>">
-					<input type="hidden" name="action" value="mc_link_apply"><input type="hidden" name="session_id" value="<?php echo esc_attr( (int) $s['id'] ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( (int) $p['id'] ); ?>"><?php wp_nonce_field( 'mc_link_apply' ); ?>
-					<button class="button"><?php esc_html_e( 'Verknüpfen', 'multichannel' ); ?></button>
-				</form>
-			<?php else : ?>
-				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=mc-profile' ) ); ?>"><?php esc_html_e( 'Zu Speaker', 'multichannel' ); ?></a>
-			<?php endif; ?>
-			</td>
+			<td><strong><?php echo esc_html( $it['profile']['name'] ); ?></strong></td>
+			<td><?php echo esc_html( $when( $it['session'] ) ); ?></td>
 		</tr>
 	<?php endforeach; ?>
 	</tbody></table></div>
+<?php endif; ?>
+</section>
+
+<section class="mc-card">
+	<h2><?php esc_html_e( 'Schritt 3: Wer hat noch kein Profil?', 'multichannel' ); ?></h2>
+<?php if ( ! $without ) : ?>
+	<p class="mc-flash mc-flash-ok"><?php esc_html_e( '✅ Alle haben ein Profil.', 'multichannel' ); ?></p>
+<?php else : ?>
+	<p><?php esc_html_e( 'Nichts ist kaputt. Diese Leute stehen ganz normal im Programm, nur ohne Profil. Wenn sie eins bekommen sollen, schick ihnen eine Einladung.', 'multichannel' ); ?></p>
+	<div class="mc-table-wrap"><table class="mc-table"><thead><tr>
+		<th><?php esc_html_e( 'Name', 'multichannel' ); ?></th><th><?php esc_html_e( 'Im Programm bei', 'multichannel' ); ?></th>
+	</tr></thead><tbody>
+	<?php foreach ( $without as $name => $titles ) : ?>
+		<tr><td><strong><?php echo esc_html( $name ); ?></strong></td><td><?php echo esc_html( implode( ', ', array_unique( $titles ) ) ); ?></td></tr>
+	<?php endforeach; ?>
+	</tbody></table></div>
+	<p><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=mc-profile' ) ); ?>"><?php esc_html_e( 'Einladung schicken', 'multichannel' ); ?></a></p>
+	<p><small><?php esc_html_e( 'Die Person hat doch schon ein Profil? Dann ist der Name im Programm anders geschrieben als im Profil.', 'multichannel' ); ?></small></p>
 <?php endif; ?>
 </section>

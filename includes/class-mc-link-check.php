@@ -48,7 +48,7 @@ class MC_Link_Check {
 		}
 		$items = array();
 		foreach ( MC_Program::sessions() as $s ) {
-			if ( 'talk' !== $s['kind'] ) {
+			if ( 'talk' !== $s['kind'] || self::is_moderation( (string) $s['title'] ) ) {
 				continue;
 			}
 			$seen = array();
@@ -68,6 +68,22 @@ class MC_Link_Check {
 			}
 		}
 		return $items;
+	}
+
+	// Begrüßung, Verabschiedung usw. macht der Moderator, der braucht kein Speaker-Profil
+	private static function is_moderation( string $title ): bool {
+		return (bool) preg_match( '/^\s*(begrüßung|verabschiedung|eröffnung|moderation|welcome|closing)\b/iu', $title );
+	}
+
+	// Sofort verbindbar: Profil gefunden und der Punkt wartet nicht noch aufs Zusammenführen
+	public static function ready( array $items, array $dups ): array {
+		$wait = array();
+		foreach ( $dups as $d ) {
+			$wait[ (int) $d['session']['id'] . ':' . (int) $d['profile']['id'] ] = true;
+		}
+		return array_values( array_filter( $items, static function ( $it ) use ( $wait ) {
+			return $it['profile'] && ! isset( $wait[ (int) $it['session']['id'] . ':' . (int) $it['profile']['id'] ] );
+		} ) );
 	}
 
 	private static function item( array $s, string $name, ?array $p ): array {
@@ -150,7 +166,7 @@ class MC_Link_Check {
 		}
 		check_admin_referer( 'mc_link_merge' );
 		$ok = self::merge( absint( $_POST['session_id'] ?? 0 ), absint( $_POST['profile_id'] ?? 0 ) );
-		MC_Actions::flash( $ok ? 'ok' : 'error', $ok ? __( 'Zusammengeführt. Der Vortrag steht jetzt nur noch einmal im Programm und das Profil zeigt ihn.', 'multichannel' ) : __( 'Das hat nicht geklappt. Bitte die Seite neu laden und noch mal versuchen.', 'multichannel' ) );
+		MC_Actions::flash( $ok ? 'ok' : 'error', $ok ? __( 'Erledigt. Der Vortrag steht jetzt nur noch einmal im Programm.', 'multichannel' ) : __( 'Das hat nicht geklappt. Bitte die Seite neu laden und noch mal versuchen.', 'multichannel' ) );
 		wp_safe_redirect( admin_url( 'admin.php?page=mc-programm&tab=links' ) );
 		exit;
 	}
@@ -164,24 +180,22 @@ class MC_Link_Check {
 		if ( 'mc-programm' === $page && isset( $_GET['tab'] ) && 'links' === $_GET['tab'] ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return;
 		}
-		$items = self::open_items();
-		$dup   = count( self::duplicates() );
-		if ( $dup ) {
-			echo '<div class="notice notice-warning"><p><strong>' . esc_html(
-				/* translators: %d: Anzahl */
-				sprintf( _n( '%d Vortrag steht vermutlich doppelt im Programm.', '%d Vorträge stehen vermutlich doppelt im Programm.', $dup, 'multichannel' ), $dup )
-			) . '</strong> <a class="button" href="' . esc_url( admin_url( 'admin.php?page=mc-programm&tab=links' ) ) . '">' . esc_html__( 'Ansehen und zusammenführen', 'multichannel' ) . '</a></p></div>';
+		// nur melden, wenn es wirklich was zu klicken gibt. Speaker ohne Profil sind kein Fehler
+		$dups  = self::duplicates();
+		$ready = count( self::ready( self::open_items(), $dups ) );
+		$parts = array();
+		if ( $dups ) {
+			/* translators: %d: Anzahl */
+			$parts[] = sprintf( _n( '%d Vortrag steht doppelt da.', '%d Vorträge stehen doppelt da.', count( $dups ), 'multichannel' ), count( $dups ) );
 		}
-		if ( ! $items ) {
+		if ( $ready ) {
+			/* translators: %d: Anzahl */
+			$parts[] = sprintf( _n( '%d Speaker muss noch mit dem Programm verbunden werden.', '%d Speaker müssen noch mit dem Programm verbunden werden.', $ready, 'multichannel' ), $ready );
+		}
+		if ( ! $parts ) {
 			return;
 		}
-		$sug = count( array_filter( wp_list_pluck( $items, 'profile' ) ) );
-		echo '<div class="notice notice-warning"><p><strong>' . esc_html(
-			/* translators: %d: Anzahl */
-			sprintf( _n( '%d Sprecher im Programm ist noch nicht mit einem Speaker-Profil verknüpft.', '%d Sprecher im Programm sind noch nicht mit einem Speaker-Profil verknüpft.', count( $items ), 'multichannel' ), count( $items ) )
-		) . '</strong> ' . esc_html__( 'Erst dann erscheint im Programm der Speaker-Button mit dem Profil-Fenster.', 'multichannel' ) . ' ';
-		/* translators: %d: Anzahl */
-		echo esc_html( sprintf( __( '%d davon passen schon zu einem Profil.', 'multichannel' ), $sug ) ) . ' <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=mc-programm&tab=links' ) ) . '">' . esc_html__( 'Liste abarbeiten', 'multichannel' ) . '</a></p></div>';
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html( implode( ' ', $parts ) ) . '</strong> <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=mc-programm&tab=links' ) ) . '">' . esc_html__( 'Zeig mir wie', 'multichannel' ) . '</a></p></div>';
 	}
 
 	// Verknüpfen: eine Zeile (session_id + profile_id) oder alle Vorschläge (all=1)
@@ -192,15 +206,15 @@ class MC_Link_Check {
 		check_admin_referer( 'mc_link_apply' );
 		$n = 0;
 		if ( ! empty( $_POST['all'] ) ) {
-			foreach ( self::open_items() as $it ) {
-				if ( $it['profile'] && self::link( (int) $it['session']['id'], (int) $it['profile']['id'] ) ) {
+			foreach ( self::ready( self::open_items(), self::duplicates() ) as $it ) { // Doppelte erst zusammenführen
+				if ( self::link( (int) $it['session']['id'], (int) $it['profile']['id'] ) ) {
 					++$n;
 				}
 			}
 		} elseif ( self::link( absint( $_POST['session_id'] ?? 0 ), absint( $_POST['profile_id'] ?? 0 ) ) ) {
 			$n = 1;
 		}
-		MC_Actions::flash( $n ? 'ok' : 'error', $n ? sprintf( /* translators: %d: Anzahl */ _n( '%d Verknüpfung gespeichert.', '%d Verknüpfungen gespeichert.', $n, 'multichannel' ), $n ) : __( 'Das hat nicht geklappt (Programmpunkt oder Profil nicht gefunden).', 'multichannel' ) );
+		MC_Actions::flash( $n ? 'ok' : 'error', $n ? sprintf( /* translators: %d: Anzahl */ _n( 'Erledigt: %d Speaker verbunden.', 'Erledigt: %d Speaker verbunden.', $n, 'multichannel' ), $n ) : __( 'Das hat nicht geklappt (Programmpunkt oder Profil nicht gefunden).', 'multichannel' ) );
 		wp_safe_redirect( admin_url( 'admin.php?page=mc-programm&tab=links' ) );
 		exit;
 	}
