@@ -131,20 +131,51 @@
 		});
 	});
 	$('mc-ag-link').addEventListener('click', function () {
-		var u = location.origin + location.pathname + '?mcp=' + load().join(',');
-		if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(function () { msg('Link kopiert. Wer ihn öffnet, kann deine Auswahl übernehmen.'); }); } else { window.prompt('Link', u); }
+		var n = nameEl.value.trim(), u = location.origin + location.pathname + '?mcp=' + load().join(',') + (n ? '#von=' + encodeURIComponent(n) : ''); // Name im Hash, landet nicht im Server-Log
+		if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(function () { msg('Link kopiert. Schick ihn an Freunde oder dein Team, sie sehen dann deine Agenda.'); }); } else { window.prompt('Link', u); }
 	});
 	$('mc-ag-clear').addEventListener('click', function () { save([]); draw(); });
 
-	/* Link ?mcp= */
+	/* Geteilte Agenda ?mcp=1,2#von=Name - nur ansehen, oben + unten "Eigene Agenda erstellen" */
+	function btn(cls, txt, fn) { var b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
+	function sharedView(ids) {
+		var who = '', h = /[#&]von=([^&]*)/.exec(location.hash);
+		try { who = h ? decodeURIComponent(h[1]).trim().slice(0, 40) : ''; } catch (e) {}
+		var v = el('div', 'mc-ag-view');
+		var leave = function () {
+			history.replaceState(null, '', location.pathname);
+			v.remove(); root.classList.remove('is-shared'); draw(); root.scrollIntoView();
+		};
+		var own = function () { var w = el('div', 'mc-ag-own'); w.appendChild(btn('mc-ag-go', 'Eigene Agenda erstellen', leave)); return w; };
+		v.appendChild(own());
+		v.appendChild(el('h3', 'mc-ag-vh', who ? 'Agenda von ' + who : 'Diese Agenda wurde mit dir geteilt'));
+		v.appendChild(el('p', 'mc-ag-vsub', [ids.length + (ids.length === 1 ? ' Vortrag' : ' Vorträge'), cfg.event.date, cfg.event.loc].filter(Boolean).join(' · ')));
+		var box = el('div', 'mc-ag-vlist');
+		ids.map(function (i) { return byId[i]; }).sort(function (x, y) { return (x.start + x.stage).localeCompare(y.start + y.stage); }).forEach(function (s) {
+			var c = el('div', 'mc-ag-vrow'); c.style.setProperty('--c', s.color);
+			var top = el('div', 'mc-ag-ctop'); top.appendChild(el('span', 'mc-ag-stage', s.stage)); top.appendChild(el('span', 'mc-ag-when', s.time));
+			c.appendChild(top); c.appendChild(el('strong', 'mc-ag-title', s.title));
+			if (s.who) { c.appendChild(el('span', 'mc-ag-who', s.who)); }
+			box.appendChild(c);
+		});
+		v.appendChild(box);
+		var act = el('div', 'mc-ag-dl');
+		var f = document.createElement('form'); f.method = 'post'; f.action = cfg.post;
+		[['action', 'mc_myprog_ics'], ['ids', ids.join(',')]].forEach(function (p) { var i = document.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i); });
+		var fb = el('button', 'mc-ag-ghost', 'In meinen Kalender'); fb.type = 'submit'; f.appendChild(fb);
+		act.appendChild(f);
+		act.appendChild(btn('mc-ag-ghost', 'Diese Vorträge in meine Agenda übernehmen', function () {
+			var mine = load();
+			save(mine.concat(ids.filter(function (i) { return mine.indexOf(i) < 0; }))); leave();
+		}));
+		v.appendChild(act);
+		v.appendChild(own());
+		root.classList.add('is-shared'); root.insertBefore(v, root.firstChild);
+	}
 	var q = /[?&]mcp=([\d,]+)/.exec(location.search);
 	if (q) {
-		var shared = q[1].split(',').map(Number).filter(function (i) { return byId[i]; });
-		if (shared.length) {
-			var nb = el('div', 'mc-ag-shared', 'Dieser Link enthält eine Auswahl mit ' + shared.length + ' Vorträgen. '), bt = el('button', 'mc-ag-go', 'Diese Auswahl übernehmen'); bt.type = 'button';
-			bt.addEventListener('click', function () { save(shared); nb.remove(); draw(); });
-			nb.appendChild(bt); root.insertBefore(nb, root.firstChild);
-		}
+		var shared = q[1].split(',').map(Number).filter(function (i, n, a) { return byId[i] && a.indexOf(i) === n; });
+		if (shared.length) { sharedView(shared); }
 	}
 
 	drawChips(); draw();

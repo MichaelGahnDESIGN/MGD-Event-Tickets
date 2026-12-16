@@ -81,7 +81,7 @@ class MC_Agenda {
 						<button type="button" class="mc-ag-ghost" id="mc-ag-share" hidden><?php esc_html_e( 'Teilen', 'multichannel' ); ?></button>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mc_myprog_ics"><input type="hidden" name="ids" value=""><button type="submit" class="mc-ag-ghost"><?php esc_html_e( 'Kalender (.ics)', 'multichannel' ); ?></button></form>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mc_myprog_pdf"><input type="hidden" name="ids" value=""><button type="submit" class="mc-ag-ghost">PDF</button></form>
-						<button type="button" class="mc-ag-ghost" id="mc-ag-link"><?php esc_html_e( 'Link kopieren', 'multichannel' ); ?></button>
+						<button type="button" class="mc-ag-ghost" id="mc-ag-link"><?php esc_html_e( 'Agenda teilen (Link)', 'multichannel' ); ?></button>
 					</div>
 					<p class="mc-ag-msg" id="mc-ag-msg" role="status"></p>
 				</div>

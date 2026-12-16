@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.7.10 – Agenda teilen
+
+- Der Agenda-Link zeigt die geteilte Agenda (mit Name), darüber und darunter steht „Eigene Agenda erstellen“.
+- Namensfeld der Agenda: Schrift bleibt beim Tippen hell.
+- Verknüpfungen in drei einfachen Schritten; Begrüßung und Verabschiedung zählen als Moderation.
+
 ## 1.7.9 – Panels nie zusammenführen
 
 - Panels und Programmpunkte mit mehreren Sprechern werden nicht mehr als doppelter Vortrag vorgeschlagen.

@@ -46,6 +46,18 @@
 .mc-ag-x{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;border:0;font-size:24px;line-height:1}
 .mc-ag-name{display:block;font-size:14px;color:rgba(255,255,255,.75);margin-bottom:14px}
 .mc-ag-name input{display:block;width:100%;margin-top:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:12px;color:#fff;padding:10px 14px;font:inherit}
+/* Divi färbt input:focus dunkel */
+.mc-ag .mc-ag-name input[type=text],.mc-ag .mc-ag-name input[type=text]:focus{color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff;background-color:rgba(255,255,255,.08)!important}
+.mc-ag .mc-ag-name input[type=text]:-webkit-autofill{box-shadow:0 0 0 100px var(--mc-dark,#12111d) inset}
+/* Geteilte Agenda */
+.mc-ag.is-shared>:not(.mc-ag-view):not(dialog):not(noscript){display:none}
+.mc-ag-view{max-width:720px;margin:0 auto}
+.mc-ag-own{text-align:center;margin:6px 0 22px}.mc-ag-own:last-child{margin:26px 0 6px}
+.mc-ag-vh{margin:0;color:#fff!important;font-size:28px;text-align:center;overflow-wrap:anywhere}
+.mc-ag-vsub{margin:6px 0 20px;text-align:center;color:rgba(255,255,255,.75)}
+.mc-ag-vlist{display:flex;flex-direction:column;gap:12px}
+.mc-ag-vrow{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-left:5px solid var(--c);border-radius:16px;padding:15px 16px}
+.mc-ag-view .mc-ag-dl{justify-content:center}
 .mc-ag-prev{max-height:58vh;overflow:auto;border-radius:16px;background:#0b0a12;padding:10px;text-align:center}
 .mc-ag-canvas{width:100%;height:auto;display:block;border-radius:10px}
 .mc-ag-dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.mc-ag-dl form{margin:0}
