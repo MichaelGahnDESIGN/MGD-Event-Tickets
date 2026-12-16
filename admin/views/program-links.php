@@ -48,7 +48,7 @@ $dups  = MC_Link_Check::duplicates();
 		<tr>
 			<td>
 				<a href="<?php echo esc_url( add_query_arg( 'edit', (int) $s['id'], $base ) ); ?>"><strong><?php echo esc_html( $s['title'] ); ?></strong></a><br>
-				<small><?php echo esc_html( trim( ( $s['stage_name'] ?? '' ) . ' ' . ( '' !== (string) $s['starts_at'] ? wp_date( 'H:i', strtotime( (string) $s['starts_at'] ) ) : '' ) ) ); ?> · <?php echo esc_html( 'live' === $s['status'] ? __( 'sichtbar', 'multichannel' ) : __( 'Entwurf', 'multichannel' ) ); ?></small>
+				<small><?php echo esc_html( trim( ( $s['stage_name'] ?? '' ) . ' ' . MC_Program::time_text( $s ) ) ); ?> · <?php echo esc_html( 'live' === $s['status'] ? __( 'sichtbar', 'multichannel' ) : __( 'Entwurf', 'multichannel' ) ); ?></small>
 			</td>
 			<td><?php echo esc_html( $it['name'] ); ?></td>
 			<td>
