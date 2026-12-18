@@ -40,6 +40,7 @@ class MC_WC {
 			return $r;
 		}, 10, 3 );
 		MC_Checkout::init();
+		MC_Ticket_Requests::init();
 		MC_Vcard_Box::init();
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'on_status' ), 20, 3 );
 		add_action(
@@ -135,44 +136,43 @@ class MC_WC {
 		$show_entry = ! is_order_received_page() || (bool) MC_DB::setting( 'entry_online', 0 );
 		?>
 		<section class="mc-attendees">
-			<h2><?php esc_html_e( 'Deine Tickets: Teilnehmer eintragen', 'multichannel' ); ?></h2>
-			<?php if ( isset( $_GET['mc_vc_fehlt'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Der QR-Code wurde nicht aktiviert: Bitte den Haken im pinken Rahmen („Link" oder „vCard") setzen.', 'multichannel' ); ?></p><?php endif; ?>
-			<?php if ( isset( $_GET['mc_qr_err'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?><p class="mc-a-hint" style="color:#b00020"><?php echo esc_html( sprintf( /* translators: Ticketnummern */ __( 'Der QR-Code wurde nicht aktiviert (Ticket %s): Bei „Link" brauchen wir eine gültige Website (mit https://, höchstens 100 Zeichen), bei „Kontaktkarte" Name und E-Mail.', 'multichannel' ), sanitize_text_field( wp_unslash( $_GET['mc_qr_err'] ) ) ) ); ?></p><?php endif; ?>
+			<h2><?php esc_html_e( 'Deine Tickets', 'multichannel' ); ?></h2>
+			<?php if ( isset( $_GET['mc_vc_fehlt'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Das Ticket wurde noch nicht gespeichert. Bitte den Haken im pinken Rahmen („Link" oder „vCard") setzen.', 'multichannel' ); ?></p><?php endif; ?>
+			<?php if ( isset( $_GET['mc_qr_err'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?><p class="mc-a-hint" style="color:#b00020"><?php echo esc_html( sprintf( /* translators: Ticketnummern */ __( 'Ticket %s wurde noch nicht gespeichert: Bei „Link" brauchen wir eine gültige Website (mit https://, höchstens 100 Zeichen), bei „Kontaktkarte" Name und E-Mail.', 'multichannel' ), sanitize_text_field( wp_unslash( $_GET['mc_qr_err'] ) ) ) ); ?></p><?php endif; ?>
 				<?php if ( $saved ) : ?><p class="mc-a-ok"><?php esc_html_e( 'Gespeichert.', 'multichannel' ); ?></p><?php endif; ?>
+			<?php if ( isset( $_GET['mc_save_err'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?><p class="mc-a-hint" role="alert"><?php esc_html_e( 'Ein Ticket konnte nicht gespeichert werden. Bitte prüfe Name, Firma, E-Mail und Verpflegung. Bereits gespeicherte Tickets können nur auf Anfrage geändert werden.', 'multichannel' ); ?></p><?php endif; ?>
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification
 			$chg = isset( $_GET['mc_chg'] ) ? sanitize_key( wp_unslash( $_GET['mc_chg'] ) ) : '';
 			if ( 'ok' === $chg ) :
-				?><p class="mc-a-ok"><?php esc_html_e( 'Deine Anfrage ist angekommen. Wir ändern den Teilnehmer und melden uns bei dir.', 'multichannel' ); ?></p><?php elseif ( 'bremse' === $chg ) : ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Das waren gerade zu viele Anfragen. Bitte versuche es später noch einmal.', 'multichannel' ); ?></p><?php elseif ( '' !== $chg ) : ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Die Anfrage konnte nicht gesendet werden. Bitte alle Felder ausfüllen und noch einmal versuchen.', 'multichannel' ); ?></p><?php endif; ?>
-			<p><?php esc_html_e( 'Bitte trage für jedes Ticket den Namen der Person ein, die teilnimmt. Der Name kommt auf das Namensschild.', 'multichannel' ); ?></p>
+				?><p class="mc-a-ok"><?php esc_html_e( 'Deine Anfrage ist angekommen. Wir prüfen sie und melden uns bei dir.', 'multichannel' ); ?></p><?php elseif ( 'bremse' === $chg ) : ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Das waren gerade zu viele Anfragen. Bitte versuche es später noch einmal.', 'multichannel' ); ?></p><?php elseif ( '' !== $chg ) : ?><p class="mc-a-hint" style="color:#b00020"><?php esc_html_e( 'Die Anfrage konnte nicht gesendet werden. Bitte alle Felder ausfüllen und noch einmal versuchen.', 'multichannel' ); ?></p><?php endif; ?>
+			<p><?php esc_html_e( 'Noch nicht ausgefüllte Tickets kannst du hier einmalig vervollständigen. Prüfe deine Angaben vor dem Speichern. Änderungen sind anschließend nur auf Anfrage möglich.', 'multichannel' ); ?> <a href="<?php echo esc_url( MC_Ticket_Requests::contact_url() ); ?>"><?php esc_html_e( 'Storno oder Änderung anfragen', 'multichannel' ); ?></a></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mc_attendees">
 				<input type="hidden" name="id" value="<?php echo esc_attr( $order->get_id() ); ?>">
 				<input type="hidden" name="key" value="<?php echo esc_attr( $order->get_order_key() ); ?>">
 				<input type="hidden" name="return" value="<?php echo esc_url( $return ); ?>">
 				<?php wp_nonce_field( 'mc_attendees_' . $order->get_id() ); ?>
+				<?php $has_editable = false; ?>
 				<?php foreach ( $tickets as $n => $t ) : ?>
 					<?php
-					$locked = $t['checked_in_at'] || 'cancelled' === $t['status'];
-					$named  = '' !== trim( (string) $t['attendee_name'] ); // Teilnehmer schon eingetragen = Wechsel nur auf Anfrage
-					$ro_n   = $named ? ' readonly' : '';
-					$ro_c   = $named && '' !== trim( (string) $t['attendee_company'] ) ? ' readonly' : '';
-					$ro_e   = $named && '' !== trim( (string) $t['attendee_email'] ) ? ' readonly' : '';
+					$locked = ! MC_Ticket_Requests::editable( $t );
+					$has_editable = $has_editable || ! $locked;
 					?>
 					<fieldset class="mc-a-ticket" <?php disabled( $locked ); ?>>
 						<legend><?php echo esc_html( sprintf( /* translators: 1: Nummer, 2: Produkt */ __( 'Ticket %1$d: %2$s', 'multichannel' ), $n + 1, get_the_title( (int) $t['product_id'] ) ) . ( '' !== (string) ( $t['ticket_no'] ?? '' ) ? ' – Nr. ' . $t['ticket_no'] : '' ) ); ?>
 							<?php if ( 'cancelled' === $t['status'] ) : ?><em><?php esc_html_e( '(storniert)', 'multichannel' ); ?></em><?php endif; ?></legend>
 						<h4 class="mc-a-grp"><?php esc_html_e( 'Teilnehmer', 'multichannel' ); ?></h4>
-							<label><?php esc_html_e( 'Name', 'multichannel' ); ?><input type="text" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][name]" value="<?php echo esc_attr( $t['attendee_name'] ); ?>"<?php echo $ro_n; // phpcs:ignore WordPress.Security.EscapeOutput ?>></label>
-						<label><?php esc_html_e( 'Firma', 'multichannel' ); ?><input type="text" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][company]" value="<?php echo esc_attr( $t['attendee_company'] ); ?>"<?php echo $ro_c; // phpcs:ignore WordPress.Security.EscapeOutput ?>></label>
-						<label><?php esc_html_e( 'E-Mail des Teilnehmers', 'multichannel' ); ?><input type="email" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][email]" value="<?php echo esc_attr( $t['attendee_email'] ); ?>"<?php echo $ro_e; // phpcs:ignore WordPress.Security.EscapeOutput ?>></label>
-						<?php if ( $named && ! $locked ) : ?><p class="mc-a-hint"><?php esc_html_e( 'Der Teilnehmer ist eingetragen. Einen Wechsel kannst du unten mit „Teilnehmerwechsel anfragen“ melden.', 'multichannel' ); ?></p><?php endif; ?>
+							<label><?php esc_html_e( 'Name', 'multichannel' ); ?><input type="text" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][name]" value="<?php echo esc_attr( $t['attendee_name'] ); ?>"></label>
+						<label><?php esc_html_e( 'Firma', 'multichannel' ); ?><input type="text" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][company]" value="<?php echo esc_attr( $t['attendee_company'] ); ?>"></label>
+						<label><?php esc_html_e( 'E-Mail des Teilnehmers', 'multichannel' ); ?><input type="email" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][email]" value="<?php echo esc_attr( $t['attendee_email'] ); ?>"></label>
+						<?php if ( $locked && 'valid' === $t['status'] ) : ?><p class="mc-a-hint"><?php esc_html_e( 'Dieses Ticket ist für Änderungen gesperrt. Bitte wende dich für Änderungen an das Veranstaltungsteam.', 'multichannel' ); ?></p><?php endif; ?>
 						<label class="mc-ck-info"><input type="checkbox" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][info_ok]" value="1" <?php checked( ! empty( $t['info_ok'] ) ); ?>> <?php esc_html_e( 'An diese Adresse dürfen wichtige Infos zur Veranstaltung gesendet werden', 'multichannel' ); ?></label>
 						<h4 class="mc-a-grp"><?php esc_html_e( 'Verpflegung', 'multichannel' ); ?></h4>
 							<?php if ( '' !== (string) ( $t['meal'] ?? '' ) ) : // schon gewählt = fest ?>
 							<p class="mc-a-meal"><strong><?php echo esc_html( MC_Tickets::meal_label( (string) $t['meal'] ) ); ?></strong> <small><?php esc_html_e( '(bei der Bestellung gewählt, kann nur auf Anfrage geändert werden.)', 'multichannel' ); ?></small></p>
 							<?php else : // alte Tickets ohne Wahl: einmal wählen ?>
-							<label><?php esc_html_e( 'Was möchtest du essen? (danach nicht mehr änderbar)', 'multichannel' ); ?><select name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][meal]"><option value="">–</option><?php foreach ( MC_Tickets::meals() as $mk => $ml ) : ?><option value="<?php echo esc_attr( $mk ); ?>" <?php selected( (string) ( $t['meal'] ?? '' ), $mk ); ?>><?php echo esc_html( $ml ); ?></option><?php endforeach; ?></select></label>
+							<label><?php esc_html_e( 'Was möchtest du essen? (danach nur auf Anfrage änderbar)', 'multichannel' ); ?><select name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][meal]"><option value="">–</option><?php foreach ( MC_Tickets::meals() as $mk => $ml ) : ?><option value="<?php echo esc_attr( $mk ); ?>" <?php selected( (string) ( $t['meal'] ?? '' ), $mk ); ?>><?php echo esc_html( $ml ); ?></option><?php endforeach; ?></select></label>
 							<?php endif; ?>
 						<h4 class="mc-a-grp"><?php esc_html_e( 'Namensschild & Kontaktkarte (freiwillig)', 'multichannel' ); ?></h4>
 							<label class="mc-ck-opt"><?php esc_html_e( 'Telefon (nur für die Kontaktkarte)', 'multichannel' ); ?><input type="tel" name="ticket[<?php echo esc_attr( (int) $t['id'] ); ?>][phone]" value="<?php echo esc_attr( $t['attendee_phone'] ); ?>"></label>
@@ -197,10 +197,11 @@ class MC_WC {
 						<?php endif; ?>
 					</fieldset>
 				<?php endforeach; ?>
-				<p><button type="submit" class="button"><?php esc_html_e( 'Teilnehmer speichern', 'multichannel' ); ?></button></p>
+				<?php if ( $has_editable ) : ?><p><button type="submit" class="button"><?php esc_html_e( 'Ticketdaten verbindlich speichern', 'multichannel' ); ?></button></p><?php endif; ?>
 			</form>
 			<?php
 			foreach ( $tickets as $n => $t ) {
+				MC_Ticket_Requests::withdrawal_form( $order, $t, $return, $n + 1 );
 				if ( $t['checked_in_at'] || 'cancelled' === $t['status'] || '' === trim( (string) $t['attendee_name'] ) ) {
 					continue;
 				}
@@ -311,62 +312,85 @@ class MC_WC {
 		$vcard_fehlt = false;
 		$qr_err      = array();
 		$nr          = 0;
+		$saved       = false;
+		$save_err    = false;
 		foreach ( MC_Tickets::for_order( $id ) as $t ) {
-			if ( $t['checked_in_at'] || 'cancelled' === $t['status'] || ! isset( $posted[ $t['id'] ] ) || ! is_array( $posted[ $t['id'] ] ) ) {
+			++$nr;
+			if ( ! isset( $posted[ $t['id'] ] ) || ! is_array( $posted[ $t['id'] ] ) ) {
+				continue;
+			}
+			if ( ! MC_Ticket_Requests::editable( $t ) ) {
+				$save_err = true;
 				continue;
 			}
 			$p     = array_map( static function ( $v ) { return is_scalar( $v ) ? (string) $v : ''; }, $posted[ $t['id'] ] ); // nur Text, keine Listen
-			if ( '' !== trim( (string) $t['attendee_name'] ) ) { // Teilnehmerwechsel nur auf Anfrage: Name (und gefüllte Firma/E-Mail) bleiben wie gespeichert
-				$p['name'] = (string) $t['attendee_name'];
-				if ( '' !== trim( (string) $t['attendee_company'] ) ) {
-					$p['company'] = (string) $t['attendee_company'];
-				}
-				if ( '' !== trim( (string) $t['attendee_email'] ) ) {
-					$p['email'] = (string) $t['attendee_email'];
-				}
+			$name = sanitize_text_field( $p['name'] ?? '' );
+			if ( '' === trim( $name ) ) {
+				continue; // Leere Tickets bleiben für die erstmalige Personalisierung offen.
 			}
 			$email = sanitize_email( $p['email'] ?? '' );
+			$company = sanitize_text_field( $p['company'] ?? '' );
+			$meal = '' !== (string) ( $t['meal'] ?? '' ) ? (string) $t['meal'] : (string) ( $p['meal'] ?? '' );
+			if ( '' === $company || ! is_email( $email ) || ! isset( MC_Tickets::meals()[ $meal ] ) ) {
+				$save_err = true;
+				continue; // Erst speichern, wenn die Pflichtangaben vollständig sind.
+			}
 			$mode  = in_array( $p['qr_mode'] ?? '', array( 'url', 'vcard' ), true ) ? $p['qr_mode'] : 'none';
 			$url   = esc_url_raw( trim( (string) ( $p['qr_url'] ?? '' ) ), array( 'http', 'https' ) );
-			$nr++;
 			if ( '' !== MC_Vcard_Box::qr_error( $mode, $url, (string) ( $p['name'] ?? '' ), $email ) ) { // gleiche Regeln wie in der Kasse
-				$mode     = 'none';
 				$qr_err[] = $nr;
+				continue; // Fehler korrigieren können, bevor das Ticket endgültig gespeichert wird.
 			}
 			if ( 'none' === $mode ) { // ohne QR keine Zusatzfelder
 				$url = '';
 			}
 			// vCard nur mit Haken (neu gewählt) - sonst aus lassen + Hinweis
 			if ( 'url' === $mode && 'url' !== $t['qr_mode'] && empty( $p['url_ok'] ) || 'vcard' === $mode && 'vcard' !== $t['qr_mode'] && empty( $p['vcard_ok'] ) ) {
-				$mode        = 'none';
 				$vcard_fehlt = true;
+				continue;
 			}
-			// vCard = freiwillige Einwilligung, festhalten bzw. widerrufen
-			// nur bei echter Änderung, Widerruf für die Mail die vorher am Ticket stand
-			if ( 'vcard' === $mode && 'vcard' !== $t['qr_mode'] ) {
-				MC_Privacy::consent( is_email( $email ) ? $email : (string) $order->get_billing_email(), 'vcard', true );
-			} elseif ( 'vcard' !== $mode && 'vcard' === $t['qr_mode'] ) {
-				MC_Privacy::consent( '' !== (string) $t['attendee_email'] ? (string) $t['attendee_email'] : (string) $order->get_billing_email(), 'vcard', false );
-			}
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$updated = $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				MC_DB::t( 'tickets' ),
 				array(
-					'attendee_name'    => sanitize_text_field( $p['name'] ?? '' ),
-					'attendee_company' => sanitize_text_field( $p['company'] ?? '' ),
-					'attendee_email'   => is_email( $email ) ? $email : '',
+					'attendee_name'    => $name,
+					'attendee_company' => $company,
+					'attendee_email'   => $email,
 					'info_ok'          => ( is_email( $email ) && ! empty( $p['info_ok'] ) ) ? 1 : 0,
 					'attendee_phone'   => sanitize_text_field( $p['phone'] ?? '' ),
 					'qr_mode'          => $mode,
 					'qr_url'           => $url,
-					'meal'             => '' !== (string) ( $t['meal'] ?? '' ) ? (string) $t['meal'] : ( isset( MC_Tickets::meals()[ $p['meal'] ?? '' ] ) ? (string) $p['meal'] : '' ), // einmal gewählt = fest
+					'meal'             => $meal, // einmal gewählt = fest
 				),
 				array(
 					'id'       => (int) $t['id'],
 					'order_id' => $id,
+					// Atomar nur erstmalig speichern, auch bei parallelen Aufrufen.
+					'attendee_name' => (string) $t['attendee_name'],
+					'checked_in_at' => null,
+					'anonymized_at' => null,
+					'status' => 'valid',
 				)
 			);
+			if ( 1 === $updated ) {
+				$saved = true;
+				// vCard = freiwillige Einwilligung, festhalten bzw. widerrufen
+				// nur bei echter Änderung, Widerruf für die Mail die vorher am Ticket stand
+				if ( 'vcard' === $mode && 'vcard' !== $t['qr_mode'] ) {
+					MC_Privacy::consent( is_email( $email ) ? $email : (string) $order->get_billing_email(), 'vcard', true );
+				} elseif ( 'vcard' !== $mode && 'vcard' === $t['qr_mode'] ) {
+					MC_Privacy::consent( '' !== (string) $t['attendee_email'] ? (string) $t['attendee_email'] : (string) $order->get_billing_email(), 'vcard', false );
+				}
+			} else {
+				$save_err = true;
+			}
 		}
-		$q = array( 'mc_saved' => 1 );
+		$q = array();
+		if ( $saved ) {
+			$q['mc_saved'] = 1;
+		}
+		if ( $save_err ) {
+			$q['mc_save_err'] = 1;
+		}
 		if ( $vcard_fehlt ) {
 			$q['mc_vc_fehlt'] = 1;
 		}

@@ -132,7 +132,7 @@ class MC_Meal {
 			return;
 		}
 		$post = self::posted_cards();
-		echo '<div id="mc-ck-cards"><h3>' . esc_html__( 'Teilnehmer und Verpflegung', 'multichannel' ) . '</h3><p class="mc-ck-hint">' . esc_html__( 'Trage für jedes Ticket die Person ein, die teilnimmt. Du kannst Tickets auch für deine Mitarbeiter kaufen. Alles kannst du nach der Bestellung noch ändern.', 'multichannel' ) . '</p>';
+		echo '<div id="mc-ck-cards"><h3>' . esc_html__( 'Teilnehmer und Verpflegung', 'multichannel' ) . '</h3><p class="mc-ck-hint">' . esc_html__( 'Trage für jedes Ticket die Person ein, die teilnimmt. Du kannst Tickets auch für deine Mitarbeiter kaufen. Bitte prüfe alle Angaben sorgfältig. Nach der Bestellung sind Änderungen an ausgefüllten Tickets nur auf Anfrage möglich.', 'multichannel' ) . '</p>';
 		foreach ( $units as $n => $title ) {
 			$v = $post[ $n ] ?? array();
 			$k = 'mc_tk[' . (int) $n . ']';

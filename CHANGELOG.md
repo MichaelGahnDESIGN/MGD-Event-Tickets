@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.7.12 – Storno und Ticketänderungen auf Anfrage
+
+- Kunden können Ticketbestellungen nicht selbst stornieren. Kontakt zum Veranstaltungsteam über die Bestellübersicht.
+- Ausgefüllte Tickets sind im Kundenkonto und beim serverseitigen Speichern gesperrt. Alte, unvollständige Tickets können einmalig vervollständigt werden.
+- Hinweise in Kasse, Kundenkonto, Bestellmails, Zahlungsbestätigung und Teilnehmererinnerung.
+- Freiwillige Einwilligungen bleiben separat widerrufbar.
+
 ## 1.7.11 – Sicherheit und Datenschutz
 
 - Die Mediathek ist ohne Anmeldung nicht mehr über die REST-API auflistbar.
