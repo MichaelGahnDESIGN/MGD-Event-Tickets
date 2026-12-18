@@ -4,6 +4,9 @@ defined( 'ABSPATH' ) || exit;
 // Storno- und Änderungsanfragen laufen über das Veranstaltungsteam.
 class MC_Ticket_Requests {
 
+	// Merkt die tatsächlich gerenderte Germanized-Bestellbestätigung für diese Ausgabe.
+	private static ?WC_Order $confirmation_notice_order = null;
+
 	public static function init(): void {
 		// WooCommerce verwendet diesen Filter für den Stornolink und die serverseitige Prüfung.
 		add_filter( 'woocommerce_valid_order_statuses_for_cancel', array( __CLASS__, 'cancel_statuses' ), PHP_INT_MAX, 2 );
@@ -11,6 +14,7 @@ class MC_Ticket_Requests {
 		add_action( 'woocommerce_review_order_before_submit', array( __CLASS__, 'checkout_notice' ), 6 );
 		add_action( 'woocommerce_order_details_after_order_table', array( __CLASS__, 'order_notice' ), 15 );
 		add_action( 'woocommerce_email_before_order_table', array( __CLASS__, 'email_notice' ), 15, 4 );
+		add_filter( 'woocommerce_gzd_order_confirmation_email_text', array( __CLASS__, 'confirmation_notice' ), PHP_INT_MAX, 2 );
 		add_action( 'admin_post_mc_ticket_withdraw', array( __CLASS__, 'withdraw' ) );
 		add_action( 'admin_post_nopriv_mc_ticket_withdraw', array( __CLASS__, 'withdraw' ) );
 	}
@@ -67,9 +71,21 @@ class MC_Ticket_Requests {
 		}
 	}
 
+	// Germanized blendet diesen Text oberhalb der Bestelltabelle ein. Nur wenn dort der
+	// gesonderte Anfrage-Hinweis gerendert wurde, entfällt der zusätzliche Hinweis am Ende.
+	public static function confirmation_notice( string $text, $order ): string {
+		self::$confirmation_notice_order = $order instanceof WC_Order && false !== strpos( $text, 'mc-ticket-request-summary' ) && false !== strpos( $text, 'nur auf Anfrage' ) ? $order : null;
+		return $text;
+	}
+
 	public static function email_notice( $order, $sent_to_admin, $plain_text, $email ): void {
+		$has_confirmation_notice = $order === self::$confirmation_notice_order;
+		self::$confirmation_notice_order = null;
 		if ( $sent_to_admin || ! $email || ! self::is_ticket_order( $order ) || $order->has_status( array( 'cancelled', 'refunded' ) ) ) {
 			return;
+		}
+		if ( $has_confirmation_notice && 'customer_processing_order' === ( $email->id ?? '' ) ) {
+			return; // Der individuelle Hinweis steht bereits oberhalb der Bestelltabelle.
 		}
 		if ( $plain_text ) {
 			echo "\n" . self::notice() . "\n" . esc_url_raw( self::contact_url() ) . "\n\n";

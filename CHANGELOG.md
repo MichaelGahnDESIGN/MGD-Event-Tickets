@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.13 – Ein Storno- und Änderungshinweis in der Bestellbestätigung
+
+- Der individuelle Germanized-Hinweis wird bei der tatsächlichen Ausgabe erkannt. Der zusätzliche Bestellmail-Hinweis entfällt dann. Andere Kundenmails und die Bestellbestätigung ohne individuellen Hinweis behalten den allgemeinen Hinweis.
+
 ## 1.7.12 – Storno und Ticketänderungen auf Anfrage
 
 - Kunden können Ticketbestellungen nicht selbst stornieren. Kontakt zum Veranstaltungsteam über die Bestellübersicht.
