@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-mc-messeplan-display.php';
 
 // Messeplan: PDF hochladen, Dateiname automatisch, überall austauschen
 // Dialog selbst steht in class-mc-standplan.php (Einstellungen standplan_pdf / standplan_img)
@@ -10,6 +11,7 @@ class MC_Messeplan {
 	const FIXED  = 'messeplan.pdf';     // feste Adresse /messeplan.pdf > springt zur aktuellen Datei
 
 	public static function init(): void {
+		MC_Messeplan_Display::init();
 		add_action( 'admin_post_mc_messeplan_upload', array( __CLASS__, 'upload' ) );
 		add_action( 'init', array( __CLASS__, 'fixed_url' ), 1 );
 		add_shortcode( 'mc_messeplan_pdf', array( __CLASS__, 'sc_pdf' ) );
@@ -200,12 +202,17 @@ class MC_Messeplan {
 			return;
 		}
 		$map = self::swap_map();
-		if ( ! $map ) {
+		$visible = MC_Messeplan_Display::enabled();
+		if ( ! $map && $visible ) {
 			return;
 		}
 		ob_start(
-			static function ( $html ) use ( $map ) {
-				return is_string( $html ) && false !== strpos( $html, '<' ) ? self::swap( $html, $map ) : $html;
+			static function ( $html ) use ( $map, $visible ) {
+				if ( ! is_string( $html ) || false === strpos( $html, '<' ) ) {
+					return $html;
+				}
+				$html = self::swap( $html, $map );
+				return $visible ? $html : MC_Messeplan_Display::hide_html( $html );
 			}
 		);
 	}
@@ -229,6 +236,10 @@ class MC_Messeplan {
 		if ( '/' . self::FIXED !== substr( $path, - strlen( self::FIXED ) - 1 ) ) {
 			return;
 		}
+		if ( ! MC_Messeplan_Display::enabled() ) {
+			nocache_headers();
+			wp_die( esc_html__( 'Der Messeplan ist derzeit nicht verfügbar.', 'multichannel' ), '', array( 'response' => 404 ) );
+		}
 		$pdf = MC_Standplan::pdf();
 		if ( '' === $pdf ) {
 			return;
@@ -241,14 +252,17 @@ class MC_Messeplan {
 	// ---- Shortcodes ----
 
 	public static function sc_pdf(): string {
-		return esc_url( MC_Standplan::pdf() );
+		return MC_Messeplan_Display::enabled() ? esc_url( MC_Standplan::pdf() ) : '';
 	}
 
 	public static function sc_img(): string {
-		return esc_url( MC_Standplan::img() );
+		return MC_Messeplan_Display::enabled() ? esc_url( MC_Standplan::img() ) : '';
 	}
 
 	public static function sc_link( $atts ): string {
+		if ( ! MC_Messeplan_Display::enabled() ) {
+			return '';
+		}
 		$a = shortcode_atts( array( 'text' => __( 'Messeplan als PDF', 'multichannel' ) ), (array) $atts );
 		return '<a href="' . esc_url( MC_Standplan::pdf() ) . '" target="_blank" rel="noopener">' . esc_html( $a['text'] ) . '</a>';
 	}

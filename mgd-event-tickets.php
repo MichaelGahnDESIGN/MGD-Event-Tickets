@@ -3,7 +3,7 @@
  * Plugin Name:       MGD Event Tickets
  * Plugin URI:        https://github.com/MichaelGahnDESIGN/MGD-Event-Tickets
  * Description:       Tickets mit QR-Code für WooCommerce: Teilnehmer, Check-in-Scanner, Badges, Programm, Sponsoren, Statistik und Datenschutz. Für Messen, Konferenzen und Events.
- * Version:           1.7.13
+ * Version:           1.7.14
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Konstanten
-define( 'MC_VERSION', '1.7.13' );
+define( 'MC_VERSION', '1.7.14' );
 define( 'MC_DB_VERSION', '37' );
 define( 'MC_FILE', __FILE__ );
 define( 'MC_DIR', plugin_dir_path( __FILE__ ) );
@@ -65,6 +65,7 @@ require_once MC_DIR . 'includes/class-mc-tickets.php';
 require_once MC_DIR . 'includes/class-mc-qr.php';
 require_once MC_DIR . 'includes/class-mc-ticket-type.php';
 require_once MC_DIR . 'includes/class-mc-standplan.php';
+require_once MC_DIR . 'includes/class-mc-messeplan-display.php';
 require_once MC_DIR . 'includes/class-mc-messeplan.php';
 require_once MC_DIR . 'includes/class-mc-ticket-no.php';
 require_once MC_DIR . 'includes/class-mc-meal.php';

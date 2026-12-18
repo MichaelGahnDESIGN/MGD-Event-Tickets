@@ -28,3 +28,16 @@
 /*Firefox */
 @supports not selector(::-webkit-scrollbar){.mc-sp-box{scrollbar-width:auto;scrollbar-color:var(--mc-primary,#d9076d) #f1eef6}}
 .mc-sp-hint{margin:10px 0 0;font-size:14px;color:#5c5c6b}
+
+/* Ohne Interaktion bleibt der Plan ein ruhiges Standbild; der Dialog selbst bleibt scrollbar. */
+.mc-sp-dlg[data-zoom="0"] .mc-sp-box{overflow-y:auto}
+.mc-sp-dlg[data-zoom="0"] .mc-sp-box img{cursor:default}
+
+/* Versteckte Plan-Elemente und ihre eindeutigen Divi-Wrapper belegen keinen Platz. */
+[data-mc-plan-hidden="1"],
+.et_pb_button_module_wrapper:has(> [data-mc-plan-hidden="1"]),
+.et_pb_image:has([data-mc-plan-hidden="1"]),
+picture:has([data-mc-plan-hidden="1"]),
+.et_pb_section:has([id="Messeplan"][data-mc-plan-hidden="1"]),
+.et_pb_section:has([id="messeplan"][data-mc-plan-hidden="1"]),
+.mc-ort-card [data-mc-plan-hidden="1"] + br{display:none!important}

@@ -98,6 +98,13 @@
 		window.addEventListener('resize', reset);
 	}
 	function init() {
+		// PDF-Links außerhalb des Messeplans behalten ihr bisheriges Verhalten.
+		[].forEach.call(d.querySelectorAll('a[href]'), function (a) {
+			if (/\.pdf([?#]|$)/i.test(a.getAttribute('href')) || /mc_ticket_pdf/.test(a.getAttribute('href'))) {
+				a.setAttribute('target', '_blank');
+				a.setAttribute('rel', 'noopener noreferrer');
+			}
+		});
 		var dlg = d.getElementById('mc-sp-dlg');
 		if (!dlg || !dlg.showModal) { return; }
 		function open() { if (!dlg.open) { dlg.showModal(); } }
@@ -109,17 +116,11 @@
 			if (/#standplan$/.test(h) || /(Stadion|Messe)plan[^/]*\.pdf/i.test(h)) { e.preventDefault(); open(); }
 		});
 		var pic = dlg.querySelector('.mc-sp-box img');
-		if (pic) { viewer(dlg, pic); }
+		if (pic && dlg.getAttribute('data-zoom') !== '0') { viewer(dlg, pic); }
 		dlg.querySelector('.mc-sp-x').addEventListener('click', close);
 		dlg.addEventListener('click', function (e) { if (e.target === dlg) { close(); } }); // Klick daneben
 		if (location.hash === '#standplan') { open(); }
-		// alle PDF Links (Standplan, Ticket PDF ...) in neuem Tab
-		[].forEach.call(d.querySelectorAll('a[href]'), function (a) {
-			if (/\.pdf([?#]|$)/i.test(a.getAttribute('href')) || /mc_ticket_pdf/.test(a.getAttribute('href'))) {
-				a.setAttribute('target', '_blank');
-				a.setAttribute('rel', 'noopener noreferrer');
-			}
-		});
+
 	}
 	// Fenster steht im Footer erst nach dem Skript, deshalb erst nach dem Laden starten
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }

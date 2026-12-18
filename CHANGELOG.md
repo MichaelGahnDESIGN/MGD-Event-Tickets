@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.7.14 – Zwei Messeplan-Schalter
+
+- Unter Messeplan lässt sich die Anzeige zentral aus- und einschalten: Menü, Buttons, integrierte Planbilder, Hinweise, Planabschnitt, Shortcodes und neue Mail-Links. Die Anreiseinformationen und Aussteller-CTA bleiben sichtbar.
+- Separater Schalter für interaktives Scrollen/Zoomen in der Lightbox; statische Anzeige bleibt bei deaktivierter Bedienung zugänglich.
+
 ## 1.7.13 – Ein Storno- und Änderungshinweis in der Bestellbestätigung
 
 - Der individuelle Germanized-Hinweis wird bei der tatsächlichen Ausgabe erkannt. Der zusätzliche Bestellmail-Hinweis entfällt dann. Andere Kundenmails und die Bestellbestätigung ohne individuellen Hinweis behalten den allgemeinen Hinweis.

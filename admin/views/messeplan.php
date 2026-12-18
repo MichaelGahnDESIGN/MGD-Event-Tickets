@@ -11,6 +11,16 @@ $post = esc_url( admin_url( 'admin-post.php' ) );
 	<header class="mc-head"><h1><?php echo esc_html( $title ); ?></h1><span class="mc-pill"><?php echo esc_html( 'v' . MC_VERSION ); ?></span></header>
 	<?php MC_Actions::show_flash(); ?>
 
+	<form method="post" action="<?php echo $post; // phpcs:ignore WordPress.Security.EscapeOutput ?>" class="mc-card">
+		<input type="hidden" name="action" value="mc_messeplan_display"><?php wp_nonce_field( 'mc_messeplan_display' ); ?>
+		<h2><?php esc_html_e( 'Anzeige und Bedienung', 'multichannel' ); ?></h2>
+		<p><label><input type="checkbox" class="mc-switch" name="standplan_enabled" value="1" <?php checked( MC_Messeplan_Display::enabled() ); ?>> <strong><?php esc_html_e( 'Messeplan überall anzeigen', 'multichannel' ); ?></strong></label><br>
+			<span class="description"><?php esc_html_e( 'Aus blendet den Messeplan auf der gesamten Website, im Menü, in der Kasse und in neuen E-Mails aus. Die hinterlegten Dateien bleiben erhalten.', 'multichannel' ); ?></span></p>
+		<p><label><input type="checkbox" class="mc-switch" name="standplan_zoom" value="1" <?php checked( MC_Messeplan_Display::zoom_enabled() ); ?>> <strong><?php esc_html_e( 'Interaktives Scrollen und Zoomen in der Lightbox', 'multichannel' ); ?></strong></label><br>
+			<span class="description"><?php esc_html_e( 'Aus zeigt ein ruhiges Vorschaubild; Mausrad und Touch bewegen den Dialog normal. Mit Ein lassen sich Plan und Ausschnitt vergrößern und verschieben.', 'multichannel' ); ?></span></p>
+		<p><button class="button button-primary"><?php esc_html_e( 'Anzeige speichern', 'multichannel' ); ?></button></p>
+	</form>
+
 	<div class="mc-card">
 		<h2><?php esc_html_e( 'Aktueller Messeplan', 'multichannel' ); ?></h2>
 		<?php if ( '' !== $pdf ) : ?>
