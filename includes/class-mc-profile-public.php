@@ -177,6 +177,8 @@ class MC_Profile_Public {
 		$talk  = $spk ? self::talk( $p ) : array( 'title' => '', 'stage' => '', 'time' => '', 'sid' => 0, 'own' => true, 'desc' => '', 'more' => array() );
 		$tdesc = $talk['own'] ? (string) ( $p['talk_desc'] ?? '' ) : wpautop( esc_html( $talk['desc'] ) ); // fremd angelegter Programmpunkt bringt seinen eigenen Text mit
 		$has_t = '' !== $talk['title'] || '' !== $talk['stage'] || '' !== $talk['time'] || '' !== (string) $p['talk_link'] || '' !== trim( $tdesc );
+		// Alle bestätigten Auftritte werden gemeinsam beschrieben. Der erste ist wie bisher der eigene Vortrag.
+		$talks = array_merge( array( $talk ), $talk['more'] );
 		$draft = empty( $p['published'] );
 		ob_start();
 		?>
@@ -193,7 +195,7 @@ class MC_Profile_Public {
 						<p class="mc-pf-kicker"><?php echo esc_html( ( $spk ? __( 'Speaker', 'multichannel' ) : __( 'Aussteller', 'multichannel' ) ) . ' · ' . $ev ); ?></p>
 						<h1><?php echo esc_html( $p['name'] ); ?></h1>
 						<?php if ( $spk && '' !== $p['company'] ) : ?><p class="mc-pf-company"><?php echo esc_html( $p['company'] ); ?></p><?php endif; ?>
-						<?php if ( $spk && ( '' !== $talk['stage'] || '' !== $talk['time'] ) ) : ?>
+						<?php if ( $spk && 1 === count( $talks ) && ( '' !== $talk['stage'] || '' !== $talk['time'] ) ) : ?>
 							<p class="mc-pf-chips"><?php if ( '' !== $talk['stage'] ) : ?><span class="mc-pf-chip"><?php echo esc_html( $talk['stage'] ); ?></span><?php endif; ?><?php if ( '' !== $talk['time'] ) : ?><span class="mc-pf-chip"><?php echo esc_html( $talk['time'] ); ?></span><?php endif; ?></p>
 						<?php endif; ?>
 						<?php if ( self::is_owner( $p ) ) : ?><p class="mc-pf-own"><a class="mc-pf-btn" href="<?php echo esc_url( self::own_edit_url( $p ) ); ?>"><?php esc_html_e( 'Profil bearbeiten', 'multichannel' ); ?></a></p><?php endif; ?>
@@ -204,38 +206,31 @@ class MC_Profile_Public {
 				<div class="mc-pf-main-col">
 					<?php if ( $spk && $has_t ) : ?>
 						<section class="mc-pf-talk-card">
-							<p class="mc-pf-card-kicker"><?php esc_html_e( 'Vortrag', 'multichannel' ); ?></p>
-							<?php if ( '' !== $talk['title'] ) : ?><h2><?php echo esc_html( $talk['title'] ); ?></h2><?php endif; ?>
-							<?php if ( '' !== $talk['stage'] || '' !== $talk['time'] ) : ?>
-								<ul class="mc-pf-facts">
-									<?php if ( '' !== $talk['stage'] ) : ?><li><span><?php esc_html_e( 'Stage', 'multichannel' ); ?></span><strong><?php echo esc_html( $talk['stage'] ); ?></strong></li><?php endif; ?>
-									<?php if ( '' !== $talk['time'] ) : ?><li><span><?php esc_html_e( 'Zeit', 'multichannel' ); ?></span><strong><?php echo esc_html( $talk['time'] ); ?></strong></li><?php endif; ?>
-								</ul>
-							<?php endif; ?>
-							<?php if ( '' !== trim( $tdesc ) ) : ?><div class="mc-pf-talk-desc"><?php echo MC_Profile_Text::html( $tdesc ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?>
-							<?php if ( (int) $talk['sid'] ) : // Zur Agenda hinzufügen, wie auf der Stage-Seite
-								wp_enqueue_style( 'mc-program', MC_URL . 'assets/program.css', array(), MC_VERSION );
-								wp_enqueue_script( 'mc-myprogram', MC_URL . 'assets/myprogram.js', array(), MC_VERSION, true );
-								MC_Favs::script_config();
-								$mine = (string) MC_DB::setting( 'myprog_url', '/eigene-agenda-erstellen/' ); ?>
-								<p class="mc-pf-agenda"><button type="button" class="mc-star" data-id="<?php echo esc_attr( (int) $talk['sid'] ); ?>" aria-pressed="false">☆ <?php esc_html_e( 'Zur Agenda', 'multichannel' ); ?></button> <a href="<?php echo esc_url( $mine ); ?>"><?php esc_html_e( 'Meine Agenda ansehen', 'multichannel' ); ?></a></p>
-							<?php endif; ?>
-							<?php if ( '' !== (string) $p['talk_link'] ) : ?><a class="mc-pf-btn" href="<?php echo esc_url( $p['talk_link'] ); ?>" target="_blank" rel="noopener noreferrer nofollow"><?php echo esc_html( '' !== (string) $p['talk_link_label'] ? $p['talk_link_label'] : __( 'Downloads zum Vortrag', 'multichannel' ) ); ?></a><?php endif; ?>
+							<p class="mc-pf-card-kicker"><?php echo esc_html( count( $talks ) > 1 ? __( 'Vorträge', 'multichannel' ) : __( 'Vortrag', 'multichannel' ) ); ?></p>
+							<?php foreach ( $talks as $index => $entry ) : ?>
+								<div class="mc-pf-talk-entry">
+									<?php if ( '' !== $entry['title'] ) : ?><h2><?php echo esc_html( $entry['title'] ); ?></h2><?php endif; ?>
+									<?php if ( '' !== $entry['stage'] || '' !== $entry['time'] ) : ?>
+										<ul class="mc-pf-facts">
+											<?php if ( '' !== $entry['stage'] ) : ?><li><span><?php esc_html_e( 'Stage', 'multichannel' ); ?></span><strong><?php echo esc_html( $entry['stage'] ); ?></strong></li><?php endif; ?>
+											<?php if ( '' !== $entry['time'] ) : ?><li><span><?php esc_html_e( 'Zeit', 'multichannel' ); ?></span><strong><?php echo esc_html( $entry['time'] ); ?></strong></li><?php endif; ?>
+										</ul>
+									<?php endif; ?>
+									<?php if ( 0 === $index && '' !== trim( $tdesc ) ) : ?><div class="mc-pf-talk-desc"><?php echo MC_Profile_Text::html( $tdesc ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><?php endif; ?>
+									<?php if ( (int) $entry['sid'] ) : // Jeder bestätigte Programmpunkt bleibt einzeln merkbar.
+										if ( 0 === $index ) {
+											wp_enqueue_style( 'mc-program', MC_URL . 'assets/program.css', array(), MC_VERSION );
+											wp_enqueue_script( 'mc-myprogram', MC_URL . 'assets/myprogram.js', array(), MC_VERSION, true );
+											MC_Favs::script_config();
+										}
+										$mine = (string) MC_DB::setting( 'myprog_url', '/eigene-agenda-erstellen/' ); ?>
+										<p class="mc-pf-agenda"><button type="button" class="mc-star" data-id="<?php echo esc_attr( (int) $entry['sid'] ); ?>" aria-pressed="false">☆ <?php esc_html_e( 'Zur Agenda', 'multichannel' ); ?></button><?php if ( 0 === $index ) : ?> <a href="<?php echo esc_url( $mine ); ?>"><?php esc_html_e( 'Meine Agenda ansehen', 'multichannel' ); ?></a><?php endif; ?></p>
+									<?php endif; ?>
+									<?php if ( 0 === $index && '' !== (string) $p['talk_link'] ) : ?><a class="mc-pf-btn" href="<?php echo esc_url( $p['talk_link'] ); ?>" target="_blank" rel="noopener noreferrer nofollow"><?php echo esc_html( '' !== (string) $p['talk_link_label'] ? $p['talk_link_label'] : __( 'Downloads zum Vortrag', 'multichannel' ) ); ?></a><?php endif; ?>
+								</div>
+							<?php endforeach; ?>
 						</section>
 					<?php endif; ?>
-					<?php foreach ( $talk['more'] as $more ) : // weitere bestätigte Auftritte (Panel, zweiter Vortrag) ?>
-						<section class="mc-pf-talk-card">
-							<p class="mc-pf-card-kicker"><?php esc_html_e( 'Auch im Programm', 'multichannel' ); ?></p>
-							<h2><?php echo esc_html( $more['title'] ); ?></h2>
-							<?php if ( '' !== $more['stage'] || '' !== $more['time'] ) : ?>
-								<ul class="mc-pf-facts">
-									<?php if ( '' !== $more['stage'] ) : ?><li><span><?php esc_html_e( 'Stage', 'multichannel' ); ?></span><strong><?php echo esc_html( $more['stage'] ); ?></strong></li><?php endif; ?>
-									<?php if ( '' !== $more['time'] ) : ?><li><span><?php esc_html_e( 'Zeit', 'multichannel' ); ?></span><strong><?php echo esc_html( $more['time'] ); ?></strong></li><?php endif; ?>
-								</ul>
-							<?php endif; ?>
-							<p class="mc-pf-agenda"><button type="button" class="mc-star" data-id="<?php echo esc_attr( (int) $more['sid'] ); ?>" aria-pressed="false">☆ <?php esc_html_e( 'Zur Agenda', 'multichannel' ); ?></button></p>
-						</section>
-					<?php endforeach; ?>
 					<?php if ( '' !== trim( (string) $p['text'] ) ) : ?>
 						<div class="mc-pf-text"><?php echo MC_Profile_Text::html( (string) $p['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 					<?php endif; ?>

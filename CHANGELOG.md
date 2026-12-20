@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.16 – Vorträge im Speaker-Profil gruppieren
+
+- Mehrere bestätigte Programmpunkte erscheinen in einer gemeinsamen Karte „Vorträge“ mit Titel, Bühne, Zeit und jeweiliger Agenda-Aktion. Der zusätzliche Abschnitt „Auch im Programm“ entfällt.
+
 ## 1.7.15 – Programm auch für angekündigte Bühnen
 
 - Bühnen ohne veröffentlichte Programmpunkte erscheinen als eigener Tab bzw. eigene Karte mit einem Hinweis auf das kommende Programm.
