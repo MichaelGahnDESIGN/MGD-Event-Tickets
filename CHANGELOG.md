@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.7.15 – Programm auch für angekündigte Bühnen
+
+- Bühnen ohne veröffentlichte Programmpunkte erscheinen als eigener Tab bzw. eigene Karte mit einem Hinweis auf das kommende Programm.
+- Die Stages-Übersicht nutzt auf großen Bildschirmen die tatsächliche Bühnenanzahl (bis vier Spalten). Der Agenda-Builder zeigt bei einem leeren Bühnenfilter ebenfalls einen Hinweis.
+
 ## 1.7.14 – Zwei Messeplan-Schalter
 
 - Unter Messeplan lässt sich die Anzeige zentral aus- und einschalten: Menü, Buttons, integrierte Planbilder, Hinweise, Planabschnitt, Shortcodes und neue Mail-Links. Die Anreiseinformationen und Aussteller-CTA bleiben sichtbar.

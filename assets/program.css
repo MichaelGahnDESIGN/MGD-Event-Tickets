@@ -48,7 +48,8 @@
 .mc-prog.is-list .mc-prog-row{grid-template-columns:1fr;gap:2px}
 .mc-prog.is-list .mc-prog-head :is(h2,h3,h4){font-size:22px}
 @media(min-width:800px){.mc-prog.is-list{grid-template-columns:1fr 1fr;align-items:start}}
-@media(min-width:1200px){.mc-prog.is-list{grid-template-columns:repeat(4,minmax(0,1fr));width:min(1480px,94vw);margin-left:calc((100% - min(1480px,94vw)) / 2)}}
+@media(min-width:1200px){.mc-prog.is-list{grid-template-columns:repeat(var(--mc-stage-count,4),minmax(0,1fr));width:min(1480px,94vw);margin-left:calc((100% - min(1480px,94vw)) / 2)}}
+.mc-prog-empty{margin:12px 0 0;color:#fff;line-height:1.55}
 
 /* Speaker-Profil im Modal (speaker-modal.js) */
 html.mc-modal-open{overflow:hidden}

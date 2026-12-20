@@ -53,6 +53,10 @@
 		rows.forEach(function (s) { var k = s.start || '--'; if (!groups[k]) { groups[k] = []; keys.push(k); } groups[k].push(s); });
 		keys.sort();
 		list.textContent = '';
+		// Eine noch leere Bühne bleibt als Filter sichtbar, ohne buchbare Termine vorzutäuschen.
+		if (stage && !rows.length) {
+			list.appendChild(el('p', 'mc-ag-empty', 'Das Programm dieser Bühne folgt.'));
+		}
 		keys.forEach(function (k) {
 			var g = el('section', 'mc-ag-grp'), h = el('h4', 'mc-ag-time', k === '--' ? 'Ohne Zeit' : k + ' Uhr'); g.appendChild(h);
 			var box = el('div', 'mc-ag-cards');

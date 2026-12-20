@@ -19,9 +19,8 @@ class MC_Program_Front {
 				continue;
 			}
 			$rows = MC_Program::sessions( (int) $st['id'], 'live' );
-			if ( $rows ) {
-				$stages[] = array( $st, $rows );
-			}
+			// Eine angekündigte Bühne soll auch vor der Veröffentlichung ihrer Vorträge sichtbar sein.
+			$stages[] = array( $st, $rows );
 		}
 		if ( empty( $stages ) ) {
 			return '';
@@ -42,7 +41,7 @@ class MC_Program_Front {
 		$uid      = 'mcp' . ( ++$n );
 		ob_start();
 		?>
-		<div class="mc-prog<?php echo $tabs ? ' is-tabs' : ' is-list'; ?>" id="<?php echo esc_attr( $uid ); ?>">
+		<div class="mc-prog<?php echo $tabs ? ' is-tabs' : ' is-list'; ?>" id="<?php echo esc_attr( $uid ); ?>" style="--mc-stage-count:<?php echo esc_attr( min( 4, count( $stages ) ) ); ?>">
 			<?php if ( $tabs ) : ?>
 				<div class="mc-prog-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Stages', 'multichannel' ); ?>">
 					<?php foreach ( $stages as $i => $s ) : ?>
@@ -54,8 +53,11 @@ class MC_Program_Front {
 				<section class="mc-prog-box" <?php echo $tabs ? 'role="tabpanel" id="' . esc_attr( $uid . '-p' . $i ) . '" aria-labelledby="' . esc_attr( $uid . '-t' . $i ) . '"' . ( 0 === $i ? '' : ' hidden' ) : ''; ?> <?php echo '' !== $s[0]['color'] ? 'style="--mc-stage:' . esc_attr( $s[0]['color'] ) . '"' : ''; ?>>
 					<header class="mc-prog-head">
 						<h<?php echo (int) $hl; ?>><?php echo esc_html( $s[0]['name'] ); ?></h<?php echo (int) $hl; ?>>
-						<?php if ( '' !== $s[0]['hours'] ) : ?><span><?php echo esc_html( $s[0]['hours'] ); ?></span><?php endif; ?>
+						<?php if ( ! empty( $s[1] ) && '' !== $s[0]['hours'] ) : ?><span><?php echo esc_html( $s[0]['hours'] ); ?></span><?php endif; ?>
 					</header>
+					<?php if ( empty( $s[1] ) ) : ?>
+						<p class="mc-prog-empty"><?php esc_html_e( 'Das Programm dieser Bühne folgt.', 'multichannel' ); ?></p>
+					<?php else : ?>
 					<ul class="mc-prog-list">
 						<?php foreach ( $s[1] as $row ) : ?>
 							<?php $who = MC_Profile_Session::who_html( $row ); ?>
@@ -75,6 +77,7 @@ class MC_Program_Front {
 							</li>
 						<?php endforeach; ?>
 					</ul>
+					<?php endif; ?>
 				</section>
 			<?php endforeach; ?>
 			<?php if ( $stars ) : ?><p class="mc-prog-bar" id="mc-prog-bar" hidden><span class="mc-prog-count"></span><a class="mc-prog-btn" href="<?php echo esc_url( $mine ); ?>"><?php esc_html_e( 'Mein Programm ansehen', 'multichannel' ); ?></a></p><?php endif; ?>
