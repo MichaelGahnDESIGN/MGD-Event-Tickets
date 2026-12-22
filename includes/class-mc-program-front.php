@@ -28,8 +28,12 @@ class MC_Program_Front {
 		wp_enqueue_style( 'mc-program', MC_URL . 'assets/program.css', array(), MC_VERSION );
 		MC_Profile_Session::enqueue_modal();
 		$tabs = ( 'list' !== $a['layout'] && count( $stages ) > 1 );
+		$compact = 'list' === $a['layout'];
 		if ( $tabs ) {
 			wp_enqueue_script( 'mc-program', MC_URL . 'assets/program.js', array(), MC_VERSION, true );
+		}
+		if ( $compact ) {
+			wp_enqueue_script( 'mc-program-details', MC_URL . 'assets/program-details.js', array(), MC_VERSION, true );
 		}
 		$stars = ( '0' !== (string) $a['merken'] );
 		if ( $stars ) {
@@ -41,7 +45,7 @@ class MC_Program_Front {
 		$uid      = 'mcp' . ( ++$n );
 		ob_start();
 		?>
-		<div class="mc-prog<?php echo $tabs ? ' is-tabs' : ' is-list'; ?>" id="<?php echo esc_attr( $uid ); ?>" style="--mc-stage-count:<?php echo esc_attr( min( 4, count( $stages ) ) ); ?>">
+		<div class="mc-prog<?php echo $tabs ? ' is-tabs' : ' is-list'; ?><?php echo $compact ? ' is-compact' : ''; ?>" id="<?php echo esc_attr( $uid ); ?>" style="--mc-stage-count:<?php echo esc_attr( min( 4, count( $stages ) ) ); ?>">
 			<?php if ( $tabs ) : ?>
 				<div class="mc-prog-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Stages', 'multichannel' ); ?>">
 					<?php foreach ( $stages as $i => $s ) : ?>
@@ -67,7 +71,10 @@ class MC_Program_Front {
 									<?php if ( '' !== $who ) : ?><span class="mc-prog-who">(<?php echo $who; // phpcs:ignore WordPress.Security.EscapeOutput -- who_html escaped ?>)</span><?php endif; ?>
 									<strong class="mc-prog-title"><?php echo esc_html( $row['title'] ); ?></strong>
 									<?php if ( '' !== $row['note'] ) : ?><em class="mc-prog-note"><?php echo esc_html( $row['note'] ); ?></em><?php endif; ?>
-									<?php if ( '' !== $row['description'] ) : ?><p class="mc-prog-desc"><?php echo esc_html( $row['description'] ); ?></p><?php endif; ?>
+									<?php if ( '' !== trim( (string) $row['description'] ) ) : ?>
+										<p class="mc-prog-desc"><?php echo esc_html( $row['description'] ); ?></p>
+										<?php if ( $compact ) : ?><button type="button" class="mc-prog-more" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $uid . '-details' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s session title */ __( 'Mehr lesen: %s', 'multichannel' ), $row['title'] ) ); ?>" hidden><?php esc_html_e( 'Mehr lesen', 'multichannel' ); ?> <span aria-hidden="true">↗</span></button><?php endif; ?>
+									<?php endif; ?>
 									<?php $spk_links = array_values( array_filter( MC_Profile_Session::who_links( $row ), static fn( $l ) => '' !== $l[1] ) ); $star = $stars && 'break' !== $row['kind']; ?>
 									<?php if ( $star || $spk_links ) : ?><div class="mc-prog-acts">
 										<?php if ( $star ) : ?><button type="button" class="mc-star" data-id="<?php echo esc_attr( (int) $row['id'] ); ?>" aria-pressed="false">☆ <?php esc_html_e( 'Zur Agenda', 'multichannel' ); ?></button><?php endif; ?>
@@ -80,6 +87,18 @@ class MC_Program_Front {
 					<?php endif; ?>
 				</section>
 			<?php endforeach; ?>
+			<?php if ( $compact ) : ?>
+				<dialog class="mc-prog-details" id="<?php echo esc_attr( $uid . '-details' ); ?>" aria-labelledby="<?php echo esc_attr( $uid . '-details-title' ); ?>">
+					<div class="mc-prog-details-in">
+						<button type="button" class="mc-prog-details-close" aria-label="<?php esc_attr_e( 'Schließen', 'multichannel' ); ?>" autofocus>×</button>
+						<p class="mc-prog-details-label"><?php esc_html_e( 'Programmpunkt', 'multichannel' ); ?></p>
+						<h2 class="mc-prog-details-title" id="<?php echo esc_attr( $uid . '-details-title' ); ?>"></h2>
+						<p class="mc-prog-details-meta"></p>
+						<p class="mc-prog-details-speaker"></p>
+						<div class="mc-prog-details-text"></div>
+					</div>
+				</dialog>
+			<?php endif; ?>
 			<?php if ( $stars ) : ?><p class="mc-prog-bar" id="mc-prog-bar" hidden><span class="mc-prog-count"></span><a class="mc-prog-btn" href="<?php echo esc_url( $mine ); ?>"><?php esc_html_e( 'Mein Programm ansehen', 'multichannel' ); ?></a></p><?php endif; ?>
 		</div>
 		<?php

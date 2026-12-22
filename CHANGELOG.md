@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.18 – Kompakte Programmliste
+
+- In der Stages-Listenansicht werden längere Vortragsbeschreibungen nach zwei Zeilen gekürzt. „Mehr lesen“ öffnet den vollständigen Text mit Titel, Bühne, Zeit und Speaker im bedienbaren Dialog. Kurze Texte bleiben vollständig sichtbar.
+
 ## 1.7.17 – Interne Speaker-Kontaktadresse
 
 - Optionales E-Mail-Feld in der Speaker-Verwaltung, unabhängig vom Login-Konto. Die Adresse bleibt in einer eigenen Tabelle und ist nur für berechtigte Team-Konten im Backend sichtbar.
