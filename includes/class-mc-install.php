@@ -25,6 +25,9 @@ class MC_Install {
 			}
 		}
 		self::create_tables();
+		if ( ! MC_Speaker_Contact::table_exists() ) {
+			wp_die( esc_html__( 'Die Tabelle für interne Speaker-Kontaktdaten konnte nicht angelegt werden.', 'multichannel' ) );
+		}
 		self::profiles_user_key();
 		self::schedule();
 		MC_Caps::add_roles();
@@ -97,6 +100,11 @@ class MC_Install {
 			}
 		}
 		self::create_tables();
+		if ( (int) $old < 38 && ! MC_Speaker_Contact::table_exists() ) {
+			// Bei einem vorübergehenden Datenbankfehler bleibt die alte Version bestehen und die Migration wird erneut versucht.
+			delete_option( 'mc_upgrade_lock' );
+			return;
+		}
 		if ( (int) $old < 36 && class_exists( 'MC_Profile_Session' ) ) { // Vorträge aus Profilen als Vorschläge ins Programm (Entwurf, nichts wird öffentlich)
 			MC_Profile_Session::backfill();
 		}
@@ -214,7 +222,7 @@ class MC_Install {
 
 	public static function table_names(): array {
 		global $wpdb;
-		$names = array( 'tickets', 'checkins', 'stages', 'sessions', 'speakers', 'session_speaker', 'packages', 'partners', 'badge_templates', 'consents', 'audit_log', 'waitlist', 'profiles', 'invites' );
+		$names = array( 'tickets', 'checkins', 'stages', 'sessions', 'speakers', 'session_speaker', 'packages', 'partners', 'badge_templates', 'consents', 'audit_log', 'waitlist', 'profiles', 'speaker_contacts', 'invites' );
 		$out   = array();
 		foreach ( $names as $n ) {
 			$out[ $n ] = $wpdb->prefix . 'mc_' . $n;
@@ -422,6 +430,14 @@ class MC_Install {
 			KEY slug (slug),
 			KEY partner_id (partner_id),
 			KEY speaker_id (speaker_id)
+		) $c;";
+
+		// Die interne Kontaktadresse gehört bewusst nicht zu den öffentlichen Profildaten.
+		$sql[] = "CREATE TABLE {$t['speaker_contacts']} (
+			profile_id bigint(20) unsigned NOT NULL,
+			email varchar(254) NOT NULL,
+			PRIMARY KEY  (profile_id),
+			KEY email (email(191))
 		) $c;";
 
 		$sql[] = "CREATE TABLE {$t['invites']} (

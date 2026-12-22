@@ -10,6 +10,7 @@ class MC_Profiles {
 	public static function init(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'eraser' ) );
+		MC_Speaker_Contact::init();
 	}
 
 	// Social Media: key => [Name, Domain]
@@ -410,7 +411,10 @@ class MC_Profiles {
 				wp_delete_attachment( $att, true );
 			}
 		}
-		$wpdb->delete( MC_DB::t( 'profiles' ), array( 'id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$deleted = $wpdb->delete( MC_DB::t( 'profiles' ), array( 'id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( false !== $deleted ) {
+			MC_Speaker_Contact::remove_profile( $id );
+		}
 		if ( $with_user && (int) $p['user_id'] ) {
 			$u = get_userdata( (int) $p['user_id'] );
 			if ( $u && self::role_of( $u ) ) {

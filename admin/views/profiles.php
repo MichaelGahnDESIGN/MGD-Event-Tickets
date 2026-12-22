@@ -21,6 +21,7 @@ $speakers = MC_Program::speakers();
 $partners = MC_Partners::all( array() );
 $invites  = array_values( array_filter( MC_Invites::rows(), static fn( $r ) => $r['kind'] === $only ) );
 $profiles = MC_Profiles::all( $only );
+$contacts = $is_spk ? MC_Speaker_Contact::all() : array();
 $stat     = array( 'open' => __( 'an', 'multichannel' ), 'used' => __( 'benutzt', 'multichannel' ), 'off' => __( 'aus', 'multichannel' ) );
 $help     = '<p>' . esc_html__( 'So läuft es: Speaker kannst du hier selbst anlegen oder per E-Mail einladen. Wer eingeladen wird, legt über den persönlichen Link ein Konto an und füllt sein Profil auf der Website aus (erst als Entwurf). Du schaust es an und veröffentlichst. Aus den veröffentlichten Speakern entstehen die Speaker-Übersicht und die einzelnen Speaker-Seiten automatisch.', 'multichannel' ) . '</p>';
 ?>

@@ -100,11 +100,18 @@ class MC_Speaker_Admin {
 		);
 		MC_Profiles::set_published( $id, ! empty( $_POST['published'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$err  = '';
+		if ( isset( $_POST['internal_contact_email'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- guard() prüft Rechte und Nonce.
+			$saved = MC_Speaker_Contact::save( $id, wp_unslash( $_POST['internal_contact_email'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Validierung im Speicherdienst.
+			if ( is_wp_error( $saved ) ) {
+				$err = $saved->get_error_message();
+			}
+		}
 		$mail = isset( $_POST['account_mail'] ) ? sanitize_email( wp_unslash( $_POST['account_mail'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! empty( $_POST['account_unlink'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			MC_Profile_Account::unlink( $id );
 		} elseif ( '' !== $mail ) {
-			$err = MC_Profile_Account::assign( $id, MC_Profiles::SPEAKER, $mail );
+			$account_err = MC_Profile_Account::assign( $id, MC_Profiles::SPEAKER, $mail );
+			$err = trim( $err . ' ' . $account_err );
 		}
 		if ( $long ) {
 			$err .= ( '' !== $err ? ' ' : '' ) . sprintf( __( 'Der Text ist länger als %d Zeichen (ohne Formatierung) und wurde nicht geändert.', 'multichannel' ), MC_Profile_Text::MAX );

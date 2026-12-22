@@ -17,6 +17,7 @@ wp_enqueue_media();
 		<input type="hidden" name="action" value="mc_spk_save"><input type="hidden" name="id" value="<?php echo (int) $p['id']; ?>"><?php wp_nonce_field( 'mc_spk_save' ); ?>
 		<p><label><strong><?php esc_html_e( 'Name', 'multichannel' ); ?> *</strong><br><input type="text" name="name" class="large-text" value="<?php echo esc_attr( $p['name'] ); ?>" required maxlength="120"></label></p>
 		<p><label><strong><?php esc_html_e( 'Firma', 'multichannel' ); ?></strong><br><input type="text" name="company" class="large-text" value="<?php echo esc_attr( $p['company'] ); ?>" maxlength="120"></label></p>
+		<p><label><strong><?php esc_html_e( 'Kontakt-E-Mail (intern)', 'multichannel' ); ?></strong><br><input type="email" name="internal_contact_email" class="large-text" maxlength="254" autocomplete="off" value="<?php echo esc_attr( MC_Speaker_Contact::get( (int) $p['id'] ) ); ?>"></label><br><span class="description"><?php esc_html_e( 'Optional. Nur für das Veranstaltungsteam im Backend sichtbar. Beim Speichern wird weder ein Konto angelegt noch eine Einladung verschickt.', 'multichannel' ); ?></span></p>
 		<div class="mc-mail-media">
 			<div><strong><?php esc_html_e( 'Foto', 'multichannel' ); ?></strong><br>
 				<img src="<?php echo esc_url( $img( $p['photo_id'] ) ); ?>" id="mc-ph-prev" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:50%;<?php echo $p['photo_id'] ? '' : 'display:none'; ?>">

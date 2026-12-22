@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.7.17 – Interne Speaker-Kontaktadresse
+
+- Optionales E-Mail-Feld in der Speaker-Verwaltung, unabhängig vom Login-Konto. Die Adresse bleibt in einer eigenen Tabelle und ist nur für berechtigte Team-Konten im Backend sichtbar.
+- Kontaktadresse kann in der Übersicht gesucht und beim Bearbeiten geändert oder geleert werden. Keine automatische Einladung oder Registrierung. Profil-Löschung und WordPress-Datenschutzanfragen berücksichtigen die Adresse.
+
 ## 1.7.16 – Vorträge im Speaker-Profil gruppieren
 
 - Mehrere bestätigte Programmpunkte erscheinen in einer gemeinsamen Karte „Vorträge“ mit Titel, Bühne, Zeit und jeweiliger Agenda-Aktion. Der zusätzliche Abschnitt „Auch im Programm“ entfällt.

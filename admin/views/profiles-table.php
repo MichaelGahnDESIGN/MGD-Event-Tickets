@@ -12,7 +12,7 @@ $empty_txt = array(
 	<section class="mc-card mc-pf-pane" data-pane="<?php echo esc_attr( $pane ); ?>"<?php echo 'profiles' === $pane ? '' : ' hidden'; ?>>
 		<?php if ( empty( $list ) ) : ?><p class="mc-muted"><?php echo esc_html( $empty_txt[ $pane ] ); ?></p><?php else : ?>
 		<table class="widefat striped mc-pf-tbl"><thead><tr>
-			<th data-sort="0"><?php esc_html_e( 'Name', 'multichannel' ); ?></th><th data-sort="1"><?php esc_html_e( 'Art', 'multichannel' ); ?></th><th data-sort="2"><?php esc_html_e( 'Konto-E-Mail', 'multichannel' ); ?></th><th data-sort="3"><?php esc_html_e( 'Vortrag', 'multichannel' ); ?></th><th data-sort="4"><?php esc_html_e( 'Status', 'multichannel' ); ?></th><th></th></tr></thead><tbody>
+			<th data-sort="0"><?php esc_html_e( 'Name', 'multichannel' ); ?></th><th data-sort="1"><?php esc_html_e( 'Art', 'multichannel' ); ?></th><th data-sort="2"><?php echo esc_html( $is_spk ? __( 'Kontakt / Konto-E-Mail', 'multichannel' ) : __( 'Konto-E-Mail', 'multichannel' ) ); ?></th><th data-sort="3"><?php esc_html_e( 'Vortrag', 'multichannel' ); ?></th><th data-sort="4"><?php esc_html_e( 'Status', 'multichannel' ); ?></th><th></th></tr></thead><tbody>
 		<?php
 		$mark = isset( $_GET['pruefen'] ) ? absint( $_GET['pruefen'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		$wait_ids = array_map( 'intval', array_column( MC_Profile_Notify::waiting_profiles(), 'id' ) );
@@ -20,15 +20,16 @@ $empty_txt = array(
 			$page = MC_Profiles::SPEAKER === $p['kind'] || 'profile' === $p['mode'];
 			$u    = (int) $p['user_id'] ? get_userdata( (int) $p['user_id'] ) : null;
 			$mail = $u ? (string) $u->user_email : '';
+			$contact = MC_Profiles::SPEAKER === $p['kind'] ? (string) ( $contacts[ (int) $p['id'] ] ?? '' ) : '';
 			$st   = empty( $p['published'] ) ? 'draft' : ( ! empty( $p['visible'] ) ? 'published' : 'hidden' );
 			$lbl  = array( 'draft' => __( 'Entwurf', 'multichannel' ), 'published' => __( 'veröffentlicht', 'multichannel' ), 'hidden' => __( 'ausgeblendet', 'multichannel' ) );
 			$talk = trim( $p['talk_title'] . ' ' . $p['talk_stage'] . ' ' . $p['talk_time'] );
 			?>
-			<tr <?php echo 'profiles' === $pane ? 'id="mc-pf-' . (int) $p['id'] . '"' : ''; ?> <?php echo $mark === (int) $p['id'] || in_array( (int) $p['id'], $wait_ids, true ) ? 'class="mc-pf-mark"' : ''; ?> data-kind="<?php echo esc_attr( $p['kind'] ); ?>" data-status="<?php echo esc_attr( $st ); ?>" data-q="<?php echo esc_attr( mb_strtolower( $p['name'] . ' ' . $p['company'] . ' ' . $mail . ' ' . $talk ) ); ?>">
+			<tr <?php echo 'profiles' === $pane ? 'id="mc-pf-' . (int) $p['id'] . '"' : ''; ?> <?php echo $mark === (int) $p['id'] || in_array( (int) $p['id'], $wait_ids, true ) ? 'class="mc-pf-mark"' : ''; ?> data-kind="<?php echo esc_attr( $p['kind'] ); ?>" data-status="<?php echo esc_attr( $st ); ?>" data-q="<?php echo esc_attr( mb_strtolower( $p['name'] . ' ' . $p['company'] . ' ' . $mail . ' ' . $contact . ' ' . $talk ) ); ?>">
 				<td data-v="<?php echo esc_attr( mb_strtolower( $p['name'] ) ); ?>"><strong><?php echo esc_html( $p['name'] ); ?></strong><?php echo '' !== $p['company'] && $p['company'] !== $p['name'] ? '<br><small>' . esc_html( $p['company'] ) . '</small>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<br><small><?php echo $page ? '<a href="' . esc_url( MC_Profiles::url( $p ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Profilseite ansehen', 'multichannel' ) . '</a>' : esc_html__( 'nur Link zur Website', 'multichannel' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></small></td>
 				<td><?php echo esc_html( $kinds[ $p['kind'] ] ?? '' ); ?></td>
-				<td><?php echo esc_html( $mail ); ?></td>
+				<td data-v="<?php echo esc_attr( mb_strtolower( '' !== $contact ? $contact : $mail ) ); ?>"><?php if ( '' !== $contact ) : ?><small><?php esc_html_e( 'Kontakt (intern)', 'multichannel' ); ?></small><br><?php echo esc_html( $contact ); ?><?php if ( '' !== $mail ) : ?><br><small><?php esc_html_e( 'Konto', 'multichannel' ); ?></small><br><?php endif; ?><?php endif; ?><?php echo esc_html( $mail ); ?></td>
 				<td data-v="<?php echo esc_attr( mb_strtolower( $talk ) ); ?>"><?php echo '' !== $p['talk_title'] ? '<strong>' . esc_html( $p['talk_title'] ) . '</strong><br>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?><small><?php echo esc_html( trim( $p['talk_stage'] . ( '' !== $p['talk_stage'] && '' !== $p['talk_time'] ? ' · ' : '' ) . $p['talk_time'] ) ); ?></small></td>
 				<td data-v="<?php echo esc_attr( $st ); ?>"><span class="mc-badge is-<?php echo esc_attr( $st ); ?>"><?php echo esc_html( $lbl[ $st ] ); ?></span><?php echo in_array( (int) $p['id'], $wait_ids, true ) ? '<br><small><strong>' . esc_html__( 'wartet auf deine Freigabe', 'multichannel' ) . '</strong></small>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<?php $chg = MC_Profiles::pending_changes( $p ); if ( MC_Profiles::has_pending( $p ) ) : ?><br><small><?php echo esc_html( __( 'Geändert:', 'multichannel' ) . ' ' . ( $chg ? implode( ', ', $chg ) : __( 'Kleinigkeiten', 'multichannel' ) ) ); ?>. <?php esc_html_e( 'Online ist noch die alte Version.', 'multichannel' ); ?></small><?php endif; ?></td>

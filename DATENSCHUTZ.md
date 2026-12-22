@@ -48,6 +48,7 @@ Einen Textvorschlag liefert auch das Plugin selbst (WordPress-Datenschutz-Leitfa
 | Eigene Tabelle Check-ins | Ticket, Ergebnis, scannendes Konto, Zeit | bleibt |
 | Eigene Tabellen Warteliste, Einwilligungen, Einladungen | siehe oben. Einwilligungen mit verschlüsselter Prüfsumme statt E-Mail-Adresse | bleibt |
 | Eigene Tabellen Profile, Referenten, Partner, Programm | Namen, Texte, Bilder, Links | bleibt |
+| Eigene Tabelle `mc_speaker_contacts` | Optionale interne Speaker-Kontakt-E-Mail mit Profil-ID, getrennt von öffentlichen Profilen und Benutzerkonten | bleibt |
 | Eigene Tabelle Zugriffsprotokoll | Konto, Aktion, Objekt, Zeit. Löschen älter als 365 Tage nur per Klick | bleibt |
 | WooCommerce-Bestellung | Teilnehmerangaben aus der Kasse, Essenswahl, Unternehmer-Bestätigung | bleibt |
 | Benutzerkonto | gemerkte Programmpunkte, Profil-Einstellungen, Zeitpunkte von Einwilligung und Hinweis-Mails | bleibt |
@@ -56,6 +57,8 @@ Einen Textvorschlag liefert auch das Plugin selbst (WordPress-Datenschutz-Leitfa
 Beim Löschen entfernt das Plugin nur ein gespeichertes GitHub-Token und den Update-Zwischenspeicher. **Alle Teilnehmer- und Bestelldaten bleiben absichtlich erhalten.** Wer sie loswerden will, muss sie selbst löschen.
 
 **Auskunft und Löschung:** Unter WordPress "Werkzeuge" (Personenbezogene Daten exportieren oder löschen) sind Tickets, Teilnehmer, Einwilligungen und gemerkte Programmpunkte angebunden. Prüfe selbst, ob Profile und weitere Angaben vollständig erfasst sind.
+
+Die interne Speaker-Kontaktadresse dient der organisatorischen Kontaktpflege. Nur berechtigte Team-Konten können sie im Backend sehen und ändern. Sie wird beim Leeren des Feldes, beim Löschen des Profils oder einer bestätigten WordPress-Löschanfrage zur Adresse entfernt; der WordPress-Datenschutzexport berücksichtigt sie auch ohne Benutzerkonto. Der Verantwortliche prüft die erforderliche Aufbewahrungsdauer. Die Adresse löst weder Versand noch Anmeldung aus.
 
 **CSV- und PDF-Dateien:** Was du herunterlädst (Listen, Namensschilder, Protokoll), liegt danach auf deinem Gerät. Dort musst du selbst löschen.
 
