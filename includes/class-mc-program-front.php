@@ -73,7 +73,7 @@ class MC_Program_Front {
 									<?php if ( '' !== $row['note'] ) : ?><em class="mc-prog-note"><?php echo esc_html( $row['note'] ); ?></em><?php endif; ?>
 									<?php if ( '' !== trim( (string) $row['description'] ) ) : ?>
 										<p class="mc-prog-desc"><?php echo esc_html( $row['description'] ); ?></p>
-										<?php if ( $compact ) : ?><button type="button" class="mc-prog-more" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $uid . '-details' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s session title */ __( 'Mehr lesen: %s', 'multichannel' ), $row['title'] ) ); ?>" hidden><?php esc_html_e( 'Mehr lesen', 'multichannel' ); ?> <span aria-hidden="true">↗</span></button><?php endif; ?>
+										<?php if ( $compact ) : ?><button type="button" class="mc-prog-more" aria-haspopup="dialog" aria-controls="<?php echo esc_attr( $uid . '-details' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s session title */ __( 'Mehr lesen: %s', 'multichannel' ), $row['title'] ) ); ?>" hidden><?php esc_html_e( 'Mehr lesen …', 'multichannel' ); ?></button><?php endif; ?>
 									<?php endif; ?>
 									<?php $spk_links = array_values( array_filter( MC_Profile_Session::who_links( $row ), static fn( $l ) => '' !== $l[1] ) ); $star = $stars && 'break' !== $row['kind']; ?>
 									<?php if ( $star || $spk_links ) : ?><div class="mc-prog-acts">

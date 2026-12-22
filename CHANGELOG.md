@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.19 – Dezentere Vortragsdetails
+
+- „Mehr lesen …“ als schlichten Textlink ohne Pfeil und mit normaler Schriftstärke gestalten.
+
 ## 1.7.18 – Kompakte Programmliste
 
 - In der Stages-Listenansicht werden längere Vortragsbeschreibungen nach zwei Zeilen gekürzt. „Mehr lesen“ öffnet den vollständigen Text mit Titel, Bühne, Zeit und Speaker im bedienbaren Dialog. Kurze Texte bleiben vollständig sichtbar.

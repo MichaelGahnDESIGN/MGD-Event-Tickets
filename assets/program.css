@@ -53,7 +53,8 @@
 
 /* Zwei Zeilen Vorschau erst aktivieren, wenn die vollständige Beschreibung im Dialog verfügbar ist. */
 .mc-prog.is-compact.has-details .mc-prog-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45}
-.mc-prog-more{align-self:flex-start;border:0;background:transparent;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:4px 0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mc-prog-more{align-self:flex-start;border:0;background:transparent;color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.55);text-underline-offset:3px;padding:4px 0;font:inherit;font-size:13px;font-weight:400;cursor:pointer}
+.mc-prog-more:hover{ text-decoration-color:currentColor }
 .mc-prog-more[hidden],.mc-prog-details:not([open]){display:none!important}
 .mc-prog-more:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
 .mc-prog-details{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:0;border-radius:20px;background:#fff;color:var(--mc-dark,#12111d);box-shadow:0 24px 70px rgba(0,0,0,.4);overscroll-behavior:contain}
