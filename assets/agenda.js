@@ -53,13 +53,30 @@
 		rows.forEach(function (s) { var k = s.start || '--'; if (!groups[k]) { groups[k] = []; keys.push(k); } groups[k].push(s); });
 		keys.sort();
 		list.textContent = '';
+		// Jede Bühne belegt bei allen Uhrzeiten dieselbe Spalte, auch wenn sie gerade keinen Vortrag hat.
+		var columns = stage ? [stage] : cfg.stages.map(function (s) { return s.name; });
+		// Auch Programmpunkte ohne zugeordnete Bühne müssen weiterhin auswählbar bleiben.
+		rows.forEach(function (s) { if (columns.indexOf(s.stage) === -1) { columns.push(s.stage); } });
+		list.style.setProperty('--mc-ag-columns', Math.max(1, columns.length));
+		if (!stage && columns.length > 1) {
+			var headings = el('div', 'mc-ag-column-headings');
+			columns.forEach(function (name) { headings.appendChild(el('div', 'mc-ag-column-heading', name || 'Ohne Bühne')); });
+			list.appendChild(headings);
+		}
 		// Eine noch leere Bühne bleibt als Filter sichtbar, ohne buchbare Termine vorzutäuschen.
 		if (stage && !rows.length) {
 			list.appendChild(el('p', 'mc-ag-empty', 'Das Programm dieser Bühne folgt.'));
 		}
 		keys.forEach(function (k) {
 			var g = el('section', 'mc-ag-grp'), h = el('h4', 'mc-ag-time', k === '--' ? 'Ohne Zeit' : k + ' Uhr'); g.appendChild(h);
-			var box = el('div', 'mc-ag-cards');
+			var box = el('div', 'mc-ag-cards'), slots = new Map();
+			// Mehrere Programmpunkte mit gleicher Startzeit stehen innerhalb ihrer Bühne untereinander.
+			columns.forEach(function (name) {
+				var slot = el('div', 'mc-ag-stage-slot');
+				slot.dataset.stage = name;
+				slots.set(name, slot);
+				box.appendChild(slot);
+			});
 			groups[k].forEach(function (s) {
 				var on = sel.indexOf(s.id) > -1, bad = on && sel.some(function (i) { return clash(s, byId[i]); });
 				var c = el('button', 'mc-ag-card' + (on ? ' is-on' : '') + (bad ? ' is-bad' : '')); c.type = 'button'; c.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -75,7 +92,7 @@
 					if (i > -1) { a.splice(i, 1); } else { a.push(s.id); }
 					save(a); draw();
 				});
-				box.appendChild(c);
+				slots.get(s.stage).appendChild(c);
 			});
 			g.appendChild(box); list.appendChild(g);
 		});

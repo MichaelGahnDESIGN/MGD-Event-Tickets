@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.20 – Feste Bühnenspalten in der Agenda
+
+- In der Agenda bleiben alle Termine ihrer Bühne zugeordnet. Gleichzeitige Programmpunkte derselben Bühne stehen untereinander. Auf schmalen Bildschirmen wird die Agenda chronologisch untereinander dargestellt.
+
 ## 1.7.19 – Dezentere Vortragsdetails
 
 - „Mehr lesen …“ als schlichten Textlink ohne Pfeil und mit normaler Schriftstärke gestalten.
