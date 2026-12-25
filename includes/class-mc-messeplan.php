@@ -104,7 +104,7 @@ class MC_Messeplan {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
 		$_FILES['messeplan']['name'] = self::new_name();
-		$title = sprintf( 'Messeplan %1$s %2$s (Stand %3$s)', MC_Event::name(), MC_Event::year(), wp_date( 'd.m.Y' ) );
+		$title = sprintf( 'Messeplan %1$s (Stand %2$s)', MC_Event::name_year(), wp_date( 'd.m.Y' ) );
 		$id = media_handle_upload( 'messeplan', 0, array( 'post_title' => $title ), array( 'test_form' => false, 'mimes' => array( 'pdf' => 'application/pdf' ) ) );
 		if ( is_wp_error( $id ) ) {
 			MC_Actions::flash( 'error', __( 'Die PDF konnte nicht gespeichert werden: ', 'multichannel' ) . $id->get_error_message() );

@@ -70,7 +70,7 @@
 			m.font = '700 32px ' + F;
 			return { s: s, tl: tl, who: who, h: 38 + tl.length * 40 + (who ? 34 : 0) + 14 };
 		});
-		var head = 360, foot = 210, gap = 18, H = head + foot, i;
+		var headerHeight = 360, foot = 210, gap = 18, H = headerHeight + foot, i;
 		layout.forEach(function (l) { H += l.h + gap; });
 		var c = document.createElement('canvas'); c.width = W; c.height = Math.min(H, 7000);
 		var x = c.getContext('2d');
@@ -82,7 +82,7 @@
 		x.fillStyle = r1; x.fillRect(0, 0, W, 900);
 		var r2 = x.createRadialGradient(W - 80, H - 120, 0, W - 80, H - 120, 620); r2.addColorStop(0, 'rgba(110,60,200,.38)'); r2.addColorStop(1, 'rgba(110,60,200,0)');
 		x.fillStyle = r2; x.fillRect(0, H - 900, W, 900);
-		net(x, 0, 0, W, head - 20, 7, 26);
+		net(x, 0, 0, W, headerHeight - 20, 7, 26);
 		net(x, 0, H - foot, W, foot, 11, 14);
 
 		x.textBaseline = 'alphabetic';
@@ -92,16 +92,19 @@
 		x.fillText(o.name ? ('AGENDA VON ' + o.name).toUpperCase() : 'MEINE AGENDA', PAD, 112);
 		if (x.letterSpacing !== undefined) { x.letterSpacing = '0px'; }
 		// Name der Messe: endet er auf "day" wird der Teil heller (wie das Logo), sonst alles pink
-		var nm = ev.name || 'Event', tail = /day$/i.test(nm) ? nm.slice(-3) : '', head = tail ? nm.slice(0, -3) : nm;
-		x.font = '700 96px ' + F; x.fillStyle = mcC('primary', '#d9076d'); x.fillText(head, PAD, 214);
-		var w1 = x.measureText(head).width; x.fillStyle = '#ececf4'; x.fillText(tail, PAD + w1, 214);
-		var w2 = x.measureText(tail).width; x.fillStyle = '#fff'; x.font = '700 96px ' + F; x.fillText(' ' + (ev.year || ''), PAD + w1 + w2, 214);
+		var nm = ev.name || 'Event', tail = /day$/i.test(nm) ? nm.slice(-3) : '', prefix = tail ? nm.slice(0, -3) : nm;
+		x.font = '700 96px ' + F; x.fillStyle = mcC('primary', '#d9076d'); x.fillText(prefix, PAD, 214);
+		var w1 = x.measureText(prefix).width; x.fillStyle = '#ececf4'; x.fillText(tail, PAD + w1, 214);
+		if (ev.year) {
+			var w2 = x.measureText(tail).width; x.fillStyle = '#fff'; x.font = '700 96px ' + F; x.fillText(' ' + ev.year, PAD + w1 + w2, 214);
+		}
 		x.fillStyle = '#c9c9d8'; x.font = '400 31px ' + F;
 		x.fillText((ev.date || '') + '  ·  ' + (ev.loc || ''), PAD, 272);
 		x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(PAD, 312, W - PAD * 2, 2);
 
 		// Vorträge
-		var y = head;
+		// Die Karten beginnen unter dem Kopf. Der Markenname ist kein Zahlenwert.
+		var y = headerHeight;
 		layout.forEach(function (l) {
 			var s = l.s;
 			rr(x, PAD - 20, y, W - PAD * 2 + 40, l.h, 24); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill();

@@ -31,6 +31,10 @@ class MC_Event {
 
 	public static function hashtags(): string {
 		$tags = array( ltrim( self::short(), '#' ), preg_replace( '/\s+/', '', self::name() ) );
+		// Bei identischem Kurznamen hat der konfigurierte Hashtag Vorrang.
+		if ( '' !== $tags[0] && 0 === strcasecmp( $tags[0], str_replace( '-', '', $tags[1] ) ) ) {
+			return '#' . $tags[0];
+		}
 		return implode( ' ', array_map( static fn( $x ) => '#' . $x, array_filter( $tags, 'strlen' ) ) ); // leere weg
 	}
 
@@ -49,7 +53,12 @@ class MC_Event {
 
 	// Name + Jahr, z. B. "Messe 2027"
 	public static function name_year(): string {
-		return self::name() . ' ' . self::year();
+		return trim( self::name() . ' ' . self::title_year() );
+	}
+
+	// Die Ausgabe kann die Jahreszahl auf Datumsangaben beschränken.
+	public static function title_year(): string {
+		return get_option( 'mc_event_year_in_title', '1' ) ? self::year() : '';
 	}
 
 	// Ende der Veranstaltung + 1 Tag: danach keine Erinnerungsmails mehr

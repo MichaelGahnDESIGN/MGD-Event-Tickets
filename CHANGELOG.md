@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.7.21 – Agenda-Bild und Schreibweise des Veranstaltungsnamens
+
+- Die Vortragskarten werden im PNG wieder unterhalb des Kopfbereichs gezeichnet. Der Text des Veranstaltungsnamens und die Höhe des Kopfes haben getrennte Variablen.
+- Mit der WordPress-Option `mc_event_year_in_title=0` bleibt die Jahreszahl auf Datumsangaben beschränkt. Der Standard für bestehende Installationen bleibt aktiviert.
+- Doppelte Hashtags bei gleichlautendem Kurznamen vermeiden. Schreibweise in SharePic und Speakerprofil erhalten und die Profilspalten auf schmalen Bildschirmen untereinander anordnen.
+
 ## 1.7.20 – Feste Bühnenspalten in der Agenda
 
 - In der Agenda bleiben alle Termine ihrer Bühne zugeordnet. Gleichzeitige Programmpunkte derselben Bühne stehen untereinander. Auf schmalen Bildschirmen wird die Agenda chronologisch untereinander dargestellt.

@@ -47,7 +47,7 @@ class MC_Agenda {
 				'date' => MC_Event::date_de(),
 				'loc'  => MC_Event::location(),
 				'tag'  => '#' . ltrim( MC_Event::short(), '#' ),
-				'year' => MC_Event::year(),
+				'year' => MC_Event::title_year(),
 				'host' => MC_Event::host(),
 			),
 		);

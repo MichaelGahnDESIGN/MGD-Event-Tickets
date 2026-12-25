@@ -147,7 +147,7 @@
 		if (!canvas) { return; }
 		blob(function (b) {
 			var f = new File([b], 'meine-agenda-' + String((cfg.event && cfg.event.tag) || 'messe').replace('#', '').toLowerCase() + '.png', { type: 'image/png' });
-			if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Meine Agenda – ' + (cfg.event.name || '') + ' ' + (cfg.event.year || ''), text: 'Meet me at ' + (cfg.event.tag || '') + ' – ' + (cfg.event.host || '') }).catch(function () {}); }
+			if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Meine Agenda – ' + [cfg.event.name, cfg.event.year].filter(Boolean).join(' '), text: 'Meet me at ' + (cfg.event.tag || '') + ' – ' + (cfg.event.host || '') }).catch(function () {}); }
 			else { msg('Teilen geht auf diesem Gerät nicht. Bitte „Als Bild speichern“ nutzen.'); }
 		});
 	});
