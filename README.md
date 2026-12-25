@@ -171,7 +171,7 @@ Welche Sprache angezeigt wird, entscheidet WordPress: auf der Webseite die Sprac
 
 Neue Versionen erscheinen in WordPress unter **Plugins** mit „Jetzt aktualisieren". Das Plugin fragt dafür bei GitHub und bei theme.michael-gahn.de nach der neuesten Version. Mit „Nach Updates suchen" geht es sofort.
 
-**Meldung der Installation (ab Werk eingeschaltet):** Das Plugin meldet höchstens einmal am Tag an theme.michael-gahn.de, dass es installiert ist. Gesendet werden unter anderem die **Domain deiner Website**, die Plugin-Version und eine zufällige Installations-ID. Abschalten: unter **MGD Tools** den Schalter „Installation bei Michael Gahn DESIGN melden" ausschalten. Schalte ihn **vor** dem Löschen des Plugins aus, sonst wird die Installation nicht abgemeldet. Alle Verbindungen stehen in der Datei [DATENSCHUTZ.md](DATENSCHUTZ.md).
+**Meldung der Installation (ab Werk eingeschaltet):** Das Plugin meldet höchstens einmal am Tag an theme.michael-gahn.de, dass es installiert ist. Gesendet werden unter anderem die **Domain deiner Website**, die Plugin-Version und eine zufällige Installations-ID. Abschalten: unter **MGD Tools** den Schalter „Installation bei Michael Gahn DESIGN melden" ausschalten. Schalte ihn **vor** dem Löschen des Plugins aus, sonst wird die Installation nicht abgemeldet. Die Verbindungen des Plugins stehen im Abschnitt „Datenschutz“ dieser README; für deine Datenschutzerklärung bitte die Angaben dort prüfen.
 
 ## Datenschutz und Sicherheit
 
@@ -246,3 +246,10 @@ E-Mail: Anfrage@Michael-Gahn.de
 
 Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:  
 Ust-ID: DE288143343
+
+
+## Lizenzvertrag und Dienste
+
+Lizenz: GPL-2.0-or-later, siehe `LICENSE`. Hinweise zu Marke, Namensnennung und dem offiziellen Update-Service: `MGD-HINWEISE.md`. Updates und Support gibt es optional über ein Konto auf https://theme.michael-gahn.de (Bedingungen: /nutzungsbedingungen). Ohne Konto läuft das Produkt weiter.
+
+_Keine Rechtsberatung._
