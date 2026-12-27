@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.23 – Trennlinien im Agenda-PDF
+
+- Die Trennlinie steht unter der letzten Textzeile beider Spalten. Vor dem Seitenwechsel berücksichtigt der Export auch mehrzeilige Titel, Speaker und Hinweise.
+
 ## 1.7.22 – Vollständige Agenda-Bilder bei langen Listen
 
 - Bei mehr als 7.000 Pixeln Höhe wird die gesamte Agenda verkleinert. Die letzten Termine und die Fußzeile bleiben im PNG sichtbar. Kürzere Bilder behalten ihre bisherigen Maße.

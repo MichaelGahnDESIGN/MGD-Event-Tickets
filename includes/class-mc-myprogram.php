@@ -187,8 +187,12 @@ class MC_MyProgram {
 		foreach ( $rows as $r ) {
 			$tl    = self::wrap( $pdf, $r['title'], 11, 360, true );
 			$wl    = '' !== $r['who'] ? self::wrap( $pdf, '(' . $r['who'] . ')', 9, 360 ) : array();
-			$need  = ( count( $tl ) * 14 ) + ( count( $wl ) * 12 ) + 16;
-			if ( $y + $need > 790 ) {
+			// Links steht die Bühne 12 Punkte unter der Uhrzeit. Rechts folgen
+			// auf die letzte Titelzeile ggf. die Speaker und der Hinweis.
+			$details = count( $wl ) + ( '' !== $r['note'] ? 1 : 0 );
+			$last_baseline = max( 12, ( count( $tl ) - 1 ) * 14 + $details * 12 );
+			$line_offset = $last_baseline + 10;
+			if ( $y + $line_offset > 790 ) {
 				$pdf->add_page();
 				$y = 60;
 				$head();
@@ -206,10 +210,11 @@ class MC_MyProgram {
 			}
 			if ( '' !== $r['note'] ) {
 				$pdf->text( 185, $ty - 2, $r['note'], 9 );
-				$ty += 12;
 			}
-			$y = max( $ty, $y + 26 ) + 6;
-			$pdf->line( 50, $y - 8, 545, $y - 8, 0.3 );
+			// Abstand der Linie zum nächsten Titel unabhängig von der Zeilenzahl.
+			$y += $line_offset;
+			$pdf->line( 50, $y, 545, $y, 0.3 );
+			$y += 17;
 		}
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );
