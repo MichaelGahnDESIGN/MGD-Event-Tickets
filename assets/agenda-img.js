@@ -72,8 +72,14 @@
 		});
 		var headerHeight = 360, foot = 210, gap = 18, H = headerHeight + foot, i;
 		layout.forEach(function (l) { H += l.h + gap; });
-		var c = document.createElement('canvas'); c.width = W; c.height = Math.min(H, 7000);
+		// Bei langen Agenden die komplette Zeichnung in die maximale Bildhöhe
+		// einpassen. Nur die Canvas-Höhe zu begrenzen schneidet unten Karten ab.
+		var scale = Math.min(1, 7000 / H);
+		var c = document.createElement('canvas');
+		c.width = Math.ceil(W * scale);
+		c.height = Math.min(H, 7000);
 		var x = c.getContext('2d');
+		x.scale(c.width / W, c.height / H);
 
 		// Hintergrund
 		var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d0c16'); g.addColorStop(1, '#1b0f2e');

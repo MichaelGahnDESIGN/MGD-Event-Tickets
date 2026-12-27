@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.22 – Vollständige Agenda-Bilder bei langen Listen
+
+- Bei mehr als 7.000 Pixeln Höhe wird die gesamte Agenda verkleinert. Die letzten Termine und die Fußzeile bleiben im PNG sichtbar. Kürzere Bilder behalten ihre bisherigen Maße.
+
 ## 1.7.21 – Agenda-Bild und Schreibweise des Veranstaltungsnamens
 
 - Die Vortragskarten werden im PNG wieder unterhalb des Kopfbereichs gezeichnet. Der Text des Veranstaltungsnamens und die Höhe des Kopfes haben getrennte Variablen.
