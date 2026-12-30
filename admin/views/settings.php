@@ -166,11 +166,13 @@ $mc_schalter = static function ( string $name, bool $an, string $titel, string $
 				<label><?php esc_html_e( 'Erlaubte Adressen (Hosts), eine pro Zeile', 'multichannel' ); ?>
 					<textarea name="allowed_hosts" rows="3" <?php disabled( defined( 'MC_ALLOWED_HOSTS' ) ); ?>><?php echo esc_textarea( implode( "\n", MC_Hosts::allowed() ) ); ?></textarea>
 					<span class="mc-muted"><?php esc_html_e( 'Nur dort darf das Plugin aktiviert werden. Dev-Seiten beginnen mit dev.', 'multichannel' ); ?></span></label>
+				<?php if ( mc_edition( 'token' ) ) : // Kanal gibt es nur bei Updates über GitHub ?>
 				<label><?php esc_html_e( 'Update-Kanal', 'multichannel' ); ?>
 					<select name="update_channel">
 						<option value="stable" <?php selected( MC_Updater::channel(), 'stable' ); ?>><?php esc_html_e( 'Stabil (nur freigegebene Versionen)', 'multichannel' ); ?></option>
 						<option value="vorab" <?php selected( MC_Updater::channel(), 'vorab' ); ?>><?php esc_html_e( 'Vorab (auch Testversionen, nur für Testseiten)', 'multichannel' ); ?></option>
 					</select></label>
+				<?php endif; ?>
 			</div>
 		</section>
 

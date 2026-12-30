@@ -1,10 +1,10 @@
 <?php
-// Einstellungen: Updates (GitHub-Token)
+// Einstellungen: Updates
 defined( 'ABSPATH' ) || exit;
 
 // öffentliche Ausgabe: kein Token nötig, nur Status + Suchen
 if ( ! mc_edition( 'token' ) ) {
-	echo '<section class="mc-card" id="mc-updates"><h2>' . esc_html__( 'Updates (GitHub)', 'multichannel' ) . '</h2><p class="mc-muted">' . esc_html( MC_Updater::status_text() ) . '</p><p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mc_update_check' ), 'mc_update_check' ) ) . '">' . esc_html__( 'Nach Updates suchen', 'multichannel' ) . '</a></p></section>';
+	echo '<section class="mc-card" id="mc-updates"><h2>' . esc_html__( 'Updates', 'multichannel' ) . '</h2><p class="mc-muted">' . esc_html( MC_Updater::status_text() ) . '</p><p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mc_update_check' ), 'mc_update_check' ) ) . '">' . esc_html__( 'Nach Updates suchen', 'multichannel' ) . '</a></p></section>';
 	return;
 }
 

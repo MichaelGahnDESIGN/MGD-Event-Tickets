@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // MGD Baukasten (Kit 1.23) > Install-Client, Update-Anzeige von theme.michael-gahn.de, Kasten "MGD Tools" unter Aktualisierungen
-// Der alte GitHub-Updater (class-mc-updater.php) bleibt als Rückfall, bis die Plattform getestet ist
+// einziger Weg für Updates der öffentlichen Ausgabe, class-mc-updater.php fragt GitHub nur noch mit Token
 final class MC_Kit {
 
 	public static function init(): void {

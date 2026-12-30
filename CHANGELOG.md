@@ -1,5 +1,10 @@
 # Änderungen
 
+## Nächste Version – Updates nur noch über theme.michael-gahn.de
+
+- Das Plugin fragt nicht mehr bei GitHub nach neuen Versionen. Updates kommen über theme.michael-gahn.de und erscheinen wie gewohnt unter „Plugins“.
+- „Nach Updates suchen“ fragt sofort neu ab. Die Auswahl „Update-Kanal“ entfällt.
+
 ## 1.7.23 – Trennlinien im Agenda-PDF
 
 - Die Trennlinie steht unter der letzten Textzeile beider Spalten. Vor dem Seitenwechsel berücksichtigt der Export auch mehrzeilige Titel, Speaker und Hinweise.
