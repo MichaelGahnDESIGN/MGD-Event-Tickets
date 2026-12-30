@@ -1,5 +1,10 @@
 # Änderungen
 
+## Nächste Version – Updates nur noch über theme.michael-gahn.de
+
+- Das Plugin fragt nicht mehr bei GitHub nach neuen Versionen. Updates kommen über theme.michael-gahn.de und erscheinen wie gewohnt unter „Plugins“.
+- „Nach Updates suchen“ fragt sofort neu ab. Die Auswahl „Update-Kanal“ entfällt.
+
 ## 1.7.24 – Impressum in den E-Mails
 
 - In den von Germanized eingefügten Rechtstexten entfällt die Divi-Zeile „Technische Umsetzung“ einschließlich Kontaktdaten und Website-Link. Der übrige Text bleibt erhalten.

@@ -1,7 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-/* Updates aus dem privaten GitHub Repo (MGD-Messe-WordPress) über die normalen WordPress Update-Filter
+/* Öffentliche Ausgabe: Updates macht nur der Baukasten (MC_Kit) über theme.michael-gahn.de, hier bleiben Icon, Status und "Nach Updates suchen"
+   Ausgabe mit Token: Updates aus dem privaten GitHub Repo (MGD-Messe-WordPress) über die normalen WordPress Update-Filter
    Jede Website braucht ein nur lesendes GitHub-Token: im Backend unter Einstellungen > Updates
    oder (hat Vorrang) in der wp-config.php: define( 'MGD_MESSE_GITHUB_TOKEN', 'github_pat_...' );
    Ohne Token bleibt das Plugin einfach auf seinem Stand. Das Token geht nie an einen anderen Server. */
@@ -31,11 +32,14 @@ final class MC_Updater {
 	private const TIMEOUT        = 8;
 
 	public static function init(): void {
-		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_update' ) );
-		add_filter( 'plugins_api', array( __CLASS__, 'plugin_info' ), 20, 3 );
-		add_filter( 'upgrader_pre_download', array( __CLASS__, 'download' ), 10, 2 );
+		// GitHub nur noch bei der Ausgabe mit Token
+		if ( self::needs_token() ) {
+			add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_update' ) );
+			add_filter( 'plugins_api', array( __CLASS__, 'plugin_info' ), 20, 3 );
+			add_filter( 'upgrader_pre_download', array( __CLASS__, 'download' ), 10, 2 );
+			add_action( 'admin_post_mc_save_update_token', array( __CLASS__, 'save_token' ) );
+		}
 		add_action( 'admin_post_mc_update_check', array( __CLASS__, 'check_now' ) );
-		add_action( 'admin_post_mc_save_update_token', array( __CLASS__, 'save_token' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( MC_FILE ), array( __CLASS__, 'links' ) );
 		add_action( 'admin_head-plugins.php', array( __CLASS__, 'list_icon' ) );
 	}
@@ -112,8 +116,20 @@ final class MC_Updater {
 		return is_string( $w ) && '' !== $w ? ' (' . $w . ')' : '';
 	}
 
+	// Cache vom Baukasten, gleicher Name wie in Kit/Platform/WordPress/Updater.php
+	private static function kit_cache(): string {
+		return 'mgd_kit_upd_' . str_replace( '-', '_', (string) mc_edition( 'product' ) );
+	}
+
 	// Stand in Klartext (für Einstellungen)
 	public static function status_text(): string {
+		if ( ! self::needs_token() ) {
+			$t = get_site_transient( 'update_plugins' ); // das weiß WordPress schon, keine eigene Abfrage
+			$u = is_object( $t ) ? ( $t->response[ plugin_basename( MC_FILE ) ]->new_version ?? '' ) : '';
+			return is_string( $u ) && '' !== $u && version_compare( $u, MC_VERSION, '>' )
+				? sprintf( /* translators: %s Version */ __( 'Version %s ist verfügbar. Unter „Plugins“ aktualisieren.', 'multichannel' ), $u )
+				: sprintf( /* translators: %s Version */ __( 'Installiert ist Version %s. Neue Versionen kommen von theme.michael-gahn.de und erscheinen unter „Plugins“.', 'multichannel' ), MC_VERSION );
+		}
 		if ( self::needs_token() && '' === self::token() ) {
 			return 'Automatische Updates sind noch nicht eingerichtet: Bitte ein nur lesendes GitHub-Token eintragen (Hilfe-Knopf (i) neben der Überschrift).';
 		}
@@ -137,6 +153,7 @@ final class MC_Updater {
 			wp_die( esc_html__( 'Dafür fehlt dir das Recht.', 'multichannel' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'mc_update_check' );
+		delete_site_transient( self::kit_cache() );
 		delete_site_transient( self::CACHE_KEY ); delete_site_transient( self::CACHE_KEY . '_vorab' ); delete_site_transient( self::CACHE_KEY . '_err' ); delete_site_transient( self::CACHE_KEY . '_vorab_err' ); // Fehler-Pause auch weg
 		delete_site_transient( 'update_plugins' );
 		wp_safe_redirect( admin_url( 'plugins.php?mc_checked=1' ) );

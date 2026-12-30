@@ -33,7 +33,7 @@ class MC_Settings_Search {
 			array( 'Verkaufszeit der Tickets (von / bis)', 'sale zeitraum shop sichtbar produkt datum uhrzeit', 'multichannel' ),
 			array( 'E-Mail-Empfänger fürs Team (Kontakt, Anfragen)', 'team adresse empfänger regel livegang mail', 'mc-emails' ),
 			array( 'Rechte und Rollen', 'verwalter einlass team zugriff', 'mc-einstellungen', 'mc-tab-help' ),
-			array( 'Updates (GitHub-Token) und Nach Updates suchen', 'update updates github token version aktualisieren release neu', 'mc-einstellungen', 'mc-updates' ),
+			array( 'Updates und Nach Updates suchen', 'update updates github token version aktualisieren release neu', 'mc-einstellungen', 'mc-updates' ),
 		);
 	}
 

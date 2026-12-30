@@ -1,0 +1,2 @@
+# reason: nur der Name der WordPress-Option, kein Zugang
+includes/class-mc-updater.php:^	private const OPT_TOKEN      = 'mc_updater_token';$

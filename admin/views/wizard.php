@@ -36,13 +36,15 @@ $v = static function ( string $k, string $d = '' ) {
 				<label><?php esc_html_e( 'Ticket-Nummer: Stellen (3 bis 6)', 'multichannel' ); ?><input type="number" name="ticket_digits" min="3" max="6" value="<?php echo $v( 'ticket_digits', '4' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>"></label>
 				<p class="mc-muted mc-wide"><?php echo esc_html( 'Vorschau: ' . MC_Ticket_No::format( (string) MC_DB::setting( 'ticket_prefix', '' ), MC_Event::year(), 1, (int) MC_DB::setting( 'ticket_digits', 4 ) ) ); ?></p>
 			<?php else : ?>
-				<p class="mc-muted mc-wide"><?php esc_html_e( 'Zum Schluss: Team-Adresse für interne Mails und der Update-Kanal. Mail-Versand an das Team bleibt aus, bis du ihn unter E-Mails einschaltest.', 'multichannel' ); ?></p>
+				<p class="mc-muted mc-wide"><?php esc_html_e( 'Zum Schluss: Team-Adresse für interne Mails. Mail-Versand an das Team bleibt aus, bis du ihn unter E-Mails einschaltest.', 'multichannel' ); ?></p>
 				<label><?php esc_html_e( 'Team-Adresse (intern)', 'multichannel' ); ?><input type="email" name="mail_team" value="<?php echo $v( 'mail_team' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>"></label>
+				<?php if ( mc_edition( 'token' ) ) : // Kanal gibt es nur bei Updates über GitHub ?>
 				<label><?php esc_html_e( 'Update-Kanal', 'multichannel' ); ?>
 					<select name="update_channel">
 						<option value="stable" <?php selected( MC_Updater::channel(), 'stable' ); ?>><?php esc_html_e( 'Stabil (nur freigegebene Versionen)', 'multichannel' ); ?></option>
 						<option value="vorab" <?php selected( MC_Updater::channel(), 'vorab' ); ?>><?php esc_html_e( 'Vorab (auch Testversionen, nur für Testseiten)', 'multichannel' ); ?></option>
 					</select></label>
+				<?php endif; ?>
 			<?php endif; ?>
 			<p class="mc-wide">
 				<button class="button button-primary"><?php echo esc_html( $step < 3 ? __( 'Speichern und weiter', 'multichannel' ) : __( 'Speichern und fertig', 'multichannel' ) ); ?></button>
