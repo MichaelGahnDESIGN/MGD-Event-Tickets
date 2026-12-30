@@ -3,3 +3,4 @@
 .distignore
 *.zip
 .DS_Store
+.push-preflight-allow
