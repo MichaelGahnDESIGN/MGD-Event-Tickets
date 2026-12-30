@@ -171,12 +171,12 @@ Welche Sprache angezeigt wird, entscheidet WordPress: auf der Webseite die Sprac
 
 Neue Versionen erscheinen in WordPress unter **Plugins** mit „Jetzt aktualisieren". Das Plugin fragt dafür bei theme.michael-gahn.de nach der neuesten Version. Mit „Nach Updates suchen" geht es sofort.
 
-**Meldung der Installation (ab Werk eingeschaltet):** Das Plugin meldet höchstens einmal am Tag an theme.michael-gahn.de, dass es installiert ist. Gesendet werden unter anderem die **Domain deiner Website**, die Plugin-Version und eine zufällige Installations-ID. Abschalten: unter **MGD Tools** den Schalter „Installation bei Michael Gahn DESIGN melden" ausschalten. Schalte ihn **vor** dem Löschen des Plugins aus, sonst wird die Installation nicht abgemeldet. Die Verbindungen des Plugins stehen im Abschnitt „Datenschutz“ dieser README; für deine Datenschutzerklärung bitte die Angaben dort prüfen.
+**Automatische Updates (ab Werk aus):** Schaltest du sie ein, meldet das Plugin höchstens einmal am Tag an theme.michael-gahn.de, dass es installiert ist. Gesendet werden unter anderem die **Domain deiner Website**, die Plugin-Version und eine zufällige Installations-ID. Abschalten: unter **MGD Tools** den Schalter „Automatische Updates" ausschalten. Schalte ihn **vor** dem Löschen des Plugins aus, sonst wird die Installation nicht abgemeldet. Die Verbindungen des Plugins stehen im Abschnitt „Datenschutz“ dieser README; für deine Datenschutzerklärung bitte die Angaben dort prüfen.
 
 ## Datenschutz und Sicherheit
 
 - Alle Daten (Bestellungen, Teilnehmer, Check-ins) bleiben in **deiner** WordPress-Datenbank. Es gibt keinen fremden Ticket-Dienst.
-- Keine Besucher-Tracker und keine externen Schriften im eigenen Code gefunden. In der Verwaltung gibt es eine Liste „Weitere Plugins" und die Meldung der Installation (siehe oben).
+- Keine Besucher-Tracker und keine externen Schriften im eigenen Code gefunden. In der Verwaltung gibt es eine Liste „Weitere Plugins" und den Schalter für automatische Updates (siehe oben).
 - Der QR-Code enthält nur einen zufälligen 32-stelligen Code, keine Namen.
 - Auskunft und Löschung über die WordPress-Datenschutz-Werkzeuge, Löschfristen nach der Messe einstellbar.
 - ⚠️ Anonymisiert wird **nur, wenn du klickst**. Nichts läuft von selbst. Der Textvorschlag im Plugin verspricht „spätestens 12 Monate": Das stimmt nur, wenn du wirklich rechtzeitig klickst. Passe den Satz sonst an.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mgd\EventTickets\Kit\Platform\WordPress;
 
-use Mgd\EventTickets\Kit\License\LicenseClient;
+use Mgd\EventTickets\Kit\License\{LegalTextsView, LicenseClient};
 
 // WP-Kleber für die Seiten von MGD Tools (nur der Besitzer ruft das auf). Fehler > kurze Meldung, nie den Admin killen
 final class ToolsPages
@@ -25,6 +25,10 @@ final class ToolsPages
         // immer da: ohne Pro-Plugin freundlicher Satz statt "nicht berechtigt" (Befund share)
         \add_submenu_page(Tools::PARENT, ToolsTexts::LICENSE, ToolsTexts::LICENSE, 'manage_options', Tools::PAGE_LICENSE, static fn () => self::license($owner));
         \add_submenu_page(Tools::PARENT, ToolsTexts::SETTINGS_PAGE, ToolsTexts::SETTINGS_PAGE, 'manage_options', Tools::PAGE_SETTINGS, [ToolsSettings::class, 'page']);
+        // Konfiguration nur, wenn ein Plugin die Sicherung eingeschaltet hat
+        if (ConfigPage::entries() !== []) {
+            \add_submenu_page(Tools::PARENT, \Mgd\EventTickets\Kit\Config\ConfigTexts::MENU, \Mgd\EventTickets\Kit\Config\ConfigTexts::MENU, ConfigPage::CAP, Tools::PAGE_CONFIG, [ConfigPage::class, 'page']);
+        }
         if (Tools::local($owner) !== null) {
             \add_submenu_page(Tools::PARENT, ToolsTexts::CATALOG, ToolsTexts::CATALOG, 'manage_options', Tools::PAGE_CATALOG, static fn () => self::catalog($owner));
         }
@@ -38,6 +42,9 @@ final class ToolsPages
             }
             $msg = PluginToggle::message($_GET, CatalogState::wpPlugins());
             $msg = $msg !== '' ? $msg : AccountCard::message($_GET);
+            $msg = $msg !== '' ? $msg : OriginalReset::message($_GET);
+            $msg = $msg === '' && ($_GET[UpdateNow::OFF_ARG] ?? '') === '1' ? ToolsTexts::AUTO_NEEDED : $msg;
+            $msg = $msg !== '' ? $msg : LicenseSwitch::message($_GET);
             $fresh = false;
             $lic = self::central(Tools::owner());
             if (($_POST['mgd_tools_do'] ?? '') === 'check') {
@@ -76,8 +83,12 @@ final class ToolsPages
             $nonce = static fn (string $a): string => (string) \wp_create_nonce($a);
             $rows = [...self::rows($fresh, $lic, $nonce), ...self::inactiveRows(Tools::owner(), $nonce)];
             $at = $lic->enabled() ? $lic->checkedAt() : 0;
-            $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'));
-            echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll, $account);
+            $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'), [
+                'ajax' => (string) \admin_url('admin-ajax.php'),
+                'nonce' => (string) \wp_create_nonce(AccountLink::STATE_AJAX),
+                'flash' => is_string($_GET['mgd_acc'] ?? null) ? (string) $_GET['mgd_acc'] : '',
+            ]);
+            echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll, $account, LicenseSwitch::html());
         } catch (\Throwable) {
             echo PageFrame::error();
         }
@@ -127,12 +138,15 @@ final class ToolsPages
                 'ok' => (int) ($st['ok'] ?? 0),
                 'fail' => (int) ($st['fail'] ?? 0),
                 'notice' => is_string($st['notice'] ?? null) ? $st['notice'] : '',
+                'manual' => is_string($st['manual'] ?? null) ? $st['manual'] : '',
                 'settings' => is_array($s) ? Tools::url($s['page']) : '',
                 'details' => $e['slug'] !== '' ? Tools::DETAILS_URL . $e['slug'] : '',
                 // Lizenz je Plugin: Pro-Berechtigungen meldet das Plugin selbst
                 'license' => $state !== null ? LicenseBadge::of(array_keys($e['pro']), $state, $end, ($e['ownPro'] ?? false) === true) : null,
                 // in der Übersicht nur aktive Plugins > nur Deaktivieren
                 'toggle' => PluginToggle::form((string) $e['basename'], (string) $e['name'], true, Tools::PARENT, $nonce),
+                // Zurücksetzen auf das Original: nur mit Updater und mit Nonce, Link führt erst auf eine Bestätigungsseite
+                'reset' => ($e['reset'] ?? null) instanceof \Closure && $nonce !== null ? OriginalReset::url((string) $e['basename'], $nonce) : '',
             ];
         }
 
@@ -200,6 +214,9 @@ final class ToolsPages
         if (is_string($st['latest'] ?? null) && $st['latest'] !== '') {
             return 'ok';
         }
+        if (($st['paused'] ?? '') !== '') {
+            return 'paused';
+        }
 
         // schon mal Daten gehabt > Fehler, sonst gibts die Datei halt noch nicht
         return (int) ($st['ok'] ?? 0) > 0 ? 'fail' : 'none';
@@ -221,10 +238,23 @@ final class ToolsPages
                 $labels += $e['pro'];
             }
             $free = FreeLicenseCard::html((string) \wp_create_nonce(FreeLicenseCard::AJAX));
-            echo ToolsView::license($l, (string) \wp_nonce_field($action, LicenseView::NONCE, true, false), $msg, $labels, $free);
+            echo ToolsView::license($l, (string) \wp_nonce_field($action, LicenseView::NONCE, true, false), $msg, $labels, $free, self::legalTexts());
         } catch (\Throwable) {
             echo PageFrame::error(ToolsTexts::LICENSE);
         }
+    }
+
+    // Lizenzdatei je installiertem Plugin + aktuelle Texte vom Server (Kit 1.36), ein Speicher für alle Plugins
+    private static function legalTexts(): string
+    {
+        $root = defined('WP_PLUGIN_DIR') ? (string) constant('WP_PLUGIN_DIR') : '';
+        $list = [];
+        foreach (Tools::entries() as $e) {
+            $dir = dirname((string) $e['basename']);
+            $list[] = ['name' => (string) $e['name'], 'version' => (string) ($e['version'] ?? ''), 'dir' => $root !== '' && $dir !== '.' ? $root . '/' . $dir : ''];
+        }
+
+        return LegalTextsView::html($list, Setup::legalFeed());
     }
 
     public static function catalog(string $owner): void

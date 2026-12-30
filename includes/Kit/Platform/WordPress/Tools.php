@@ -16,6 +16,7 @@ final class Tools
     public const PAGE_LICENSE = 'mgd-tools-license';
     public const PAGE_CATALOG = 'mgd-tools-plugins';
     public const PAGE_SETTINGS = 'mgd-tools-settings';
+    public const PAGE_CONFIG = 'mgd-tools-config';
     // Menü-Farbe nur 1x pro Seite, egal wie viele Kit-Kopien
     public const ACCENT_FLAG = 'mgd_tools_accent_done';
     public const SCHEMA = 1;
@@ -97,6 +98,10 @@ final class Tools
             'settings' => $settings,
             'status' => ($e['status'] ?? null) instanceof \Closure ? $e['status'] : null,
             'install' => ($e['install'] ?? null) instanceof \Closure ? $e['install'] : null,
+            // Kit 1.33: Auf Originalzustand zurücksetzen (nur Plugins mit Updater), je Closure aus der Kopie des Plugins
+            'reset' => ($e['reset'] ?? null) instanceof \Closure ? $e['reset'] : null,
+            'restore' => ($e['restore'] ?? null) instanceof \Closure ? $e['restore'] : null,
+            'backup' => ($e['backup'] ?? null) instanceof \Closure ? $e['backup'] : null,
             'license' => ($e['license'] ?? false) === true,
             'pro' => $pro,
             // Pro läuft über eigene Lizenzseite im Plugin (Themes)
@@ -191,7 +196,8 @@ final class Tools
     }
 
     /**
-     * Reihenfolge im Untermenü: Übersicht, Plugins nach Titel, Lizenz, Einstellungen, Weitere Plugins
+     * Reihenfolge im Untermenü: Übersicht, Lizenz, Plugins nach Titel, Einstellungen, Weitere Plugins
+     * + Gruppen-Klassen für die Zwischenüberschriften (ToolsMenu)
      * @param list<array<int,mixed>> $items WP $submenu[PARENT]
      * @return list<array<int,mixed>>
      */
@@ -199,14 +205,15 @@ final class Tools
     {
         $rank = static fn (array $i): int => match ((string) ($i[2] ?? '')) {
             self::PARENT => 0,
-            self::PAGE_LICENSE => 2,
+            self::PAGE_LICENSE => 1,
             self::PAGE_SETTINGS => 3,
             self::PAGE_CATALOG => 4,
-            default => 1,
+            self::PAGE_CONFIG => 5,
+            default => 2,
         };
         usort($items, static fn (array $a, array $b): int => [$rank($a), strcasecmp((string) ($a[0] ?? ''), (string) ($b[0] ?? ''))] <=> [$rank($b), 0]);
 
-        return array_values($items);
+        return ToolsMenu::decorate(array_values($items));
     }
 
     // Mischbetrieb: alte Kits (<=1.22.4) setzen das Flag auf true, neuere auf ihre Version > neuestes Kit druckt nochmal (später = gewinnt)
@@ -221,7 +228,7 @@ final class Tools
         }
         $GLOBALS[self::ACCENT_FLAG] = KitInfo::VERSION;
         $id = empty($done) ? 'mgd-tools-accent' : 'mgd-tools-accent-neu';
-        echo '<style id="' . $id . '">' . \Mgd\EventTickets\Kit\Ui\Accent::css(ToolsSettings::accent()) . '</style>';
+        echo '<style id="' . $id . '">' . \Mgd\EventTickets\Kit\Ui\Accent::css(ToolsSettings::accent()) . ToolsMenu::css() . '</style>';
     }
 
     public static function accentNeeded(mixed $done): bool
@@ -301,11 +308,11 @@ final class Tools
                 $redirect();
             }
         }, 1);
-        // MGD Tools immer farbig hervorheben (Wunsch MGD), jede Kit-Kopie darf, aber nur 1x pro Seite
+        // MGD Tools immer farbig hervorheben (Wunsch Michael), jede Kit-Kopie darf, aber nur 1x pro Seite
         \add_action('admin_head', static function (): void {
             self::accentCss();
         }, 20);
-        // EIN Hinweis "Installation melden" für alle (Kit 1.18), räumt Einzel-Hinweise auch älterer Kopien weg
+        // EIN Hinweis "Automatische Updates" für alle (Kit 1.18), räumt Einzel-Hinweise auch älterer Kopien weg
         CombinedNotice::register();
         // Schlüssel kopieren (Lizenz-Seite), nur der Besitzer antwortet
         \add_action('wp_ajax_' . LicenseStatusCard::AJAX, static function () use ($own, $product): void {
@@ -328,6 +335,23 @@ final class Tools
         }, 20);
         // nach dem Update aktive Plugins wieder an (jede Kopie, Transient sorgt für nur 1x)
         \add_action('upgrader_process_complete', [UpdateNow::class, 'reactivate'], 20, 2);
+        // Zurücksetzen auf das Original (Kit 1.33), nur der Besitzer antwortet
+        \add_action('admin_post_' . OriginalReset::ACTION, static function () use ($own, $product): void {
+            if ($own()) {
+                OriginalReset::handle($product);
+            }
+        });
+        // Neue Lizenz annehmen oder ablehnen (Kit 1.37), nur der Besitzer
+        \add_action('admin_post_' . LicenseSwitch::ACTION, static function () use ($own): void {
+            if ($own()) {
+                LicenseSwitch::handle();
+            }
+        });
+        \add_action('admin_notices', static function () use ($own): void {
+            if ($own()) {
+                LicenseSwitch::notice();
+            }
+        });
         // Aktualisieren-Knopf (UpdateNow), nur der Besitzer antwortet
         \add_action('admin_post_' . UpdateNow::ACTION, static function () use ($own, $product): void {
             if ($own()) {
@@ -338,6 +362,12 @@ final class Tools
         \add_action('admin_post_' . AccountLink::ACTION, static function () use ($own): void {
             if ($own()) {
                 AccountLink::handle();
+            }
+        });
+        // Stand fürs Verbinden-Fenster (Kit 1.27), nur der Besitzer
+        \add_action('wp_ajax_' . AccountLink::STATE_AJAX, static function () use ($own): void {
+            if ($own()) {
+                AccountLink::stateAjax();
             }
         });
         // Kasten "MGD Tools" auf Dashboard > Aktualisierungen (Kit 1.23), nur der Besitzer zeichnet + antwortet

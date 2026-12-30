@@ -6,7 +6,7 @@ namespace Mgd\EventTickets\Kit\Platform\WordPress;
 
 use Mgd\EventTickets\Kit\Install\Platform\WordPress;
 
-// Install-Client starten, genau 1x pro Produkt. Hinweis "Installation melden" auch nach Update
+// Install-Client starten, genau 1x pro Produkt. Hinweis "Automatische Updates" auch nach Update
 // Plugins die WordPress::boot noch selbst aufrufen > doppelte Hooks fliegen bei admin_init raus
 final class InstallBoot
 {
@@ -20,6 +20,8 @@ final class InstallBoot
         return 'mgd_install_notice_' . str_replace('-', '_', $product);
     }
 
+    public const GLOBAL_KEY = 'mgd_kit_installs';
+
     /** false = schon gestartet */
     public static function start(string $pluginFile, string $product, string $platform, string $version, string $settingsUrl): bool
     {
@@ -27,6 +29,9 @@ final class InstallBoot
             return false;
         }
         self::$booted[$product] = true;
+        // global über alle Kit-Kopien merken, Verbinden schickt auch Add-ons ohne eigene MGD-Tools-Zeile mit (z.B. Login Pro)
+        $GLOBALS[self::GLOBAL_KEY][$product] = true;
+        UserAgent::register();
         WordPress::boot($pluginFile, $product, $platform, $version, $settingsUrl);
         $basename = \plugin_basename($pluginFile);
         // Deinstallieren: WP bindet vorher die Hauptdatei ein > dieser Hook ist dann schon da

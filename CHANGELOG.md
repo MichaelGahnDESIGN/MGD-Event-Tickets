@@ -1,5 +1,9 @@
 # Änderungen
 
+## [1.7.25] - 2026-12-30
+
+- Baukasten 1.37.0: Updates kommen jetzt direkt von theme.michael-gahn.de. Automatische Updates sind aus, bis du sie mit deinem Konto einschaltest. Von Hand aktualisieren geht immer ohne Konto.
+
 ## Nächste Version – Updates nur noch über theme.michael-gahn.de
 
 - Das Plugin fragt nicht mehr bei GitHub nach neuen Versionen. Updates kommen über theme.michael-gahn.de und erscheinen wie gewohnt unter „Plugins“.

@@ -7,7 +7,7 @@ namespace Mgd\EventTickets\Kit\Platform\WordPress;
 use Mgd\EventTickets\Kit\Install\{CallbackStore, CurlTransport, InstallClient, Transport};
 use Mgd\EventTickets\Kit\Install\Platform\WordPress;
 use Mgd\EventTickets\Kit\Catalog\Recommendations;
-use Mgd\EventTickets\Kit\License\{CurlPost, LicenseClient};
+use Mgd\EventTickets\Kit\License\{CurlPost, LegalFeed, LicenseClient};
 
 // Einstieg fürs Hauptplugin (docs/PLUGIN-BAUKASTEN.md). Fehler > null, der WP-Admin läuft immer weiter
 final class Setup
@@ -15,6 +15,8 @@ final class Setup
     public const PRODUCT_RE = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
     // gemeinsamer Lizenz-Speicher aller MGD-Plugins
     public const LICENSE_OPT = 'mgd_tools_license';
+    // Lizenztexte vom Server, ein Speicher für alle MGD-Plugins
+    public const LEGAL_OPTION = 'mgd_kit_legal';
     // Installieren-Knopf je Produkt nur 1x anmelden
     /** @var array<string,true> */
     private static array $catalogRegistered = [];
@@ -52,6 +54,8 @@ final class Setup
             $url = $settingsUrl !== '' ? $settingsUrl : self::dashboardUrl($product);
             // Installieren bei Weitere Plugins schon beim Laden anmelden, admin-post.php baut keine Admin-Seite auf
             self::catalogAuto($product, $platform, $url);
+            // Manipulationsschutz für Themes + Gratis-Plugins (Kit 1.32), nur Hinweis + Mail
+            DailyCron::free($product, $platform, $version, $pluginFile);
 
             return InstallBoot::start($pluginFile, $product, $platform, $version, $url);
         } catch (\Throwable) {
@@ -120,6 +124,21 @@ final class Setup
     /** Fallback für register_uninstall_hook (nur statisch erlaubt) - die echte Arbeit macht der uninstall_ Hook aus boot() */
     public static function onUninstall(): void
     {
+    }
+
+    // Lizenztexte für MGD Tools > Lizenz: eine Option für alle Plugins, ohne Autoload
+    public static function legalFeed(): ?LegalFeed
+    {
+        try {
+            return new LegalFeed(new CurlTransport('MGDKit/1.0 (wordpress)'), new CallbackStore(
+                static fn (): mixed => \get_option(self::LEGAL_OPTION, ''),
+                static function (string $v): void {
+                    \update_option(self::LEGAL_OPTION, $v, false);
+                },
+            ));
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -241,6 +260,9 @@ final class Setup
                 'settings' => is_array($o['settings'] ?? null) ? $o['settings'] : null,
                 'status' => $updater !== null ? static fn (bool $fresh = false): array => $updater->status($fresh) : null,
                 'install' => static fn (): string => WordPress::settingsHtml($product, $platform, $version),
+                'reset' => $updater !== null ? static fn (): array => $updater->resetToOriginal() : null,
+                'restore' => $updater !== null ? static fn (): array => $updater->restoreBackup() : null,
+                'backup' => $updater !== null ? static fn (): ?int => $updater->backupTime() : null,
                 'license' => ($o['license'] ?? false) === true,
                 'pro' => is_array($o['pro'] ?? null) ? $o['pro'] : [],
                 'ownPro' => ($o['ownPro'] ?? false) === true,
@@ -255,6 +277,19 @@ final class Setup
             PluginList::register(\plugin_basename($pluginFile), Tools::url($page !== '' && preg_match(Tools::PAGE_RE, $page) === 1 ? $page : Tools::PARENT), $icons['1x'] ?? '');
 
             return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Konfiguration sichern (Export, Import, Snapshots) einschalten, Kit 1.26. Braucht config/optionen.json im Plugin
+     * $optionName = WP-Option mit den Einstellungen. $allows fn(string): bool für Pro, $sanitize fn(array): ?array
+     */
+    public static function config(string $product, string $name, string $platform, string $version, string $catalogFile, string $optionName, ?\Closure $allows = null, ?\Closure $sanitize = null): bool
+    {
+        try {
+            return ConfigPage::register($product, $name, $platform, $version, $catalogFile, $optionName, $allows, $sanitize);
         } catch (\Throwable) {
             return false;
         }
@@ -283,7 +318,7 @@ final class Setup
 
     /**
      * Admin-Seite mit allen Bereichen. $parent = options-general.php (Einstellungen) oder eigener Menü-Slug, '' = kein Menüpunkt
-     * Speichern von "Installation melden" läuft über WordPress::boot(), das startet updater() bzw. boot() schon
+     * Speichern von "Automatische Updates" läuft über WordPress::boot(), das startet updater() bzw. boot() schon
      */
     public static function dashboard(
         string $product,
@@ -378,6 +413,14 @@ final class Setup
         $id = str_replace('-', '_', $product);
         foreach (['mgd_install_', 'mgd_kit_cleanup_', 'mgd_kit_rec_', 'mgd_kit_lic_', 'mgd_kit_upd_ok_', 'mgd_kit_upd_fail_', 'mgd_kit_ver_'] as $p) {
             \delete_option($p . $id);
+        }
+        // gemeinsamer Zwischenspeicher, andere MGD-Plugins holen ihn einfach neu
+        \delete_option(self::LEGAL_OPTION);
+        foreach (['', '__1', '__2'] as $n) {
+            \delete_option(DailyCron::STATE_OPT_PREFIX . $id . $n);
+        }
+        if (function_exists('wp_clear_scheduled_hook')) {
+            \wp_clear_scheduled_hook(DailyCron::HOOK_PREFIX . $id);
         }
         \delete_site_transient('mgd_kit_upd_' . $id);
         \delete_transient(InstallBoot::flag($product));

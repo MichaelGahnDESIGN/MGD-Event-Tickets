@@ -19,6 +19,7 @@ final class AccountLink
     public const VERIFY_PREFIX = 'mgd_kit_verify_';
     public const VERIFY_TTL = Account::VERIFY_TTL;
     public const REST_NS = 'mgd-kit/v1';
+    public const STATE_AJAX = 'mgd_tools_account_state';
 
     private static ?HttpPost $http = null;
 
@@ -31,23 +32,37 @@ final class AccountLink
     /** erstes MGD-Plugin mit Schlüssel @return array{product:string,install_id:string,key:string}|null */
     public static function credentials(): ?array
     {
+        return self::all()[0] ?? null;
+    }
+
+    /** alle MGD-Plugins mit Schlüssel + automatischen Updates an, Reihenfolge wie MGD Tools @return list<array{product:string,install_id:string,key:string}> */
+    public static function all(): array
+    {
+        $prods = [];
         foreach (Tools::entries() as $e) {
-            if (!$e['install'] instanceof \Closure) {
-                continue;
+            if ($e['install'] instanceof \Closure) {
+                $prods[] = (string) $e['product'];
             }
-            $product = (string) $e['product'];
+        }
+        // Add-ons ohne eigene Zeile (nur Install-Client gestartet) hinten dran
+        $boot = $GLOBALS[InstallBoot::GLOBAL_KEY] ?? [];
+        foreach (is_array($boot) ? array_keys($boot) : [] as $p) {
+            $prods[] = (string) $p;
+        }
+        $out = [];
+        foreach (array_unique($prods) as $product) {
             $raw = \get_option('mgd_install_' . str_replace('-', '_', $product), '');
             $st = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : null);
             $c = is_array($st) ? Account::credentials($st, $product) : null;
             if ($c !== null) {
-                return $c;
+                $out[] = $c;
             }
         }
 
-        return null;
+        return $out;
     }
 
-    // irgendein MGD-Plugin darf melden (leerer Zustand = Standard an)
+    // irgendein MGD-Plugin hat automatische Updates an
     private static function waiting(): bool
     {
         foreach (Tools::entries() as $e) {
@@ -72,8 +87,10 @@ final class AccountLink
 
     public static function core(): Account
     {
+        $all = self::all();
+
         return new Account(
-            self::credentials(),
+            $all[0] ?? null,
             static function (string $k): mixed {
                 $v = \get_transient(self::key($k));
 
@@ -87,14 +104,25 @@ final class AccountLink
             },
             self::$http,
             'MGD-Kit/' . \Mgd\EventTickets\Kit\KitInfo::VERSION,
-            self::waiting()
+            self::waiting(),
+            array_slice($all, 1, 30)
         );
     }
 
     /** @return array{state:string,name:?string} */
     public static function status(bool $fresh = false): array
     {
-        return self::core()->status($fresh);
+        $st = self::core()->status($fresh);
+        if ($st['state'] === 'connected') {
+            // gerade verbunden > automatische Updates sofort statt nach der Wartezeit
+            foreach (ToolsPages::installClients() as $c) {
+                if ($c->accountConnected()) {
+                    \delete_site_transient('mgd_kit_upd_' . str_replace('-', '_', $c->product()));
+                }
+            }
+        }
+
+        return $st;
     }
 
     public static function connect(): array
@@ -105,6 +133,15 @@ final class AccountLink
     public static function disconnect(): bool
     {
         return self::core()->disconnect();
+    }
+
+    // Stand fürs Verbinden-Fenster abfragen (Kit 1.27), frisch vom Server, nur Admin
+    public static function stateAjax(): void
+    {
+        if (!\current_user_can('manage_options') || \wp_verify_nonce((string) ($_POST['n'] ?? ''), self::STATE_AJAX) === false) {
+            \wp_send_json(['state' => ''], 403);
+        }
+        \wp_send_json(['state' => self::status(true)['state']]);
     }
 
     // REST-Prüfpfad für den Rückruf, liefert nur ein gerade erzeugtes Prüfwort
