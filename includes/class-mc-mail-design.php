@@ -11,6 +11,7 @@ class MC_Mail_Design {
 	private static string $alt = '';
 
 	public static function init(): void {
+		add_filter( 'woocommerce_gzd_email_plain_content', array( __CLASS__, 'email_legal_content' ), 99 );
 		add_filter( 'wp_mail', array( __CLASS__, 'wrap' ), 20 );
 		add_action( 'phpmailer_init', array( __CLASS__, 'alt_body' ) );
 		add_action( 'admin_post_mc_save_maildesign', array( __CLASS__, 'save' ) );
@@ -57,6 +58,43 @@ class MC_Mail_Design {
 				}
 			}
 			$html = substr( $html, 0, $p ) . substr( $html, $stop );
+		}
+		return $html;
+	}
+
+	// Germanized übernimmt die komplette Impressumsseite. Nur in der Mail die
+	// eigene Divi-Zeile mit beiden Spalten (Kontaktdaten und Website) auslassen.
+	public static function email_legal_content( $html ) {
+		if ( ! is_string( $html ) || false === stripos( $html, 'Umsetzung' ) ) {
+			return $html;
+		}
+
+		// Divi verschachtelt mehrere divs. Das erste schließende Tag beendet
+		// nur ein Textmodul, nicht die komplette Zeile.
+		preg_match_all( '~</?div\b[^>]*>~i', $html, $tags, PREG_OFFSET_CAPTURE );
+		$depth = 0;
+		foreach ( $tags[0] as list( $tag, $offset ) ) {
+			if ( 0 === $depth ) {
+				if ( ! preg_match( '~^<div\s[^>]*\bclass=["\x27][^"\x27]*\bet_pb_row\b~i', $tag ) ) {
+					continue;
+				}
+				$start = $offset;
+			}
+			$depth += '/' === $tag[1] ? -1 : 1;
+			if ( 0 !== $depth ) {
+				continue;
+			}
+
+			$end = $offset + strlen( $tag );
+			$row = substr( $html, $start, $end - $start );
+			// Bei einem weiteren Abschnitt in derselben Zeile dessen Inhalt schützen.
+			if ( 1 !== preg_match_all( '~<h([1-6])\b[^>]*>(.*?)</h\1\s*>~is', $row, $headings ) ) {
+				continue;
+			}
+			$title = html_entity_decode( strip_tags( $headings[2][0] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( preg_match( '~^\s*Technische\s+Umsetzung\s*$~iu', $title ) ) {
+				return substr( $html, 0, $start ) . substr( $html, $end );
+			}
 		}
 		return $html;
 	}

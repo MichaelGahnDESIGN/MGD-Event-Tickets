@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.24 – Impressum in den E-Mails
+
+- In den von Germanized eingefügten Rechtstexten entfällt die Divi-Zeile „Technische Umsetzung“ einschließlich Kontaktdaten und Website-Link. Der übrige Text bleibt erhalten.
+
 ## 1.7.23 – Trennlinien im Agenda-PDF
 
 - Die Trennlinie steht unter der letzten Textzeile beider Spalten. Vor dem Seitenwechsel berücksichtigt der Export auch mehrzeilige Titel, Speaker und Hinweise.
